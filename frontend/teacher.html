@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Giảng Viên - QLGV System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="brand">QLGV - GIẢNG VIÊN</div>
+        <div class="user-info">
+            <span>Giảng viên: <b id="teacherName">GV. Nguyễn Văn A</b></span>
+            <a href="login.html" class="btn btn-logout">Đăng xuất</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h3>Chọn Lớp Học Phần Giảng Dạy</h3>
+            <div class="form-inline">
+                <select id="classSelect">
+                    <option value="1">LHP01 - Cấu trúc dữ liệu & Giải thuật (Học kỳ 1 - 2026)</option>
+                    <option value="2">LHP02 - Cơ sở dữ liệu (Học kỳ 1 - 2026)</option>
+                </select>
+                <button onclick="loadClassGrades()" class="btn btn-primary">Xem Danh Sách Lớp</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>Nhập & Cập Nhật Điểm (Bảng DIEM)</h3>
+                <button onclick="saveAllGrades()" class="btn btn-success">Lưu Tất Cả Điểm</button>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Mã SV</th>
+                        <th>Tên Sinh Viên</th>
+                        <th>Điểm Bài Tập (20%)</th>
+                        <th>Điểm Giữa Kỳ (30%)</th>
+                        <th>Điểm Cuối Kỳ (50%)</th>
+                        <th>Điểm Tổng Kết</th>
+                    </tr>
+                </thead>
+                <tbody id="gradeTableBody">
+                    <!-- Data từ API -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
