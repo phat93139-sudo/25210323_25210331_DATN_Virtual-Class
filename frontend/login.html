@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Đăng nhập Hệ thống Quản lý Giáo vụ UniAdmin">
+    <title>Đăng nhập | UniAdmin</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body" data-page="login">
+    <main class="auth-panel">
+        <div class="auth-form-wrap">
+            <a class="auth-brand" href="login.html" aria-label="Trang đăng nhập UniAdmin">
+                <span class="brand-mark">UA</span>
+                <span>
+                    <strong>UniAdmin</strong>
+                    <span>Hệ thống Quản lý Giáo vụ</span>
+                </span>
+            </a>
+
+            <div class="auth-heading">
+                <h1>Chào mừng trở lại</h1>
+                <p>Đăng nhập để truy cập không gian học tập và quản lý của bạn.</p>
+            </div>
+
+            <form id="loginForm" novalidate>
+                <div class="form-group">
+                    <label for="username">Tên đăng nhập</label>
+                    <input id="username" name="username" type="text" autocomplete="username" placeholder="Nhập tên đăng nhập" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+                    <div class="password-wrap">
+                        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+                        <button class="password-toggle" id="passwordToggle" type="button" aria-label="Hiện mật khẩu">◉</button>
+                    </div>
+                </div>
+                <p class="form-error" id="loginError" role="alert">Tên đăng nhập hoặc mật khẩu không chính xác.</p>
+                <div class="auth-options">
+                    <label class="check-label"><input id="rememberMe" type="checkbox"> Ghi nhớ đăng nhập</label>
+                    <a class="text-link" href="#" id="forgotPassword">Quên mật khẩu?</a>
+                </div>
+                <button class="btn btn-primary full-width" type="submit">
+                    <span>Đăng nhập</span><span aria-hidden="true">→</span>
+                </button>
+            </form>
+
+            <div class="demo-accounts">
+                <p>Truy cập nhanh tài khoản demo</p>
+                <div class="demo-grid">
+                    <button class="demo-account" type="button" data-demo-role="admin"><strong>Quản trị viên</strong><br>admin / admin</button>
+                    <button class="demo-account" type="button" data-demo-role="teacher"><strong>Giảng viên</strong><br>teacher / teacher</button>
+                    <button class="demo-account" type="button" data-demo-role="student"><strong>Sinh viên</strong><br>student / student</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <aside class="auth-visual" aria-label="Giới thiệu hệ thống">
+        <div class="visual-content">
+            <span class="visual-pill">Nền tảng giáo vụ số</span>
+            <h2>Một hệ thống.<br>Mọi hành trình học tập.</h2>
+            <p>Kết nối nhà trường, giảng viên và sinh viên trên một nền tảng quản lý thống nhất, trực quan và hiệu quả.</p>
+            <div class="visual-stats">
+                <div><strong>2.480+</strong><span>Sinh viên</span></div>
+                <div><strong>126</strong><span>Giảng viên</span></div>
+                <div><strong>98.7%</strong><span>Độ hài lòng</span></div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <script src="app.js"></script>
+</body>
+</html>

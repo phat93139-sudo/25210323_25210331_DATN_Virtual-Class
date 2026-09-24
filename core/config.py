@@ -1,9 +1,9 @@
 # core/config.py
 import os
+from pathlib import Path
 
-DB_USER = "admin"
-DB_PASSWORD = "admin123@"
-DB_SERVER = "DESKTOP-BDLF25F\\SQLTANPHU"  # Lưu ý dùng 2 dấu gạch chéo ngược \\ trong Python
-DB_NAME = "Quan_Ly_Giao_Vu"
+# Tạo đường dẫn trỏ trực tiếp tới file Quan_Ly_Giao_Vu.db ở thư mục gốc dự án
+BASE_DIR = Path(__file__).resolve().parent.parent
+DB_PATH = BASE_DIR / "Quan_Ly_Giao_Vu.db"
 
-DATABASE_URL = f"mssql+pyodbc://{DB_USER}:{DB_PASSWORD}@{DB_SERVER}/{DB_NAME}?driver=ODBC+Driver+17+for+SQL+Server"
+DATABASE_URL = f"sqlite:///{DB_PATH}"

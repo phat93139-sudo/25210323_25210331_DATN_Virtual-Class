@@ -1,5 +1,22 @@
 import sys
 from pathlib import Path
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from api import sinhvien, giangvien, auth
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(sinhvien.router)
+app.include_router(giangvien.router)
+app.include_router(auth.router)
 
 # Thêm thư mục gốc vào sys.path để Python nhận diện package 'src'
 BASE_DIR = Path(__file__).resolve().parent
