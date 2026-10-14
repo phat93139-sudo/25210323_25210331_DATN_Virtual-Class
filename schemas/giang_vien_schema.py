@@ -1,14 +1,14 @@
-from pydantic import BaseModel
-from typing import Optional
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
+
 
 class GiangVienResponse(BaseModel):
-    ma_giao_vien: int
-    ma_nguoi_dung: Optional[int] = None
+    model_config = ConfigDict(from_attributes=True)
+    ma_giao_vien: str
+    ma_nguoi_dung: str
     ho_ten: str
-    email: str
-    so_dien_thoai: Optional[str] = None
-    chuyen_mon: Optional[str] = None
-    trang_thai: Optional[str] = "Đang công tác"
-
-    class Config:
-        from_attributes = True
+    email: str | None = None
+    so_dien_thoai: str | None = None
+    chuyen_mon: str | None = None
+    trang_thai: Literal["DANG_CONG_TAC", "TAM_NGHI", "NGHI_VIEC"]

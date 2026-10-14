@@ -1,11 +1,15 @@
-# core/test_db.py
-from sqlalchemy import create_engine
-from config import DATABASE_URL
+from core.database import engine, validate_database
 
-try:
-    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
-    connection = engine.connect()
-    print("-> Kết nối SQLite thành công!")
-    connection.close()
-except Exception as e:
-    print(f"-> Lỗi kết nối: {e}")
+
+def main():
+    validate_database()
+    with engine.connect() as connection:
+        assert not connection.exec_driver_sql("PRAGMA foreign_key_check").fetchall()
+        assert connection.exec_driver_sql("PRAGMA integrity_check").scalar_one() == "ok"
+        for name in ("foreign_keys", "recursive_triggers"):
+            assert connection.exec_driver_sql(f"PRAGMA {name}").scalar_one() == 1
+    print("Database 9 bảng / 44 trigger: kết nối và toàn vẹn hợp lệ.")
+
+
+if __name__ == "__main__":
+    main()

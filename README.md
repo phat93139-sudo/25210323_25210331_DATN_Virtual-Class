@@ -1,71 +1,163 @@
-# Quan_Ly_Giao_Vu
-Môn học: IE221 - Kỹ thuật Lập trình Python, Đề tài: Quản lý giáo vụ
+# Quản lý giáo vụ
 
+Dự án IE221 – Kỹ thuật lập trình Python. Backend FastAPI/SQLAlchemy, giao diện
+HTML/CSS/JavaScript và SQLite theo đặc tả nghiệp vụ 9 bảng.
 
-# Academic Management System (Hệ Thống Quản Lý Giáo Vụ)
+## Cài đặt và chạy
 
-![Python Version](https://img.shields.io/badge/python-3.10%2B-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
+Python 3.10 trở lên. Chạy các lệnh tại thư mục gốc repository:
 
-Hệ thống quản lý giáo vụ viết bằng Python, hỗ trợ quản lý thông tin sinh viên, môn học, lớp học, đăng ký học phần và xử lý bảng điểm.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
 
----
+Chọn **một** phương án khởi tạo:
 
-## 📌 Tính năng chính
+```powershell
+# Chuyển dữ liệu thật từ core\QLGiaoVu.db sang database v2 riêng.
+python -m core.setup_db --migrate
 
-* **Quản lý sinh viên:** Thêm, sửa, xóa, tìm kiếm thông tin sinh viên và hồ sơ học tập.
-* **Quản lý môn học & Lớp:** Tạo mới môn học, sắp xếp thời khóa biểu và danh sách lớp.
-* **Đăng ký học phần:** Cho phép sinh viên đăng ký/hủy học phần theo học kỳ.
-* **Quản lý điểm & Báo cáo:** Nhập điểm, tính GPA/CPA tự động, xuất báo cáo danh sách và bảng điểm.
-* **Phân quyền người dùng:** Tách biệt quyền hạn giữa Quản trị viên, Giáo vụ, Giảng viên và Sinh viên.
+# HOẶC tạo database mới với dữ liệu demo, không chạy trên database đã tồn tại.
+python -m core.setup_db --demo
 
----
+# HOẶC chỉ tạo schema, không có dữ liệu.
+python -m core.setup_db --empty
+```
 
-## 📂 Cấu trúc thư mục
+Cả ba lệnh đều từ chối ghi đè đích đã tồn tại. Không cần chạy lại setup mỗi lần
+khởi động. Có thể dùng `--source` và `--target` để chỉ định đường dẫn khác.
 
-```text
-academic-management-system/
-├── docs/               # Tài liệu thiết kế hệ thống & Database schema
-├── src/                # Mã nguồn chính của dự án
-│   ├── models/         # Định nghĩa các entity (Student, Course, Grade...)
-│   ├── services/       # Logic xử lý nghiệp vụ giáo vụ
-│   ├── views/          # Giao diện người dùng (CLI / GUI / Web API)
-│   └── utils/          # Các tiện ích hỗ trợ (Validate data, Format text...)
-├── tests/              # Unit tests và Integration tests
-├── data/               # Dữ liệu lưu trữ cục bộ (JSON, SQLite database)
-├── .gitignore          # Cấu hình bỏ qua các file tạm của Python
-├── requirements.txt    # Danh sách các thư viện phụ thuộc
-└── main.py             # Entry point để chạy chương trình
+```powershell
+python -m core.test_db
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
 
-🚀 Hướng dẫn cài đặt và chạy dự án
-1. Yêu cầu hệ thống
+- Giao diện: <http://127.0.0.1:8000/frontend/login.html>
+- Swagger/OpenAPI: <http://127.0.0.1:8000/docs>
+- Mặc định ứng dụng dùng `core\QLGiaoVu_v2.db`, không dùng database rỗng
+  `Quan_Ly_Giao_Vu.db` ở thư mục gốc.
+- Để chọn DB khác: đặt `$env:QLGV_DB_PATH = 'C:\duong-dan\database.db'` trước
+  khi khởi động. Đường dẫn được xử lý tuyệt đối, không phụ thuộc thư mục chạy.
+- Có thể dùng Live Server cổng 5500; frontend sẽ gọi API cổng 8000.
 
-    Python >= 3.10
+## Database và migration
 
-    Git
+Schema chuẩn ở [core/QL_GiaoVu.sql](core/QL_GiaoVu.sql): 9 bảng, 44 trigger,
+PK/FK dạng `TEXT`, `RESTRICT`, trạng thái chuẩn, kiểm tra lịch/sĩ số/thời hạn
+và tổng kết điểm 20% bài tập + 30% giữa kỳ + 50% cuối kỳ.
 
-2. Cài đặt
+**Không dùng `Base.metadata.create_all()` để thay thế script**: trigger và các
+ràng buộc SQLite phải được tạo bằng script đã kiểm thử. Script SQL nguyên bản
+có dữ liệu demo; công cụ setup tách phần này khi migrate hoặc tạo schema rỗng.
+Mỗi kết nối SQLAlchemy bật `foreign_keys`, `recursive_triggers` và
+`busy_timeout=5000`. Backend kiểm tra schema khi khởi động, không tự tạo DB rỗng.
 
-** B1 Clone repository:**
-    git clone [https://github.com/username/academic-management-system.git](https://github.com/username/academic-management-system.git)
-    cd academic-management-system
+Migration có các đặc điểm:
 
-**  B2 Tạo môi trường ảo (Virtual Environment):**
-python -m venv venv
-venv\Scripts\activate
+1. Chụp snapshot SQLite vào `core\backups\legacy-<timestamp>.db` trước khi đọc.
+   Không sửa DB nguồn. Tạo và kiểm tra DB đích trong file tạm, chỉ công bố
+   đích khi chuyển đổi thành công; nếu lỗi thì không để lại DB đích dở dang.
+2. Giữ mã cũ bằng cách chuyển `INTEGER` thành chuỗi, giữ tài khoản và toàn bộ
+   hồ sơ, môn, lớp, đăng ký, điểm. `QUAN_LY` được chuẩn hóa thành `ADMIN`.
+3. Chuyển các trạng thái tiếng Việt cũ thành enum của đặc tả. Trạng thái không
+   nhận diện được gây lỗi rõ ràng, không tự gán mặc định.
+4. Hash mật khẩu dạng thô trong DB cũ bằng PBKDF2-HMAC-SHA256; mật khẩu đăng
+   nhập của người dùng vẫn giữ nguyên. Hash cũ có dấu hiệu định dạng khác
+   không được tự đoán cách xác minh.
+5. Học kỳ cũ mặc định `DONG`. Cửa sổ đăng ký/hạn điểm dùng mốc ngày bắt đầu,
+   kết thúc cũ; giáo vụ phải cấu hình lại trước khi mở đăng ký.
+6. Lịch cũ chỉ ghi thứ/tiết, chưa có bảng quy đổi tiết sang giờ. Không đoán giờ
+   hoặc tạo lịch giả. Nguyên văn phòng/lịch được giữ trong báo cáo
+   `*.report.json` và backup. Cần tạo lịch chính thức qua `/lich-hoc/`.
+   Đăng ký lịch sử vẫn được giữ; đăng ký mới/đăng ký lại bị chặn khi lớp chưa có lịch.
+7. Ngày đăng ký cũ chỉ có `YYYY-MM-DD` được biểu diễn thành
+   `YYYY-MM-DD 00:00:00`; giờ này là quy ước, **không phải giờ đăng ký thực tế**.
+   Báo cáo lưu cả giá trị gốc và giá trị chuyển đổi.
+8. Tổng kết được tính lại theo 20/30/50; thiếu điểm thành phần thì `NULL`.
+   Báo cáo ghi từng tổng kết cũ/mới thay đổi; backup giữ dữ liệu nguyên bản.
+9. Kiểm tra số bản ghi, FK, vai trò/hồ sơ và integrity trước khi hoàn tất.
+   Migration chưa thay thế việc nghiệm thu nghiệp vụ trên dữ liệu thật.
 
-** B3 Cài đặt các thư viện phụ thuộc:**
-pip install -r requirements.txt
+Database v2, backup và báo cáo bị loại khỏi Git vì chứa dữ liệu/tài khoản.
+Bảo vệ quyền truy cập thư mục backup và sao lưu trước khi triển khai.
 
-3. Khởi chạy ứng dụng
-python src/main.py
+### Phục hồi
 
-🧪 Chạy Test
-Sử dụng pytest để kiểm thử tự động toàn bộ ứng dụng:
-pytest tests/
+Dừng server trước khi phục hồi. Giữ bản DB v2 và báo cáo để đối chiếu. Muốn
+chuyển đổi lại, dùng snapshot làm `--source` và một **đích mới** làm `--target`,
+sau đó đổi `QLGV_DB_PATH` sang đích mới. Không trỏ backend v2 vào schema 8 bảng
+cũ. Muốn chạy nguyên bản cũ cần cả mã nguồn cũ lẫn snapshot DB.
 
+## Đăng nhập và phiên
 
-3. Khởi chạy ứng dụng
-Bash
+- Database **migrate**: dùng tên đăng nhập và mật khẩu cũ.
+- Database **demo**: `admin`, `gv01`, `gv02`, `sv01`, `sv02`, `sv03`;
+  mật khẩu chung `DemoOnly2026!`. Không dùng tài khoản này cho production.
+- Hash có dạng `pbkdf2_sha256$600000$salt$base64_digest`; salt là chuỗi UTF-8,
+  không hex-decode; digest dài 32 byte. Xác minh bằng so sánh constant-time.
+- API trả bearer token ngẫu nhiên, hết hạn sau 8 giờ. Gửi
+  `Authorization: Bearer <access_token>`; Swagger hỗ trợ nút Authorize.
+- Đăng xuất thu hồi token; đổi mật khẩu thu hồi tất cả phiên của tài khoản.
+  Mỗi request được bảo vệ đều đọc lại trạng thái tài khoản.
+- Phiên hiện lưu trong bộ nhớ của **một worker**, mất khi restart/reload.
+  Đây là thiết lập phát triển; cần kho phiên dùng chung trước khi triển khai
+  nhiều worker/nhiều instance. Khi triển khai thực tế phải dùng HTTPS.
 
-python src/main.py
+## Các API đã tích hợp
+
+| Phân hệ | API hiện có |
+|---|---|
+| Xác thực | `POST /auth/login`, `POST /auth/logout`, `PUT /auth/doi-mat-khau` |
+| Sinh viên | `GET/POST /sinh-vien/`, `GET /sinh-vien/me`, `GET/PUT/DELETE /sinh-vien/{ma}`, `GET /sinh-vien/thong-ke/tong-quan` |
+| Giảng viên | `GET /giang-vien/`, `GET /giang-vien/me`, `GET /giang-vien/{ma}` |
+| Môn học | `GET /mon-hoc/` |
+| Học kỳ | `GET /hoc-ky/`, `PUT /hoc-ky/{ma}` |
+| Lớp | `GET /lop-hoc-phan/`, `PUT /lop-hoc-phan/{ma}` |
+| Lịch | `GET/POST /lich-hoc/`, `PUT/DELETE /lich-hoc/{ma}` |
+| Đăng ký | `GET/POST /dang-ky/`, `PUT /dang-ky/{ma}/huy`, `PUT /dang-ky/{ma}/dang-ky-lai` |
+| Điểm | `GET/POST /diem/`, `PUT /diem/{ma}` |
+
+Mọi API nghiệp vụ yêu cầu đăng nhập. Giáo vụ quản lý hồ sơ sinh viên/lịch/cấu
+hình học kỳ/lớp; sinh viên chỉ thao tác đăng ký và xem hồ sơ/điểm của mình;
+giảng viên chỉ nhập/sửa điểm lớp phụ trách. Giáo vụ không sửa điểm trực tiếp.
+
+Tạo sinh viên đồng thời tạo tài khoản trong cùng giao dịch. Hủy/đăng ký lại
+dùng cùng dòng đăng ký. Tổng kết không được gửi từ client. Lỗi ràng buộc được
+rollback và trả `409`, không trả SQL/mật khẩu; đầu vào sai trả `422`, thiếu
+phiên `401`, thiếu quyền `403`, không tìm thấy `404`.
+
+Thời điểm học kỳ trong API dùng giờ Việt Nam `YYYY-MM-DD HH:MM:SS`, không kèm
+offset. Giờ học nhập `HH:MM`. Chi tiết request/response xem OpenAPI.
+
+## Frontend và phạm vi chưa hoàn tất
+
+Đã nối phiên đăng nhập/đăng xuất, hồ sơ cá nhân, thống kê thật, danh sách
+giảng viên và tạo/sửa/xóa/lọc sinh viên. Mã sinh viên được giữ dạng chuỗi;
+giao diện hiển thị nhãn tiếng Việt cho các trạng thái enum và hiển thị lỗi
+backend khi thao tác bị từ chối. Các trang có thông báo rõ phần nào đã nối API
+và phần nào còn là dữ liệu minh họa.
+
+**Đây là tích hợp database và luồng hiện có, không phải hoàn thành toàn bộ
+NV01–NV10.** Các trang vẫn còn khu vực dữ liệu demo. Cần làm tiếp:
+
+- CRUD đầy đủ cho tài khoản, giảng viên, môn, học kỳ và lớp; UI cấu hình lịch.
+- UI đăng ký/hủy/đăng ký lại, nhập điểm, lịch học và kết quả lấy từ API mới.
+- Các endpoint tra cứu theo hợp đồng đặc tả và kiểm thử UI đầy đủ.
+- Quy đổi lịch cũ theo bảng giờ chính thức, kiểm tra xung đột dữ liệu thật.
+- Nghiệm thu KT01–KT26 end-to-end, không coi test SQL riêng là nghiệm thu hệ thống.
+- CLI trong `src\services` vẫn là demo, không dùng làm giao diện DB v2.
+
+## Kiểm thử
+
+```powershell
+python -m unittest discover -s tests -p "test_*.py" -v
+python -m core.test_db
+```
+
+Tests SQL/API dùng database tạm, không chỉnh DB ứng dụng. Test migration đọc
+DB cũ và tạo đích/backup trong thư mục tạm, xác nhận DB nguồn không thay đổi.
+Bao gồm tranh chỗ cuối trên hai kết nối, FK/CHECK/UNIQUE/trigger, quyền API,
+khóa tài khoản đang có phiên, đổi mật khẩu, rollback tài khoản/hồ sơ, enum,
+ID chuỗi, deadline điểm và dữ liệu demo.

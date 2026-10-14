@@ -1,15 +1,29 @@
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from api import sinhvien, giangvien, auth
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
-app = FastAPI()
+from api import auth, dangky, diem, giangvien, hocky, lichhoc, lop, monhoc, sinhvien
+from core.config import BASE_DIR as PROJECT_DIR
+from core.database import validate_database
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    validate_database()
+    yield
+
+
+app = FastAPI(title="Quản lý giáo vụ", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=["http://localhost:5500", "http://127.0.0.1:5500"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -17,6 +31,23 @@ app.add_middleware(
 app.include_router(sinhvien.router)
 app.include_router(giangvien.router)
 app.include_router(auth.router)
+app.include_router(monhoc.router)
+app.include_router(lop.router)
+app.include_router(hocky.router)
+app.include_router(lichhoc.router)
+app.include_router(dangky.router)
+app.include_router(diem.router)
+app.mount(
+    "/frontend",
+    StaticFiles(directory=PROJECT_DIR / "frontend", html=True),
+    name="frontend",
+)
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/frontend/login.html")
+
 
 # Thêm thư mục gốc vào sys.path để Python nhận diện package 'src'
 BASE_DIR = Path(__file__).resolve().parent
@@ -47,7 +78,9 @@ class AcademicManagementCLI:
         user = self.auth_service.login(username, password)
         if user:
             self.current_user = user
-            print(f"\n[+] Đăng nhập thành công! Chào mừng {user['name']} ({user['role']}).")
+            print(
+                f"\n[+] Đăng nhập thành công! Chào mừng {user['name']} ({user['role']})."
+            )
             return True
         else:
             print("\n[-] Sai tên đăng nhập hoặc mật khẩu!")

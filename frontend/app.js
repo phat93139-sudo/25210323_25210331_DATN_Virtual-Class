@@ -1,5 +1,42 @@
 "use strict";
 
+const apiBase = window.location.port === "5500" || window.location.protocol === "file:"
+    ? "http://127.0.0.1:8000" : window.location.origin;
+
+function readCurrentUser() {
+    const value = localStorage.getItem("currentUser");
+    if (!value) return null;
+    try {
+        return JSON.parse(value);
+    } catch (error) {
+        console.error("Dữ liệu phiên đăng nhập không hợp lệ:", error);
+        localStorage.removeItem("currentUser");
+        return null;
+    }
+}
+
+async function apiRequest(path, options = {}) {
+    const headers = new Headers(options.headers);
+    const token = readCurrentUser()?.access_token;
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    const response = await fetch(`${apiBase}${path}`, { ...options, headers });
+    if (!response.ok) {
+        const data = await response.json();
+        const message = typeof data.detail === "string" ? data.detail : "Dữ liệu gửi lên không hợp lệ.";
+        if (response.status === 401 && document.body.dataset.page !== "login") {
+            localStorage.removeItem("currentUser");
+            window.location.href = "login.html";
+        }
+        throw new Error(message);
+    }
+    return response;
+}
+
+const statusLabels = {
+    DANG_HOC: "Đang học", BAO_LUU: "Bảo lưu", TOT_NGHIEP: "Đã tốt nghiệp", THOI_HOC: "Nghỉ học",
+    DANG_CONG_TAC: "Đang công tác", TAM_NGHI: "Tạm nghỉ", NGHI_VIEC: "Nghỉ việc"
+};
+
 //TIÊU ĐỀ & TIỆN ÍCH
 const pageTitles = {
     overview: "Tổng quan",
@@ -30,7 +67,12 @@ function showToast(message, type = "success") {
     const toast = document.createElement("div");
     toast.className = `toast ${type === "error" ? "error" : ""}`;
     toast.setAttribute("role", "status");
-    toast.innerHTML = `<span aria-hidden="true">${type === "error" ? "!" : "✓"}</span><span>${message}</span>`;
+    const icon = document.createElement("span");
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = type === "error" ? "!" : "✓";
+    const text = document.createElement("span");
+    text.textContent = message;
+    toast.append(icon, text);
     container.appendChild(toast);
     window.setTimeout(() => toast.remove(), 3200);
 }
@@ -74,9 +116,15 @@ function initializeNavigation() {
 
     // Đăng xuất
     document.querySelectorAll("[data-logout]").forEach((button) => {
-        button.addEventListener("click", () => {
-            localStorage.removeItem("currentUser");
-            window.location.href = "login.html";
+        button.addEventListener("click", async () => {
+            try {
+                await apiRequest("/auth/logout", { method: "POST" });
+                localStorage.removeItem("currentUser");
+                window.location.href = "login.html";
+            } catch (error) {
+                console.error("Lỗi đăng xuất:", error);
+                showToast(error.message, "error");
+            }
         });
     });
 
@@ -104,9 +152,9 @@ function initializeModals() {
 }
 
 // SINH VIÊN
-async function loadStudentProfile(maSv) {
+async function loadStudentProfile() {
     try {
-        const response = await fetch(`http://127.0.0.1:8000/sinh-vien/${maSv}`);
+        const response = await apiRequest("/sinh-vien/me");
         if (!response.ok) {
             throw new Error("Không thể tải thông tin sinh viên từ API");
         }
@@ -121,7 +169,7 @@ async function loadStudentProfile(maSv) {
         const sidebarName = document.querySelector(".sidebar-profile .profile-copy strong");
         const sidebarSub = document.querySelector(".sidebar-profile .profile-copy span");
         if (sidebarName) sidebarName.textContent = data.ho_ten;
-        if (sidebarSub) sidebarSub.textContent = `${data.ma_sinh_vien} · Khóa 2025`;
+        if (sidebarSub) sidebarSub.textContent = data.ma_sinh_vien;
 
         // 3. Cập nhật Avatar
         const nameParts = data.ho_ten.trim().split(" ");
@@ -138,19 +186,19 @@ async function loadStudentProfile(maSv) {
             document.getElementById("profileFullName").value = data.ho_ten || "";
             document.getElementById("profileDob").value = data.ngay_sinh || "";
             document.getElementById("profilePhone").value = data.so_dien_thoai || "Chưa cập nhật";
-            document.getElementById("profileAddress").value = data.dia_chi || "Công nghệ Thông tin";
-            document.getElementById("profileStatus").value = data.trang_thai || "Đang học";
+            document.getElementById("profileAddress").value = data.dia_chi || "Chưa cập nhật";
+            document.getElementById("profileStatus").value = statusLabels[data.trang_thai] || data.trang_thai;
         }
     } catch (error) {
         console.error("Lỗi:", error);
-        showToast("Lỗi khi kết nối dữ liệu sinh viên.", "error");
+        showToast(error.message, "error");
     }
 }
 
 //GIẢNG VIÊN
-async function loadTeacherProfile(maGv) {
+async function loadTeacherProfile() {
     try {
-        const response = await fetch(`http://127.0.0.1:8000/giang-vien/${maGv}`);
+        const response = await apiRequest("/giang-vien/me");
         if (!response.ok) {
             throw new Error("Không thể kết nối đến máy chủ giảng viên");
         }
@@ -165,7 +213,7 @@ async function loadTeacherProfile(maGv) {
         const sidebarName = document.querySelector(".sidebar-profile .profile-copy strong");
         const sidebarSub = document.querySelector(".sidebar-profile .profile-copy span");
         if (sidebarName) sidebarName.textContent = gv.ho_ten;
-        if (sidebarSub) sidebarSub.textContent = gv.chuyen_mon || "Khoa CNTT";
+        if (sidebarSub) sidebarSub.textContent = gv.chuyen_mon || "Chưa cập nhật chuyên môn";
 
         const nameParts = gv.ho_ten.trim().split(" ");
         const initials = nameParts.length >= 2 
@@ -182,18 +230,19 @@ async function loadTeacherProfile(maGv) {
             profileInputs[1].value = gv.email || "";
             profileInputs[2].value = gv.so_dien_thoai || "Chưa cập nhật";
             profileInputs[3].value = gv.chuyen_mon || "";
-            profileInputs[4].value = "Công nghệ Thông tin";
-            if (profileInputs[5]) profileInputs[5].value = gv.trang_thai || "Đang công tác";
+            profileInputs[4].value = "Chưa có dữ liệu khoa";
+            if (profileInputs[5]) profileInputs[5].value = statusLabels[gv.trang_thai] || gv.trang_thai;
         }
     } catch (err) {
         console.error("Lỗi cập nhật giảng viên:", err);
+        showToast(err.message, "error");
     }
 }
 
 // ADMIN
 async function loadAdminStats() {
     try {
-        const res = await fetch("http://127.0.0.1:8000/sinh-vien/thong-ke/tong-quan");
+        const res = await apiRequest("/sinh-vien/thong-ke/tong-quan");
         if (!res.ok) return;
         const data = await res.json();
 
@@ -205,6 +254,7 @@ async function loadAdminStats() {
         }
     } catch (err) {
         console.error("Lỗi tải thống kê admin:", err);
+        showToast(err.message, "error");
     }
 }
 
@@ -213,7 +263,7 @@ async function loadAdminTeacherTable() {
     if (!body) return;
 
     try {
-        const res = await fetch("http://127.0.0.1:8000/giang-vien/");
+        const res = await apiRequest("/giang-vien/");
         if (!res.ok) throw new Error("Không thể tải danh sách giảng viên");
         
         const teacherList = await res.json();
@@ -232,10 +282,10 @@ async function loadAdminTeacherTable() {
                 </td>
                 <td>${escapeHtml(gv.email || "—")}</td>
                 <td>${escapeHtml(gv.so_dien_thoai || "—")}</td>
-                <td>${escapeHtml(gv.chuyen_mon || "Khoa CNTT")}</td>
+                <td>${escapeHtml(gv.chuyen_mon || "Chưa cập nhật")}</td>
                 <td>
-                    <span class="badge ${gv.trang_thai === 'Đang công tác' ? 'success' : 'neutral'}">
-                        ${escapeHtml(gv.trang_thai || 'Đang công tác')}
+                    <span class="badge ${gv.trang_thai === 'DANG_CONG_TAC' ? 'success' : 'neutral'}">
+                        ${escapeHtml(statusLabels[gv.trang_thai] || gv.trang_thai)}
                     </span>
                 </td>
             </tr>
@@ -243,65 +293,8 @@ async function loadAdminTeacherTable() {
 
     } catch (err) {
         console.error("Lỗi tải bảng giảng viên:", err);
+        showToast(err.message, "error");
     }
-}
-
-async function loadAdminStudentTable() {
-    const body = document.getElementById("studentTableBody");
-    if (!body) return;
-
-    try {
-        const res = await fetch("http://127.0.0.1:8000/sinh-vien/");
-        if (!res.ok) throw new Error("Không thể tải danh sách sinh viên");
-        
-        const studentList = await res.json();
-
-        if (studentList.length === 0) {
-            body.innerHTML = `<tr><td colspan="6"><div class="empty-state"><strong>Chưa có dữ liệu sinh viên</strong></div></td></tr>`;
-            return;
-        }
-
-        body.innerHTML = studentList.map((sv) => `
-            <tr>
-                <td class="cell-title">${escapeHtml(sv.ma_sinh_vien)}</td>
-                <td>
-                    <span class="cell-title">${escapeHtml(sv.ho_ten)}</span>
-                    <span class="cell-subtitle">Mã ND: ${escapeHtml(sv.ma_nguoi_dung || "—")}</span>
-                </td>
-                <td>${escapeHtml(sv.ngay_sinh || "—")}</td>
-                <td>${escapeHtml(sv.so_dien_thoai || "—")}</td>
-                <td>
-                    <span class="badge ${sv.trang_thai === 'Đang học' ? 'success' : 'warning'}">
-                        ${escapeHtml(sv.trang_thai || 'Đang học')}
-                    </span>
-                </td>
-                <td>
-                    <div class="table-actions">
-                        <button class="btn btn-secondary btn-sm">Sửa</button>
-                        <button class="btn btn-danger btn-sm">Xóa</button>
-                    </div>
-                </td>
-            </tr>
-        `).join("");
-
-    } catch (err) {
-        console.error("Lỗi tải bảng sinh viên:", err);
-    }
-}
-
-function initializeAdmin() {
-    if (document.body.dataset.page !== "admin") return;
-
-    const dateElement = document.getElementById("currentDate");
-    if (dateElement) {
-        dateElement.textContent = new Intl.DateTimeFormat("vi-VN", { 
-            weekday: "long", day: "2-digit", month: "2-digit" 
-        }).format(new Date());
-    }
-
-    loadAdminStats();
-    loadAdminTeacherTable();
-    loadAdminStudentTable();
 }
 
     //Lọc Sinh Viên
@@ -312,7 +305,7 @@ async function loadAdminStudentTable() {
     if (!body) return;
 
     try {
-        const res = await fetch("http://127.0.0.1:8000/sinh-vien/");
+        const res = await apiRequest("/sinh-vien/");
         if (!res.ok) throw new Error("Không thể kết nối danh sách sinh viên");
         
         currentStudentList = await res.json();
@@ -320,6 +313,7 @@ async function loadAdminStudentTable() {
 
     } catch (err) {
         console.error("Lỗi tải bảng sinh viên:", err);
+        showToast(err.message, "error");
         body.innerHTML = `<tr><td colspan="6"><div class="empty-state"><strong>Lỗi kết nối máy chủ</strong></div></td></tr>`;
     }
 }
@@ -329,17 +323,17 @@ let currentModalMode = "create";
 let editingStudentId = null;
 
 const statusMapToDb = {
-    active: "Đang học",
-    paused: "Bảo lưu",
-    graduated: "Đã tốt nghiệp",
-    leave: "Nghỉ học"
+    active: "DANG_HOC",
+    paused: "BAO_LUU",
+    graduated: "TOT_NGHIEP",
+    leave: "THOI_HOC"
 };
 
 const statusMapToSelect = {
-    "Đang học": "active",
-    "Bảo lưu": "paused",
-    "Đã tốt nghiệp": "graduated",
-    "Nghỉ học": "leave"
+    DANG_HOC: "active",
+    BAO_LUU: "paused",
+    TOT_NGHIEP: "graduated",
+    THOI_HOC: "leave"
 };
 function renderAdminStudents() {
     const body = document.getElementById("studentTableBody");
@@ -349,8 +343,8 @@ function renderAdminStudents() {
     const selectedStatus = document.getElementById("studentStatus")?.value || "all";
 
     const filtered = currentStudentList.filter((sv) => {
-        const strId = String(sv.ma_sinh_vien);
-        const strUserId = String(sv.ma_nguoi_dung || "");
+        const strId = String(sv.ma_sinh_vien).toLowerCase();
+        const strUserId = String(sv.ma_nguoi_dung || "").toLowerCase();
         const strName = (sv.ho_ten || "").toLowerCase();
         
         const matchSearch = strId.includes(keyword) || strUserId.includes(keyword) || strName.includes(keyword);
@@ -368,10 +362,10 @@ function renderAdminStudents() {
 
     const getBadgeClass = (status) => {
         switch (status) {
-            case "Đang học": return "badge success";
-            case "Bảo lưu": return "badge warning";
-            case "Đã tốt nghiệp": return "badge info";
-            case "Nghỉ học": return "badge danger";
+            case "DANG_HOC": return "badge success";
+            case "BAO_LUU": return "badge warning";
+            case "TOT_NGHIEP": return "badge info";
+            case "THOI_HOC": return "badge danger";
             default: return "badge";
         }
     };
@@ -387,13 +381,13 @@ function renderAdminStudents() {
             <td>${escapeHtml(sv.so_dien_thoai || "—")}</td>
             <td>
                 <span class="${getBadgeClass(sv.trang_thai)}">
-                    ${escapeHtml(sv.trang_thai || 'Đang học')}
+                    ${escapeHtml(statusLabels[sv.trang_thai] || sv.trang_thai)}
                 </span>
             </td>
             <td>
                 <div class="table-actions">
-                    <button class="btn btn-secondary btn-sm" data-edit-student="${sv.ma_sinh_vien}">Sửa</button>
-                    <button class="btn btn-danger btn-sm" data-delete-student="${sv.ma_sinh_vien}">Xóa</button>
+                    <button class="btn btn-secondary btn-sm" data-edit-student="${escapeHtml(sv.ma_sinh_vien)}">Sửa</button>
+                    <button class="btn btn-danger btn-sm" data-delete-student="${escapeHtml(sv.ma_sinh_vien)}">Xóa</button>
                 </div>
             </td>
         </tr>
@@ -402,7 +396,7 @@ function renderAdminStudents() {
     // NÚT SỬA
     body.querySelectorAll("[data-edit-student]").forEach((btn) => {
         btn.addEventListener("click", () => {
-            const maSv = Number(btn.dataset.editStudent);
+            const maSv = btn.dataset.editStudent;
             const sv = currentStudentList.find((item) => item.ma_sinh_vien === maSv);
             if (!sv) return;
 
@@ -420,7 +414,12 @@ function renderAdminStudents() {
             document.getElementById("studentName").value = sv.ho_ten || "";
             document.getElementById("studentBirthday").value = sv.ngay_sinh || "";
             document.getElementById("studentPhone").value = sv.so_dien_thoai || "";
-            document.getElementById("studentEmail").value = `${sv.ma_nguoi_dung || sv.ma_sinh_vien}@uni.edu.vn`;
+            document.getElementById("studentEmail").value = sv.email || "";
+            document.getElementById("studentEmail").disabled = true;
+            document.getElementById("studentUsername").disabled = true;
+            document.getElementById("studentPassword").disabled = true;
+            document.getElementById("studentUsername").required = false;
+            document.getElementById("studentPassword").required = false;
             document.getElementById("newStudentStatus").value = statusMapToSelect[sv.trang_thai] || "active";
 
             document.getElementById("studentModal")?.classList.add("open");
@@ -430,14 +429,14 @@ function renderAdminStudents() {
     // NÚT XÓA
     body.querySelectorAll("[data-delete-student]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-            const maSv = Number(btn.dataset.deleteStudent);
+            const maSv = btn.dataset.deleteStudent;
             const sv = currentStudentList.find((item) => item.ma_sinh_vien === maSv);
             const ten = sv ? sv.ho_ten : `Mã ${maSv}`;
 
             if (!window.confirm(`Bạn có chắc chắn muốn xóa sinh viên ${ten}?`)) return;
 
             try {
-                const res = await fetch(`http://127.0.0.1:8000/sinh-vien/${maSv}`, { method: "DELETE" });
+                const res = await apiRequest(`/sinh-vien/${encodeURIComponent(maSv)}`, { method: "DELETE" });
                 if (!res.ok) throw new Error("Xóa thất bại");
 
                 showToast("Đã xóa sinh viên thành công!");
@@ -445,7 +444,7 @@ function renderAdminStudents() {
                 loadAdminStudentTable();
             } catch (err) {
                 console.error("Lỗi xóa:", err);
-                showToast("Lỗi máy chủ khi xóa sinh viên.", "error");
+                showToast(err.message, "error");
             }
         });
     });
@@ -475,6 +474,11 @@ function initializeAdmin() {
 
         const idInput = document.getElementById("studentId");
         idInput.disabled = false;
+        document.getElementById("studentEmail").disabled = false;
+        document.getElementById("studentUsername").disabled = false;
+        document.getElementById("studentPassword").disabled = false;
+        document.getElementById("studentUsername").required = true;
+        document.getElementById("studentPassword").required = true;
         document.getElementById("studentForm")?.reset();
     });
 
@@ -490,32 +494,39 @@ function initializeAdmin() {
     form?.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        if (currentModalMode === "edit" && editingStudentId) {
+        {
             const rawStatus = document.getElementById("newStudentStatus").value;
             const payload = {
                 ho_ten: document.getElementById("studentName").value.trim(),
-                ngay_sinh: document.getElementById("studentBirthday").value,
+                ngay_sinh: document.getElementById("studentBirthday").value || null,
                 so_dien_thoai: document.getElementById("studentPhone").value.trim(),
-                trang_thai: statusMapToDb[rawStatus] || "Đang học"
+                trang_thai: statusMapToDb[rawStatus]
             };
+            const isEdit = currentModalMode === "edit" && editingStudentId !== null;
+            if (!isEdit) {
+                payload.ma_sinh_vien = document.getElementById("studentId").value.trim();
+                payload.ten_dang_nhap = document.getElementById("studentUsername").value.trim();
+                payload.mat_khau = document.getElementById("studentPassword").value;
+                payload.email = document.getElementById("studentEmail").value.trim() || null;
+            }
 
             try {
-                const res = await fetch(`http://127.0.0.1:8000/sinh-vien/${editingStudentId}`, {
-                    method: "PUT",
+                const res = await apiRequest(isEdit ? `/sinh-vien/${encodeURIComponent(editingStudentId)}` : "/sinh-vien/", {
+                    method: isEdit ? "PUT" : "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(payload)
                 });
 
                 if (!res.ok) throw new Error("Cập nhật thất bại");
 
-                showToast("Cập nhật thông tin sinh viên thành công!");
+                showToast(isEdit ? "Cập nhật thông tin sinh viên thành công!" : "Đã tạo tài khoản và hồ sơ sinh viên!");
                 document.getElementById("studentModal")?.classList.remove("open");
                 loadAdminStats();
                 loadAdminStudentTable();
 
             } catch (err) {
                 console.error("Lỗi cập nhật sinh viên:", err);
-                showToast("Cập nhật thông tin thất bại.", "error");
+                showToast(err.message, "error");
             }
         }
     });
@@ -529,6 +540,19 @@ function initializeAdmin() {
 function setupLoginForm() {
     const loginForm = document.getElementById("loginForm") || document.querySelector("form");
     if (!loginForm) return;
+    document.querySelectorAll("[data-demo-username]").forEach((button) => {
+        button.addEventListener("click", () => {
+            document.getElementById("username").value = button.dataset.demoUsername;
+            document.getElementById("password").value = "DemoOnly2026!";
+            document.getElementById("loginError")?.classList.remove("visible");
+        });
+    });
+    document.getElementById("passwordToggle")?.addEventListener("click", () => {
+        const input = document.getElementById("password");
+        const visible = input.type === "password";
+        input.type = visible ? "text" : "password";
+        document.getElementById("passwordToggle").setAttribute("aria-label", visible ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+    });
 
     loginForm.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -542,7 +566,7 @@ function setupLoginForm() {
         const mat_khau = passwordInput.value;
 
         try {
-            const response = await fetch("http://127.0.0.1:8000/auth/login", {
+            const response = await apiRequest("/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ ten_dang_nhap, mat_khau })
@@ -560,7 +584,11 @@ function setupLoginForm() {
 
         } catch (err) {
             console.error("Lỗi kết nối máy chủ:", err);
-            alert("Không thể kết nối đến máy chủ xác thực.");
+            const error = document.getElementById("loginError");
+            if (error) {
+                error.textContent = err.message;
+                error.classList.add("visible");
+            }
         }
     });
 }
@@ -577,16 +605,30 @@ document.addEventListener("DOMContentLoaded", () => {
     initializeNavigation();
     initializeModals();
 
-    const userJson = localStorage.getItem("currentUser");
-    const currentUser = userJson ? JSON.parse(userJson) : null;
+    const currentUser = readCurrentUser();
+    if (!currentUser?.access_token) {
+        window.location.href = "login.html";
+        return;
+    }
+    const rolePage = { ADMIN: "admin", GIAO_VIEN: "teacher", SINH_VIEN: "student" };
+    if (rolePage[currentUser.vai_tro] !== page) {
+        window.location.href = currentUser.redirect_url;
+        return;
+    }
+
+    const notice = document.createElement("div");
+    notice.className = "section-heading";
+    notice.setAttribute("role", "note");
+    const noticeText = document.createElement("p");
+    noticeText.textContent = "Giao diện đang được tích hợp: đăng nhập, hồ sơ cá nhân, danh sách giảng viên, quản lý sinh viên và một phần thống kê đã nối API. Các mục khác vẫn là dữ liệu minh họa, chưa dùng để thao tác nghiệp vụ thật.";
+    notice.appendChild(noticeText);
+    document.querySelector("main")?.prepend(notice);
 
     if (page === "student") {
-        const targetId = currentUser ? currentUser.ma_nguoi_dung : 1;
-        loadStudentProfile(targetId);
+        loadStudentProfile();
 
     } else if (page === "teacher") {
-        const targetId = currentUser ? currentUser.ma_nguoi_dung : 1;
-        loadTeacherProfile(targetId);
+        loadTeacherProfile();
 
     } else if (page === "admin") {
         initializeAdmin();
