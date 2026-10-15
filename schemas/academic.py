@@ -1,13 +1,39 @@
 from datetime import date, datetime, time
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from schemas.auth_schema import Name
 
 
 class AcademicSchema(BaseModel):
     model_config = ConfigDict(extra="forbid", from_attributes=True)
+
+
+class MonHocCreate(AcademicSchema):
+    ma_mon_hoc: Name
+    ten_mon_hoc: Name
+    so_tin_chi: int = Field(strict=True, gt=0)
+    mo_ta: str | None = None
+
+
+class MonHocUpdate(AcademicSchema):
+    ten_mon_hoc: Name | None = None
+    so_tin_chi: int | None = Field(default=None, strict=True, gt=0)
+    mo_ta: str | None = None
+
+    @model_validator(mode="after")
+    def validate_update(self):
+        if not self.model_fields_set:
+            raise ValueError("Phải cung cấp ít nhất một trường để cập nhật.")
+
+        if "ten_mon_hoc" in self.model_fields_set and self.ten_mon_hoc is None:
+            raise ValueError("ten_mon_hoc không được null.")
+
+        if "so_tin_chi" in self.model_fields_set and self.so_tin_chi is None:
+            raise ValueError("so_tin_chi không được null.")
+
+        return self
 
 
 class MonHocResponse(AcademicSchema):
@@ -29,6 +55,27 @@ class HocKyResponse(AcademicSchema):
     han_nhap_sua_diem: datetime
 
 
+class HocKyCreate(AcademicSchema):
+    ma_hoc_ky: Name
+    ten_hoc_ky: Name
+    nam_hoc: Name
+    ngay_bat_dau: date
+    ngay_ket_thuc: date
+    trang_thai: Literal["MO", "DONG"] = "DONG"
+    ngay_mo_dang_ky: datetime
+    ngay_dong_dang_ky: datetime
+    han_nhap_sua_diem: datetime
+
+    @field_validator("ngay_mo_dang_ky", "ngay_dong_dang_ky", "han_nhap_sua_diem")
+    @classmethod
+    def local_datetime(cls, value: datetime) -> datetime:
+        if value.tzinfo is not None or value.microsecond:
+            raise ValueError(
+                "Dùng thời gian Việt Nam không kèm offset, độ chính xác đến giây."
+            )
+        return value
+
+
 class HocKyUpdate(AcademicSchema):
     ten_hoc_ky: Name | None = None
     nam_hoc: Name | None = None
@@ -48,6 +95,17 @@ class HocKyUpdate(AcademicSchema):
             )
         return value
 
+    @model_validator(mode="after")
+    def validate_update(self):
+        if not self.model_fields_set:
+            raise ValueError("Phải cung cấp ít nhất một trường để cập nhật.")
+
+        for field in self.model_fields_set:
+            if getattr(self, field) is None:
+                raise ValueError(f"{field} không được null.")
+
+        return self
+
 
 class LopResponse(AcademicSchema):
     ma_lop_hoc_phan: str
@@ -58,12 +116,32 @@ class LopResponse(AcademicSchema):
     si_so_toi_da: int
 
 
+class LopCreate(AcademicSchema):
+    ma_lop_hoc_phan: Name
+    ma_mon_hoc: Name
+    ma_hoc_ky: Name
+    ma_giao_vien: Name
+    ten_lop: Name
+    si_so_toi_da: int = Field(default=50, strict=True, gt=0)
+
+
 class LopUpdate(AcademicSchema):
     ma_mon_hoc: Name | None = None
     ma_hoc_ky: Name | None = None
     ma_giao_vien: Name | None = None
     ten_lop: Name | None = None
-    si_so_toi_da: int | None = Field(default=None, gt=0)
+    si_so_toi_da: int | None = Field(default=None, strict=True, gt=0)
+
+    @model_validator(mode="after")
+    def validate_update(self):
+        if not self.model_fields_set:
+            raise ValueError("Phải cung cấp ít nhất một trường để cập nhật.")
+
+        for field in self.model_fields_set:
+            if getattr(self, field) is None:
+                raise ValueError(f"{field} không được null.")
+
+        return self
 
 
 class LichInput(AcademicSchema):

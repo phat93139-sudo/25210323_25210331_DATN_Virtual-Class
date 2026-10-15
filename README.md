@@ -111,25 +111,67 @@ cũ. Muốn chạy nguyên bản cũ cần cả mã nguồn cũ lẫn snapshot D
 |---|---|
 | Xác thực | `POST /auth/login`, `POST /auth/logout`, `PUT /auth/doi-mat-khau` |
 | Sinh viên | `GET/POST /sinh-vien/`, `GET /sinh-vien/me`, `GET/PUT/DELETE /sinh-vien/{ma}`, `GET /sinh-vien/thong-ke/tong-quan` |
-| Giảng viên | `GET /giang-vien/`, `GET /giang-vien/me`, `GET /giang-vien/{ma}` |
-| Môn học | `GET /mon-hoc/` |
-| Học kỳ | `GET /hoc-ky/`, `PUT /hoc-ky/{ma}` |
-| Lớp | `GET /lop-hoc-phan/`, `PUT /lop-hoc-phan/{ma}` |
+| Giảng viên | `GET/POST /giang-vien/`, `GET /giang-vien/me`, `GET/PUT/DELETE /giang-vien/{ma_gv}` |
+| Môn học | `GET/POST /mon-hoc/`, `GET/PUT/DELETE /mon-hoc/{ma}` |
+| Học kỳ | `GET/POST /hoc-ky/`, `GET/PUT/DELETE /hoc-ky/{ma}` |
+| Lớp | `GET/POST /lop-hoc-phan/`, `GET/PUT/DELETE /lop-hoc-phan/{ma}` |
 | Lịch | `GET/POST /lich-hoc/`, `PUT/DELETE /lich-hoc/{ma}` |
 | Đăng ký | `GET/POST /dang-ky/`, `PUT /dang-ky/{ma}/huy`, `PUT /dang-ky/{ma}/dang-ky-lai` |
 | Điểm | `GET/POST /diem/`, `PUT /diem/{ma}` |
 
-Mọi API nghiệp vụ yêu cầu đăng nhập. Giáo vụ quản lý hồ sơ sinh viên/lịch/cấu
-hình học kỳ/lớp; sinh viên chỉ thao tác đăng ký và xem hồ sơ/điểm của mình;
+Chưa có API quản lý tài khoản độc lập.
+
+Mọi API nghiệp vụ yêu cầu đăng nhập. Giáo vụ quản lý hồ sơ sinh viên/giảng viên,
+môn học, lịch, học kỳ và lớp; sinh viên chỉ thao tác đăng ký và xem hồ sơ/điểm của mình;
 giảng viên chỉ nhập/sửa điểm lớp phụ trách. Giáo vụ không sửa điểm trực tiếp.
 
-Tạo sinh viên đồng thời tạo tài khoản trong cùng giao dịch. Hủy/đăng ký lại
-dùng cùng dòng đăng ký. Tổng kết không được gửi từ client. Lỗi ràng buộc được
+Tạo sinh viên hoặc giảng viên đồng thời tạo tài khoản trong cùng giao dịch.
+Hủy/đăng ký lại dùng cùng dòng đăng ký. Tổng kết không được gửi từ client. Lỗi ràng buộc được
 rollback và trả `409`, không trả SQL/mật khẩu; đầu vào sai trả `422`, thiếu
 phiên `401`, thiếu quyền `403`, không tìm thấy `404`.
 
 Thời điểm học kỳ trong API dùng giờ Việt Nam `YYYY-MM-DD HH:MM:SS`, không kèm
 offset. Giờ học nhập `HH:MM`. Chi tiết request/response xem OpenAPI.
+
+### Phân quyền đọc và quản lý giảng viên
+
+- Chỉ giáo vụ được xem toàn bộ danh sách và tạo/sửa/xóa hồ sơ giảng viên.
+- Giảng viên được xem hồ sơ của mình qua `/giang-vien/me` hoặc mã tương ứng,
+  không được xem hồ sơ giảng viên khác. Sinh viên không được xem hồ sơ giảng viên.
+- Tài khoản giảng viên được tạo với vai trò `GIAO_VIEN`, mật khẩu được hash
+  và không xuất hiện trong response. Lỗi tạo hồ sơ rollback cả tài khoản.
+- Email được lưu ở cả tài khoản và hồ sơ, đồng bộ trong cùng giao dịch khi sửa,
+  kể cả khi gửi `null`. Email tài khoản trùng bị từ chối và rollback.
+- Đổi trạng thái công tác không tự thay đổi trạng thái đăng nhập của tài khoản.
+
+### Danh mục, học kỳ và lớp
+
+- Tài khoản đã đăng nhập được đọc danh sách/chi tiết môn học và học kỳ.
+  Chỉ giáo vụ được tạo/sửa/xóa.
+- Mã là chuỗi; API cập nhật không cho đổi khóa chính. Chỉ các trường được gửi
+  trong request cập nhật mới bị thay đổi.
+- Ngày học kỳ dùng `YYYY-MM-DD`. Backend không tự điền thời gian hiện tại
+  cho trường bắt buộc; thời điểm không nhận offset hoặc phần lẻ giây.
+- Database kiểm tra thứ tự ngày học kỳ và cửa sổ đăng ký, cho phép hai đầu
+  bằng nhau. Thu hẹp học kỳ làm lịch hiện có nằm ngoài khoảng bị từ chối.
+- Giảng viên chỉ được xem lớp mình phụ trách. Bộ lọc `ma_hoc_ky`,
+  `ma_mon_hoc`, `ma_giao_vien` kết hợp bằng `AND`, không mở rộng phạm vi này.
+  Giáo vụ và sinh viên được xem danh sách/chi tiết lớp.
+- Chỉ giáo vụ được tạo/sửa/xóa lớp. Tạo lớp không tự tạo lịch hoặc đăng ký.
+  Sĩ số phải là số nguyên lớn hơn 0.
+- Trigger kiểm tra điều kiện phân công giảng viên, sĩ số đang đăng ký,
+  xung đột lịch khi đổi giảng viên và phạm vi lịch khi đổi học kỳ.
+
+### Xóa dữ liệu và lịch sử
+
+Các khóa ngoại dùng `RESTRICT`. API không tự cascade hoặc xóa dữ liệu liên
+quan để ép thao tác xóa thành công:
+
+- Không xóa môn học, học kỳ hoặc giảng viên đang được lớp tham chiếu.
+- Không xóa lớp đang được lịch học hoặc đăng ký tham chiếu, kể cả đăng ký đã hủy.
+- Không xóa lịch sử đăng ký hoặc điểm để vượt ràng buộc.
+- Xóa hồ sơ sinh viên hoặc giảng viên không mặc nhiên xóa tài khoản liên kết.
+  Quản trị tài khoản là công việc riêng.
 
 ## Frontend và phạm vi chưa hoàn tất
 
@@ -142,7 +184,8 @@ và phần nào còn là dữ liệu minh họa.
 **Đây là tích hợp database và luồng hiện có, không phải hoàn thành toàn bộ
 NV01–NV10.** Các trang vẫn còn khu vực dữ liệu demo. Cần làm tiếp:
 
-- CRUD đầy đủ cho tài khoản, giảng viên, môn, học kỳ và lớp; UI cấu hình lịch.
+- API/UI quản lý tài khoản độc lập.
+- Nối frontend với CRUD giảng viên, môn học, học kỳ và lớp; UI cấu hình lịch.
 - UI đăng ký/hủy/đăng ký lại, nhập điểm, lịch học và kết quả lấy từ API mới.
 - Các endpoint tra cứu theo hợp đồng đặc tả và kiểm thử UI đầy đủ.
 - Quy đổi lịch cũ theo bảng giờ chính thức, kiểm tra xung đột dữ liệu thật.
@@ -161,3 +204,9 @@ DB cũ và tạo đích/backup trong thư mục tạm, xác nhận DB nguồn kh
 Bao gồm tranh chỗ cuối trên hai kết nối, FK/CHECK/UNIQUE/trigger, quyền API,
 khóa tài khoản đang có phiên, đổi mật khẩu, rollback tài khoản/hồ sơ, enum,
 ID chuỗi, deadline điểm và dữ liệu demo.
+
+Các nhóm tests được bổ sung cho CRUD/phân quyền môn học và giảng viên,
+tính nguyên tử khi tạo tài khoản/hồ sơ, đồng bộ email, CRUD/validation học kỳ,
+bộ lọc lớp theo quyền sở hữu và các ràng buộc sĩ số/lịch/tham chiếu.
+Đây là phạm vi tests trong mã nguồn; cần chạy lại để xác nhận kết quả trên
+môi trường hiện tại, không thay thế nghiệm thu KT01–KT26 end-to-end.

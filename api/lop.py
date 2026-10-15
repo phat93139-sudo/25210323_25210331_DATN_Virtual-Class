@@ -1,9 +1,9 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 
 from api.dependencies import AdminUser, CurrentUser, DbSession, commit_changes
 from models.giangvien import GiangVien
 from models.lop import LopHocPhan
-from schemas.academic import LopResponse, LopUpdate
+from schemas.academic import LopCreate, LopResponse, LopUpdate
 
 router = APIRouter(prefix="/lop-hoc-phan", tags=["Lớp học phần"])
 
@@ -31,15 +31,56 @@ def list_classes(
     return query.all()
 
 
+@router.get("/{ma}", response_model=LopResponse)
+def get_class(ma: str, db: DbSession, _user: CurrentUser):
+    item = db.get(LopHocPhan, ma)
+    if item is None:
+        raise HTTPException(404, "Không tìm thấy lớp.")
+
+    if _user.vai_tro == "GIAO_VIEN":
+        teacher = (
+            db.query(GiangVien)
+            .filter(
+                GiangVien.ma_giao_vien == item.ma_giao_vien,
+                GiangVien.ma_nguoi_dung == _user.ma_nguoi_dung,
+            )
+            .first()
+        )
+        if teacher is None:
+            raise HTTPException(403, "Không được xem lớp không do mình phụ trách.")
+
+    return item
+
+
+@router.post("/", response_model=LopResponse, status_code=201)
+def create_class(payload: LopCreate, db: DbSession, _user: AdminUser):
+    item = LopHocPhan(**payload.model_dump())
+    db.add(item)
+    commit_changes(db)
+    db.refresh(item)
+    return item
+
+
 @router.put("/{ma}", response_model=LopResponse)
 def update_class(ma: str, payload: LopUpdate, db: DbSession, _user: AdminUser):
     item = db.get(LopHocPhan, ma)
     if item is None:
         raise HTTPException(404, "Không tìm thấy lớp.")
+
     for key, value in payload.model_dump(exclude_unset=True).items():
-        if value is None:
-            raise HTTPException(422, "Không được bỏ trống thông tin lớp.")
         setattr(item, key, value)
+
     commit_changes(db)
     db.refresh(item)
     return item
+
+
+@router.delete("/{ma}", status_code=204, response_class=Response)
+def delete_class(ma: str, db: DbSession, _user: AdminUser):
+    item = db.get(LopHocPhan, ma)
+    if item is None:
+        raise HTTPException(404, "Không tìm thấy lớp.")
+
+    db.delete(item)
+    commit_changes(db)
+    return Response(status_code=204)
