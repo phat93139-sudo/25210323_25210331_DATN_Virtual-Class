@@ -19,12 +19,12 @@ def configure_connection(connection, _record):
         cursor.close()
 
 
-def validate_database():
-    if not DB_PATH.is_file() or DB_PATH.stat().st_size == 0:
+def validate_database(db_path=DB_PATH, db_engine=engine):
+    if not db_path.is_file() or db_path.stat().st_size == 0:
         raise RuntimeError(
             "Database chưa khởi tạo. Chạy python -m core.setup_db --demo hoặc --migrate."
         )
-    with engine.connect() as connection:
+    with db_engine.connect() as connection:
         tables = {
             row[0]
             for row in connection.exec_driver_sql(

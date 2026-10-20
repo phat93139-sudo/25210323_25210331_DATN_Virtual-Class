@@ -1,26 +1,29 @@
 "use strict";
 
-const apiBase = window.location.port === "5500" || window.location.protocol === "file:"
+const demoMode = window.location.pathname.startsWith("/demo/");
+const sessionKey = demoMode ? "demoCurrentUser" : "currentUser";
+const apiOrigin = window.location.port === "5500" || window.location.protocol === "file:"
     ? "http://127.0.0.1:8000" : window.location.origin;
+const apiBase = `${apiOrigin}${demoMode ? "/demo" : ""}`;
 
 function readCurrentUser() {
-    const value = localStorage.getItem("currentUser");
+    const value = localStorage.getItem(sessionKey);
     if (!value) return null;
     try {
         return JSON.parse(value);
     } catch (error) {
         console.error("Dữ liệu phiên đăng nhập không hợp lệ:", error);
-        localStorage.removeItem("currentUser");
+        localStorage.removeItem(sessionKey);
         return null;
     }
 }
 
-async function apiRequest(path, options = {}) {
+async function apiRequest(path, options = {}, base = apiBase) {
     const headers = new Headers(options.headers);
     const token = readCurrentUser()?.access_token;
     if (token) headers.set("Authorization", `Bearer ${token}`);
 
-    const response = await fetch(`${apiBase}${path}`, {
+    const response = await fetch(`${base}${path}`, {
         ...options,
         headers
     });
@@ -48,7 +51,7 @@ async function apiRequest(path, options = {}) {
             !wrongOldPassword &&
             document.body.dataset.page !== "login"
         ) {
-            localStorage.removeItem("currentUser");
+            localStorage.removeItem(sessionKey);
             window.location.replace("login.html");
         }
 
@@ -72,7 +75,7 @@ const pageTitles = {
     courses: "Quản lý môn học",
     classes: "Lớp học phần",
     semesters: "Quản lý học kỳ",
-    accounts: "Tài khoản và phân quyền",
+    accounts: "Quản lý tài khoản",
     "my-classes": "Lớp học phần phụ trách",
     schedule: "Lịch học",
     grades: "Quản lý điểm",
@@ -144,7 +147,7 @@ function initializeNavigation() {
         button.addEventListener("click", async () => {
             try {
                 await apiRequest("/auth/logout", { method: "POST" });
-                localStorage.removeItem("currentUser");
+                localStorage.removeItem(sessionKey);
                 window.location.href = "login.html";
             } catch (error) {
                 console.error("Lỗi đăng xuất:", error);
@@ -180,7 +183,7 @@ async function loadStudentProfile() {
     try {
         const response = await apiRequest("/sinh-vien/me");
         if (!response.ok) {
-            throw new Error("Không thể tải thông tin sinh viên từ API");
+            throw new Error("Không tải được thông tin sinh viên.");
         }
         
         const data = await response.json();
@@ -410,8 +413,8 @@ async function loadAdminStats() {
         );
 
         if (open.length === 0) {
-            listState(semesterList, "Không có học kỳ ở trạng thái Mở.");
-            topbar.textContent = "Không có học kỳ ở trạng thái Mở";
+            listState(semesterList, "Chưa có học kỳ mở đăng ký.");
+            topbar.textContent = "Chưa mở đăng ký";
         } else {
             const fragment = document.createDocumentFragment();
 
@@ -421,13 +424,13 @@ async function loadAdminStats() {
                     `Đăng ký: ${displayDatetime(row.ngay_mo_dang_ky)} ` +
                     `– ${displayDatetime(row.ngay_dong_dang_ky)}. ` +
                     `Hạn điểm: ${displayDatetime(row.han_nhap_sua_diem)}.`,
-                    "Trạng thái Mở",
+                    "Đang mở",
                     "info"
                 ));
             }
             semesterList.replaceChildren(fragment);
             topbar.textContent =
-                `${open.length} học kỳ ở trạng thái Mở`;
+                `${open.length} học kỳ mở đăng ký`;
         }
     } else {
         listState(semesterList, "Không tải được danh sách học kỳ.");
@@ -436,12 +439,10 @@ async function loadAdminStats() {
 
     message.textContent = errors.length > 0
         ? `Chưa tải đủ dữ liệu. ${errors.join(" ")}`
-        : "Đã tải dữ liệu tổng quan. Số đăng ký chỉ tính trạng thái DANG_KY; " +
-          "trạng thái Mở của học kỳ không thay thế cửa sổ thời gian đăng ký.";
+        : "";
 
     message.setAttribute("aria-busy", "false");
 }
-``
 async function loadAdminTeacherTable() {
     const body = document.getElementById("teacherTableBody");
     if (!body) return;
@@ -462,7 +463,7 @@ async function loadAdminTeacherTable() {
                 <td class="cell-title">${escapeHtml(gv.ma_giao_vien)}</td>
                 <td>
                     <span class="cell-title">${escapeHtml(gv.ho_ten)}</span>
-                    <span class="cell-subtitle">Mã ND: ${escapeHtml(gv.ma_nguoi_dung || "—")}</span>
+                    <span class="cell-subtitle">Mã tài khoản: ${escapeHtml(gv.ma_nguoi_dung || "—")}</span>
                 </td>
                 <td>${escapeHtml(gv.email || "—")}</td>
                 <td>${escapeHtml(gv.so_dien_thoai || "—")}</td>
@@ -558,7 +559,7 @@ function renderAdminStudents() {
             <td class="cell-title">${escapeHtml(sv.ma_sinh_vien)}</td>
             <td>
                 <span class="cell-title">${escapeHtml(sv.ho_ten)}</span>
-                <span class="cell-subtitle">Mã ND: ${escapeHtml(sv.ma_nguoi_dung || "—")}</span>
+                <span class="cell-subtitle">Mã tài khoản: ${escapeHtml(sv.ma_nguoi_dung || "—")}</span>
             </td>
             <td>${escapeHtml(sv.ngay_sinh || "—")}</td>
             <td>${escapeHtml(sv.so_dien_thoai || "—")}</td>
@@ -620,7 +621,7 @@ function renderAdminStudents() {
                 const res = await apiRequest(`/sinh-vien/${encodeURIComponent(maSv)}`, { method: "DELETE" });
                 if (!res.ok) throw new Error("Xóa thất bại");
 
-                showToast("Đã xóa sinh viên thành công!");
+                showToast("Đã xóa sinh viên.");
                 loadAdminStats();
                 loadAdminStudentTable();
             } catch (err) {
@@ -771,7 +772,7 @@ function initializeAdminSemesters() {
 
     function renderSemesters() {
         if (semesters.length === 0) {
-            showTableState("Chưa có học kỳ. Chọn Thêm học kỳ để tạo mới.");
+            showTableState("Chưa có học kỳ.");
             return;
         }
 
@@ -838,7 +839,7 @@ function initializeAdminSemesters() {
             semesters = data;
             hasLoaded = true;
             renderSemesters();
-            message.textContent = `Đã tải ${data.length} học kỳ.`;
+            message.textContent = `${data.length} học kỳ`;
             return true;
         } catch (error) {
             semesters = [];
@@ -890,8 +891,7 @@ function initializeAdminSemesters() {
             const refreshed = await loadSemesters();
             if (!refreshed) {
                 message.textContent =
-                    "Đã xóa học kỳ, nhưng chưa tải lại được danh sách. " +
-                    "Chọn Tải lại; không cần gửi lại thao tác xóa.";
+                    "Đã xóa học kỳ. Không tải được danh sách mới, chọn Tải lại.";
             }
         } finally {
             setBusy(false);
@@ -912,7 +912,7 @@ function initializeAdminSemesters() {
         }
 
         if (Object.values(values).some((value) => value === "")) {
-            setFormError("Không được để trống hoặc chỉ nhập khoảng trắng.");
+            setFormError("Vui lòng nhập đầy đủ thông tin.");
             return;
         }
 
@@ -966,8 +966,7 @@ function initializeAdminSemesters() {
             const refreshed = await loadSemesters();
             if (!refreshed) {
                 message.textContent =
-                    "Đã lưu học kỳ, nhưng chưa tải lại được danh sách. " +
-                    "Chọn Tải lại; không cần gửi lại thao tác lưu.";
+                    "Đã lưu học kỳ. Không tải được danh sách mới, chọn Tải lại.";
             }
         } finally {
             saveButton.textContent = "Lưu học kỳ";
@@ -1093,7 +1092,7 @@ function initializeAdminClasses() {
         } else if (previous) {
             const missing = document.createElement("option");
             missing.value = previous;
-            missing.textContent = `${previous} · Không còn trong danh mục vừa tải`;
+            missing.textContent = `${previous} · Không còn trong danh sách`;
             select.appendChild(missing);
             select.value = previous;
         }
@@ -1131,7 +1130,7 @@ function initializeAdminClasses() {
         if (!Array.from(select.options).some((option) => option.value === value)) {
             const option = document.createElement("option");
             option.value = value;
-            option.textContent = `${value} · Không có trong danh mục vừa tải`;
+            option.textContent = `${value} · Không có trong danh sách`;
             select.appendChild(option);
         }
         select.value = value;
@@ -1258,9 +1257,7 @@ function initializeAdminClasses() {
                 query ? `/lop-hoc-phan/?${query}` : "/lop-hoc-phan/"
             );
             renderClasses(rows);
-            elements.classMessage.textContent =
-                `Đã tải ${rows.length} lớp theo bộ lọc. ` +
-                "Sĩ số tối đa không phải số sinh viên đã đăng ký.";
+            elements.classMessage.textContent = `${rows.length} lớp học phần`;
             return true;
         } catch (error) {
             showTableState("Không tải được danh sách. Chọn Tải lại để thử lại.");
@@ -1294,7 +1291,7 @@ function initializeAdminClasses() {
         } catch (error) {
             showTableState("Chưa tải đủ danh mục. Chọn Tải lại để thử lại.");
             elements.classMessage.textContent =
-                `Không tải được dữ liệu tham chiếu: ${error.message}`;
+                `Không tải được danh mục: ${error.message}`;
         } finally {
             setBusy(false);
         }
@@ -1327,8 +1324,7 @@ function initializeAdminClasses() {
             showToast("Đã xóa lớp học phần.");
             if (!await loadClasses()) {
                 elements.classMessage.textContent =
-                    "Đã xóa lớp nhưng chưa tải lại được danh sách. " +
-                    "Chọn Tải lại, không cần gửi lại thao tác xóa.";
+                    "Đã xóa lớp. Không tải được danh sách mới, chọn Tải lại.";
             }
         } finally {
             setBusy(false);
@@ -1343,7 +1339,7 @@ function initializeAdminClasses() {
 
         const capacity = Number(inputs.si_so_toi_da.value);
         if (!Number.isSafeInteger(capacity) || capacity <= 0) {
-            setError("Sĩ số phải là số nguyên dương trong phạm vi biểu diễn chính xác của trình duyệt.");
+            setError("Sĩ số không hợp lệ. Nhập số nguyên lớn hơn 0.");
             return;
         }
 
@@ -1356,7 +1352,7 @@ function initializeAdminClasses() {
             si_so_toi_da: capacity
         };
         if (Object.values(values).some((value) => value === "")) {
-            setError("Không được để trống hoặc chỉ nhập khoảng trắng.");
+            setError("Vui lòng nhập đầy đủ thông tin.");
             return;
         }
 
@@ -1398,8 +1394,7 @@ function initializeAdminClasses() {
             showToast(isEdit ? "Đã cập nhật lớp." : "Đã tạo lớp học phần.");
             if (!await loadClasses()) {
                 elements.classMessage.textContent =
-                    "Đã lưu lớp nhưng chưa tải lại được danh sách. " +
-                    "Chọn Tải lại, không cần gửi lại thao tác lưu.";
+                    "Đã lưu lớp. Không tải được danh sách mới, chọn Tải lại.";
             }
         } finally {
             elements.classSave.textContent = "Lưu lớp";
@@ -1623,8 +1618,7 @@ function initializeAdminSchedules() {
     async function loadSchedules() {
         if (!filter.value) {
             tableState("Chọn lớp học phần để xem lịch.");
-            el.adminScheduleMessage.textContent =
-                "Chọn lớp để xem lịch học.";
+            el.adminScheduleMessage.textContent = "";
             return true;
         }
 
@@ -1641,7 +1635,7 @@ function initializeAdminSchedules() {
             }
             renderSchedules(rows);
             el.adminScheduleMessage.textContent =
-                `Đã tải ${rows.length} lịch của lớp ${filter.value}.`;
+                `${rows.length} lịch học`;
             return true;
         } catch (error) {
             tableState("Không tải được lịch. Chọn Tải lại lịch để thử lại.");
@@ -1671,7 +1665,7 @@ function initializeAdminSchedules() {
             await loadSchedules();
             if (rows.length === 0) {
                 el.adminScheduleMessage.textContent =
-                    "Chưa có lớp học phần. Tạo lớp trước khi cấu hình lịch.";
+                    "Chưa có lớp học phần. Tạo lớp trước khi thêm lịch học.";
             }
         } catch (error) {
             tableState("Không tải được danh sách lớp.");
@@ -1686,8 +1680,7 @@ function initializeAdminSchedules() {
         const loaded = await loadSchedules();
         if (!loaded) {
             el.adminScheduleMessage.textContent =
-                `${successText} Nhưng chưa tải lại được danh sách. ` +
-                "Chọn Tải lại lịch; không gửi lại thao tác ghi.";
+                `${successText} Không tải được danh sách mới, chọn Tải lại lịch.`;
         }
     }
 
@@ -1695,8 +1688,7 @@ function initializeAdminSchedules() {
         if (busy) return;
         if (!window.confirm(
             `Xóa lịch ${item.ma_lich_hoc} của lớp ${item.ma_lop_hoc_phan}?\n` +
-            "Backend sẽ từ chối nếu đây là lịch cuối của lớp " +
-            "đang có sinh viên đăng ký hoạt động."
+            "Không thể xóa lịch cuối của lớp còn sinh viên đăng ký."
         )) return;
 
         setBusy(true);
@@ -1740,11 +1732,11 @@ function initializeAdminSchedules() {
             !payload.ma_lop_hoc_phan || !payload.phong_hoc ||
             !payload.ngay_ap_dung_tu || !payload.ngay_ap_dung_den
         ) {
-            setError("Vui lòng nhập đầy đủ thông tin, không chỉ khoảng trắng.");
+            setError("Vui lòng nhập đầy đủ thông tin.");
             return;
         }
         if (!Number.isInteger(payload.thu) || payload.thu < 2 || payload.thu > 8) {
-            setError("Thứ phải nằm trong khoảng từ 2 đến 8.");
+            setError("Vui lòng chọn ngày trong tuần.");
             return;
         }
         const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -1752,7 +1744,7 @@ function initializeAdminSchedules() {
             !timePattern.test(payload.gio_bat_dau) ||
             !timePattern.test(payload.gio_ket_thuc)
         ) {
-            setError("Giờ học phải có định dạng HH:MM, không có giây lẻ.");
+            setError("Giờ học không hợp lệ. Nhập giờ và phút.");
             return;
         }
 
@@ -1925,12 +1917,12 @@ function initializeAdminCourses() {
         });
 
         el.adminCourseMessage.textContent =
-            `Hiển thị ${filtered.length} / ${courses.length} môn học.`;
+            `${filtered.length} / ${courses.length} môn học`;
 
         if (filtered.length === 0) {
             tableState(
                 courses.length === 0
-                    ? "Chưa có môn học. Chọn Thêm môn học để tạo mới."
+                    ? "Chưa có môn học."
                     : "Không tìm thấy môn học phù hợp."
             );
             return;
@@ -2016,8 +2008,7 @@ function initializeAdminCourses() {
         showToast(text);
         if (!await loadCourses()) {
             el.adminCourseMessage.textContent =
-                `${text} Nhưng chưa tải lại được danh sách. ` +
-                "Chọn Tải lại; không gửi lại thao tác ghi.";
+                `${text} Không tải được danh sách mới, chọn Tải lại.`;
         }
         void loadAdminStats();
     }
@@ -2065,13 +2056,12 @@ function initializeAdminCourses() {
         const description = el.adminCourseDescription.value;
 
         if (!id || !name) {
-            setError("Mã và tên môn học không được rỗng hoặc chỉ có khoảng trắng.");
+            setError("Vui lòng nhập mã và tên môn học.");
             return;
         }
         if (!Number.isSafeInteger(credits) || credits <= 0) {
             setError(
-                "Tín chỉ phải là số nguyên dương trong phạm vi " +
-                "biểu diễn chính xác của trình duyệt."
+                "Số tín chỉ không hợp lệ. Nhập số nguyên lớn hơn 0."
             );
             return;
         }
@@ -2277,12 +2267,12 @@ function initializeAdminTeachers() {
             String(item.ho_ten).toLowerCase().includes(keyword)
         );
         el.adminTeacherMessage.textContent =
-            `Hiển thị ${filtered.length} / ${teachers.length} giảng viên.`;
+            `${filtered.length} / ${teachers.length} giảng viên`;
 
         if (filtered.length === 0) {
             tableState(
                 teachers.length === 0
-                    ? "Chưa có giảng viên. Chọn Thêm giảng viên để tạo mới."
+                    ? "Chưa có giảng viên."
                     : "Không tìm thấy giảng viên phù hợp."
             );
             return;
@@ -2303,7 +2293,7 @@ function initializeAdminTeachers() {
             name.textContent = item.ho_ten;
             const account = document.createElement("span");
             account.className = "cell-subtitle";
-            account.textContent = `Mã ND: ${item.ma_nguoi_dung || "—"}`;
+            account.textContent = `Mã tài khoản: ${item.ma_nguoi_dung || "—"}`;
             nameCell.append(name, account);
             row.appendChild(nameCell);
 
@@ -2387,8 +2377,7 @@ function initializeAdminTeachers() {
         showToast(text);
         if (!await loadTeachers()) {
             el.adminTeacherMessage.textContent =
-                `${text} Nhưng chưa tải lại được danh sách. ` +
-                "Chọn Tải lại; không gửi lại thao tác ghi.";
+                `${text} Không tải được danh sách mới, chọn Tải lại.`;
         }
         void loadAdminStats();
     }
@@ -2397,8 +2386,7 @@ function initializeAdminTeachers() {
         if (busy) return;
         if (!window.confirm(
             `Xóa hồ sơ giảng viên "${item.ho_ten}" (${item.ma_giao_vien})?\n` +
-            "Tài khoản liên kết được giữ lại. Giảng viên đang được lớp " +
-            "tham chiếu sẽ không thể xóa."
+            "Thao tác này không xóa tài khoản đăng nhập."
         )) return;
 
         setBusy(true);
@@ -2441,7 +2429,7 @@ function initializeAdminTeachers() {
             trang_thai: el.adminTeacherStatus.value
         };
         if (!values.ho_ten) {
-            setError("Họ tên không được rỗng hoặc chỉ có khoảng trắng.");
+            setError("Vui lòng nhập họ và tên.");
             return;
         }
 
@@ -2453,7 +2441,7 @@ function initializeAdminTeachers() {
             const username = el.adminTeacherUsername.value.trim();
             const password = el.adminTeacherPassword.value;
             if (!id || !username) {
-                setError("Mã giảng viên và tên đăng nhập không được rỗng.");
+                setError("Vui lòng nhập mã giảng viên và tên đăng nhập.");
                 return;
             }
             if (password.length < 8 || password.length > 1024) {
@@ -2509,7 +2497,7 @@ function initializeAdminTeachers() {
         try {
             closeEditor();
             await refreshAfterWrite(
-                isEdit ? "Đã cập nhật giảng viên." : "Đã tạo tài khoản và hồ sơ giảng viên."
+                isEdit ? "Đã cập nhật giảng viên." : "Đã thêm giảng viên."
             );
         } finally {
             el.adminTeacherSave.textContent = "Lưu giảng viên";
@@ -2567,8 +2555,8 @@ function initializeAdminAccounts() {
     form.dataset.initialized = "true";
 
     const roleLabels = {
-        ADMIN: "Giáo vụ (ADMIN)",
-        QUAN_LY: "Giáo vụ (QUAN_LY)",
+        ADMIN: "Giáo vụ",
+        QUAN_LY: "Giáo vụ",
         GIAO_VIEN: "Giảng viên",
         SINH_VIEN: "Sinh viên"
     };
@@ -2696,13 +2684,14 @@ function initializeAdminAccounts() {
                 String(account.ten_dang_nhap)
                     .toLowerCase().includes(keyword);
 
+            const accountRole = account.vai_tro === "QUAN_LY" ? "ADMIN" : account.vai_tro;
             return matchesText &&
-                (!role || account.vai_tro === role) &&
+                (!role || accountRole === role) &&
                 (!status || account.trang_thai === status);
         });
 
         el.adminAccountMessage.textContent =
-            `Hiển thị ${filtered.length} / ${accounts.length} tài khoản.`;
+            `${filtered.length} / ${accounts.length} tài khoản`;
 
         if (filtered.length === 0) {
             tableState("Không có tài khoản phù hợp.");
@@ -2745,7 +2734,7 @@ function initializeAdminAccounts() {
 
             if (isSelf) {
                 button.title =
-                    "Dùng nút Đổi mật khẩu trên sidebar.";
+                    "Đổi mật khẩu trong menu cá nhân.";
             }
 
             button.addEventListener("click", () => {
@@ -2808,7 +2797,7 @@ function initializeAdminAccounts() {
             `${action} tài khoản "${account.ten_dang_nhap}"?` +
             (activate
                 ? "\nNgười dùng cần đăng nhập lại."
-                : "\nTất cả phiên của tài khoản sẽ bị thu hồi.")
+                : "\nNgười dùng sẽ bị đăng xuất.")
         )) return;
 
         setBusy(true);
@@ -2910,7 +2899,7 @@ function initializeAdminAccounts() {
 
         if (!window.confirm(
             `Đặt lại mật khẩu cho "${target.ten_dang_nhap}"?\n` +
-            "Tất cả phiên của tài khoản này sẽ bị thu hồi."
+            "Người dùng phải đăng nhập lại bằng mật khẩu mới."
         )) return;
 
         setBusy(true);
@@ -2931,8 +2920,7 @@ function initializeAdminAccounts() {
 
             closeEditor();
             el.adminAccountMessage.textContent =
-                `Đã đặt lại mật khẩu cho ${target.ten_dang_nhap} ` +
-                "và thu hồi các phiên đăng nhập.";
+                `Đã đặt lại mật khẩu cho ${target.ten_dang_nhap}.`;
             showToast("Đã đặt lại mật khẩu.");
         } catch (error) {
             setError(error.message);
@@ -3057,7 +3045,7 @@ function initializeAdmin() {
 
                 if (!res.ok) throw new Error("Cập nhật thất bại");
 
-                showToast(isEdit ? "Cập nhật thông tin sinh viên thành công!" : "Đã tạo tài khoản và hồ sơ sinh viên!");
+                showToast(isEdit ? "Đã cập nhật sinh viên." : "Đã thêm sinh viên.");
                 document.getElementById("studentModal")?.classList.remove("open");
                 loadAdminStats();
                 loadAdminStudentTable();
@@ -3228,8 +3216,7 @@ function initializeTeacherOverview() {
                 el.teacherPendingList.replaceChildren(fragment);
             }
 
-            el.teacherOverviewMessage.textContent =
-                "Số liệu lấy từ lớp phân công, lịch học và bảng điểm hiện có.";
+            el.teacherOverviewMessage.textContent = "";
         } catch (error) {
             for (const key of [
                 "teacherStatClasses", "teacherStatStudents",
@@ -3419,12 +3406,10 @@ function initializeTeacherWorkspace() {
             fillClassSelect(el.teacherRosterClass);
             fillClassSelect(el.teacherGradeClass);
             renderClasses();
-            el.teacherClassMessage.textContent =
-                `Đã tải ${classes.length} lớp được phân công. ` +
-                "Sĩ số tối đa không phải số sinh viên đã đăng ký.";
+            el.teacherClassMessage.textContent = `${classes.length} lớp học phần`;
             if (courseResult.status === "rejected" || semesterResult.status === "rejected") {
                 el.teacherClassMessage.textContent +=
-                    " Chưa tải được tên môn học hoặc học kỳ; đang hiển thị mã.";
+                    " · Không tải được tên môn học hoặc học kỳ.";
             }
             return true;
         } catch (error) {
@@ -3442,7 +3427,7 @@ function initializeTeacherWorkspace() {
         const request = ++rosterRequest;
         if (!classId) {
             tableState(el.teacherRosterTableBody, 5, "Chưa chọn lớp.");
-            el.teacherRosterMessage.textContent = "Chọn lớp để xem danh sách sinh viên.";
+            el.teacherRosterMessage.textContent = "";
             return;
         }
         el.teacherRosterMessage.textContent = "Đang tải danh sách sinh viên.";
@@ -3456,7 +3441,7 @@ function initializeTeacherWorkspace() {
                 tableState(el.teacherRosterTableBody, 5, "Lớp chưa có sinh viên đăng ký.");
             } else {
                 const fragment = document.createDocumentFragment();
-                for (const item of rows) {
+                for (const [index, item] of rows.entries()) {
                     const row = document.createElement("tr");
                     const statusCell = document.createElement("td");
                     const badge = document.createElement("span");
@@ -3464,7 +3449,7 @@ function initializeTeacherWorkspace() {
                     badge.textContent = registrationLabels[item.trang_thai] || item.trang_thai;
                     statusCell.appendChild(badge);
                     row.append(
-                        textCell(item.ma_dang_ky),
+                        textCell(index + 1),
                         textCell(item.ma_sinh_vien, "cell-title"),
                         textCell(item.ho_ten),
                         textCell(String(item.ngay_dang_ky ?? "").replace("T", " ")),
@@ -3475,8 +3460,10 @@ function initializeTeacherWorkspace() {
                 el.teacherRosterTableBody.replaceChildren(fragment);
             }
             const active = rows.filter((row) => row.trang_thai === "DANG_KY").length;
+            const cancelled = rows.length - active;
             el.teacherRosterMessage.textContent =
-                `${active} sinh viên đang đăng ký, ${rows.length - active} đăng ký đã hủy.`;
+                `${active} đang đăng ký` +
+                (cancelled > 0 ? ` · ${cancelled} đã hủy` : "");
         } catch (error) {
             if (request !== rosterRequest) return;
             tableState(el.teacherRosterTableBody, 5, "Không tải được danh sách sinh viên.");
@@ -3493,7 +3480,7 @@ function initializeTeacherWorkspace() {
                 a.thu - b.thu || String(a.gio_bat_dau).localeCompare(String(b.gio_bat_dau))
             );
             if (rows.length === 0) {
-                tableState(el.teacherScheduleTableBody, 6, "Chưa có lịch dạy được cấu hình.");
+                tableState(el.teacherScheduleTableBody, 6, "Chưa có lịch dạy.");
             } else {
                 const fragment = document.createDocumentFragment();
                 for (const item of rows) {
@@ -3512,7 +3499,7 @@ function initializeTeacherWorkspace() {
                 }
                 el.teacherScheduleTableBody.replaceChildren(fragment);
             }
-            el.teacherScheduleMessage.textContent = `Đã tải ${rows.length} lịch dạy.`;
+            el.teacherScheduleMessage.textContent = `${rows.length} lịch dạy`;
         } catch (error) {
             tableState(el.teacherScheduleTableBody, 6, "Không tải được lịch dạy.");
             el.teacherScheduleMessage.textContent = error.message;
@@ -3547,7 +3534,7 @@ function initializeTeacherWorkspace() {
         }
 
         if (!row.grade && gradeKeys.every((key) => payload[key] === null)) {
-            showToast(`${row.ma_sinh_vien}: nhập ít nhất một điểm để tạo bộ điểm.`, "error");
+            showToast(`${row.ma_sinh_vien}: nhập ít nhất một điểm.`, "error");
             return;
         }
         if (row.grade && gradeKeys.every((key) => payload[key] === (row.grade[key] ?? null))) {
@@ -3666,8 +3653,7 @@ function initializeTeacherWorkspace() {
         gradeRows = [];
         if (!classId) {
             tableState(el.teacherGradeTableBody, 7, "Chưa chọn lớp.");
-            el.teacherGradeMessage.textContent =
-                "Chọn lớp để nhập điểm. Điểm từ 0 đến 10; để trống nghĩa là chưa có điểm.";
+            el.teacherGradeMessage.textContent = "";
             setBusy(busy);
             return;
         }
@@ -3685,10 +3671,7 @@ function initializeTeacherWorkspace() {
                 .filter((row) => row.trang_thai === "DANG_KY")
                 .map((row) => ({ ...row, grade: byRegistration.get(row.ma_dang_ky) ?? null }));
             renderGrades();
-            const cancelled = roster.length - gradeRows.length;
-            el.teacherGradeMessage.textContent =
-                `${gradeRows.length} sinh viên đang đăng ký` +
-                (cancelled > 0 ? `; ${cancelled} đăng ký đã hủy không hiển thị.` : ".");
+            el.teacherGradeMessage.textContent = `${gradeRows.length} sinh viên`;
         } catch (error) {
             if (request !== gradeRequest) return;
             tableState(el.teacherGradeTableBody, 7, "Không tải được bảng điểm.");
@@ -3925,8 +3908,7 @@ function initializeStudentOverview() {
             }
             el.studentRegBadge.hidden = !inWindow;
 
-            el.studentOverviewMessage.textContent =
-                "Số liệu lấy từ dữ liệu đăng ký, lịch học và điểm hiện có.";
+            el.studentOverviewMessage.textContent = "";
         } catch (error) {
             for (const key of [
                 "studentStatClasses", "studentStatCredits",
@@ -4200,7 +4182,7 @@ function initializeStudentWorkspace() {
             return;
         }
         const fragment = document.createDocumentFragment();
-        for (const item of registrations) {
+        for (const [index, item] of registrations.entries()) {
             const row = document.createElement("tr");
 
             const statusCell = document.createElement("td");
@@ -4225,7 +4207,7 @@ function initializeStudentWorkspace() {
             actionCell.appendChild(button);
 
             row.append(
-                textCell(item.ma_dang_ky),
+                textCell(index + 1),
                 textCell(classLabel(item.ma_lop_hoc_phan), "cell-title"),
                 textCell(normalizeDatetime(item.ngay_dang_ky).replace("T", " ")),
                 statusCell,
@@ -4235,8 +4217,10 @@ function initializeStudentWorkspace() {
         }
         el.studentMyRegTableBody.replaceChildren(fragment);
         const active = registrations.filter((row) => row.trang_thai === "DANG_KY").length;
+        const cancelled = registrations.length - active;
         el.studentMyRegMessage.textContent =
-            `${active} lớp đang đăng ký, ${registrations.length - active} đăng ký đã hủy.`;
+            `${active} lớp đang đăng ký` +
+            (cancelled > 0 ? ` · ${cancelled} đã hủy` : "");
     }
 
     async function loadRegistration() {
@@ -4254,7 +4238,7 @@ function initializeStudentWorkspace() {
             renderOpenClasses();
             renderMyRegistrations();
             el.studentRegMessage.textContent =
-                `Có ${open.length} lớp thuộc học kỳ đang mở đăng ký.`;
+                `${open.length} lớp học phần`;
             return true;
         } catch (error) {
             openClasses = [];
@@ -4309,7 +4293,7 @@ function initializeStudentWorkspace() {
                 el.studentScheduleTableBody.replaceChildren(fragment);
             }
             el.studentScheduleMessage.textContent =
-                `Có ${rows.length} lịch học của ${activeClasses.size} lớp đang đăng ký.`;
+                `${rows.length} lịch học · ${activeClasses.size} lớp`;
         } catch (error) {
             tableState(el.studentScheduleTableBody, 6, "Không tải được thời khóa biểu.");
             el.studentScheduleMessage.textContent = error.message;
@@ -4350,7 +4334,7 @@ function initializeStudentWorkspace() {
                 el.studentResultTableBody.replaceChildren(fragment);
             }
             el.studentResultMessage.textContent =
-                `Có ${grades.length} bộ điểm. Tổng kết chỉ có khi đủ ba điểm thành phần.`;
+                `${grades.length} học phần`;
         } catch (error) {
             tableState(el.studentResultTableBody, 5, "Không tải được bảng điểm.");
             el.studentResultMessage.textContent = error.message;
@@ -4366,18 +4350,18 @@ function initializeStudentWorkspace() {
             tableState(
                 el.studentScheduleTableBody,
                 6,
-                "Chưa thể xác định lịch học vì tải đăng ký thất bại."
+                "Không tải được thời khóa biểu."
             );
             el.studentScheduleMessage.textContent =
-                "Chọn Tải lại để tải lại dữ liệu đăng ký và lịch học.";
+                "Không tải được đăng ký. Chọn Tải lại để thử lại.";
 
             tableState(
                 el.studentResultTableBody,
                 5,
-                "Chưa thể ghép bảng điểm vì tải đăng ký thất bại."
+                "Không tải được bảng điểm."
             );
             el.studentResultMessage.textContent =
-                "Chọn Tải lại để tải lại dữ liệu đăng ký và kết quả.";
+                "Không tải được đăng ký. Chọn Tải lại để thử lại.";
         }
 
         if (typeof refreshStudentOverview === "function") {
@@ -4545,7 +4529,7 @@ function initializePasswordChange() {
         }
 
         resetForm();
-        localStorage.removeItem("currentUser");
+        localStorage.removeItem(sessionKey);
         window.location.replace("login.html");
     });
 }
@@ -4579,11 +4563,13 @@ function setupLoginForm() {
         const mat_khau = passwordInput.value;
 
         try {
+            const demoLogin = ["admin", "gv01", "gv02", "sv01", "sv02", "sv03"]
+                .includes(ten_dang_nhap.toLowerCase()) && mat_khau === "DemoOnly2026!";
             const response = await apiRequest("/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ ten_dang_nhap, mat_khau })
-            });
+            }, demoLogin ? `${apiOrigin}/demo` : apiOrigin);
 
             const data = await response.json();
 
@@ -4592,8 +4578,11 @@ function setupLoginForm() {
                 return;
             }
 
-            localStorage.setItem("currentUser", JSON.stringify(data));
-            window.location.href = data.redirect_url;
+            localStorage.setItem(
+                demoLogin ? "demoCurrentUser" : "currentUser",
+                JSON.stringify(data)
+            );
+            window.location.href = new URL(data.redirect_url, apiOrigin).href;
 
         } catch (err) {
             console.error("Lỗi kết nối máy chủ:", err);
@@ -4628,7 +4617,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const targetPage = rolePage[currentUser.vai_tro];
 
     if (!targetPage) {
-        localStorage.removeItem("currentUser");
+        localStorage.removeItem(sessionKey);
         window.location.replace("login.html");
         return;
     }

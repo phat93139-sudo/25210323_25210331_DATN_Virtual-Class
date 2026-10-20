@@ -9,5 +9,6 @@ venv/
 db.sqlite3
 *.sqbpro
 core/QLGiaoVu_v2.db*
+core/QLGiaoVu_demo.db*
 core/backups/
 *.partial

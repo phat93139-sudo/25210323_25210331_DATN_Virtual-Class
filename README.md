@@ -95,6 +95,15 @@ cũ. Muốn chạy nguyên bản cũ cần cả mã nguồn cũ lẫn snapshot D
 - Database **migrate**: dùng tên đăng nhập và mật khẩu cũ.
 - Database **demo**: `admin`, `gv01`, `gv02`, `sv01`, `sv02`, `sv03`;
   mật khẩu chung `DemoOnly2026!`. Không dùng tài khoản này cho production.
+- Các nút tài khoản demo trên trang đăng nhập luôn mở khu vực `/demo`,
+  dùng database riêng `core\QLGiaoVu_demo.db`, tự tạo ở lần khởi động đầu.
+  Nhập các tên trên với mật khẩu `DemoOnly2026!` cũng vào khu vực demo.
+  Tài khoản cũ vẫn đăng nhập bằng mật khẩu cũ ở khu vực chính.
+- Phiên demo và phiên chính được tách biệt, kể cả khi trùng mã tài khoản.
+  Thao tác demo không thay đổi dữ liệu đã chuyển đổi. Các tài khoản demo
+  dùng chung không được khóa hoặc đổi/đặt lại mật khẩu; có thể tạo tài khoản
+  thử khác để kiểm tra các chức năng này. Dữ liệu demo được chia sẻ giữa
+  người dùng và lưu lại sau khi khởi động lại.
 - Hash có dạng `pbkdf2_sha256$600000$salt$base64_digest`; salt là chuỗi UTF-8,
   không hex-decode; digest dài 32 byte. Xác minh bằng so sánh constant-time.
 - API trả bearer token ngẫu nhiên, hết hạn sau 8 giờ. Gửi
@@ -193,6 +202,8 @@ quan để ép thao tác xóa thành công:
 - Sinh viên: đăng ký/hủy/đăng ký lại, lịch học, kết quả và hồ sơ cá nhân.
 - Giảng viên: lớp phụ trách, danh sách sinh viên, lịch dạy, nhập/sửa điểm
   theo từng dòng và hồ sơ cá nhân.
+- Bảng đăng ký của sinh viên và danh sách sinh viên theo lớp hiển thị STT;
+  mã đăng ký gốc được giữ nguyên để xử lý đăng ký lại, hủy và liên kết điểm.
 - Các vai trò có chức năng đổi mật khẩu. Dữ liệu nghiệp vụ lấy từ API;
   lỗi tải dữ liệu không được biểu diễn thành số 0 hoặc danh sách rỗng giả.
 - Thống kê giảng viên đếm lượt đăng ký theo lớp, không phải số sinh viên

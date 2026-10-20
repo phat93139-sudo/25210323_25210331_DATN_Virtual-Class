@@ -4,7 +4,9 @@ from api.dependencies import (
     AdminUser,
     DbSession,
     commit_changes,
+    database_scope,
     invalidate_sessions,
+    protect_demo_account,
 )
 from core.security import hash_password
 from models.nguoidung import NguoiDung
@@ -39,11 +41,14 @@ def update_account_status(
         raise HTTPException(409, "Không được tự khóa tài khoản của mình.")
 
     if account.trang_thai != target:
+        protect_demo_account(db, account)
+
+    if account.trang_thai != target:
         account.trang_thai = target
         commit_changes(db)
 
     if target == "BI_KHOA":
-        invalidate_sessions(account.ma_nguoi_dung)
+        invalidate_sessions(account.ma_nguoi_dung, database_scope(db))
 
     db.refresh(account)
     return account
@@ -66,8 +71,9 @@ def reset_account_password(
             "Dùng chức năng Đổi mật khẩu để thay đổi mật khẩu của chính mình.",
         )
 
+    protect_demo_account(db, account)
     account.mat_khau_ma_hoa = hash_password(payload.mat_khau_moi)
     commit_changes(db)
-    invalidate_sessions(account.ma_nguoi_dung)
+    invalidate_sessions(account.ma_nguoi_dung, database_scope(db))
 
     return {"message": "Đã đặt lại mật khẩu và thu hồi các phiên của tài khoản."}

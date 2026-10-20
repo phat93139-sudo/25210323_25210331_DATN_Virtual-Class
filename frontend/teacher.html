@@ -5,12 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Cổng thông tin giảng viên UniAdmin">
     <title>Giảng viên | UniAdmin</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="stylesheet" href="style.css?v=6966718c392f">
 </head>
 <body data-page="teacher">
     <div class="app-shell">
         <aside class="sidebar" id="sidebar">
-            <a class="sidebar-brand" href="#overview"><span class="brand-mark">UA</span><span class="brand-copy"><strong>UniAdmin</strong><span>Cổng Giảng viên</span></span></a>
+            <a class="sidebar-brand" href="#overview" data-section-link="overview">
+                <img class="brand-logo" src="assets/logo.png" alt="UniAdmin" width="150" height="129">
+            </a>
             <nav class="sidebar-nav" aria-label="Điều hướng chính">
                 <p class="nav-label">Giảng dạy</p>
                 <button class="nav-link active" data-section="overview"><span class="icon">⌂</span>Tổng quan</button>
@@ -19,20 +22,15 @@
                 <button class="nav-link" data-section="grades"><span class="icon">✎</span>Quản lý điểm<span class="nav-badge" id="teacherGradeBadge" hidden>0</span></button>
                 <p class="nav-label">Cá nhân</p>
                 <button class="nav-link" data-section="profile"><span class="icon">♙</span>Hồ sơ giảng viên</button>
+                <button class="nav-link" id="passwordChangeOpen" type="button" disabled><span class="icon" aria-hidden="true">⚿</span>Đổi mật khẩu</button>
             </nav>
-            <button
-                class="btn btn-secondary"
-                id="passwordChangeOpen"
-                type="button"
-                disabled
-            >Đổi mật khẩu</button>
             <div class="sidebar-profile"><span class="avatar">GV</span><span class="profile-copy"><strong>Đang tải hồ sơ</strong><span>—</span></span><button class="btn-ghost" data-logout aria-label="Đăng xuất">↪</button></div>
         </aside>
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
         <div class="main-area">
             <header class="topbar">
-                <div class="topbar-actions"><button class="icon-btn mobile-menu" data-menu-toggle aria-label="Mở menu">☰</button><div class="topbar-title"><h1 id="pageTitle">Tổng quan giảng dạy</h1><p>Cổng giảng viên</p></div></div>
+                <div class="topbar-actions"><button class="icon-btn mobile-menu" data-menu-toggle aria-label="Mở menu">☰</button><div class="topbar-title"><h1 id="pageTitle">Tổng quan giảng dạy</h1></div></div>
                 <div class="topbar-actions"><span class="avatar">GV</span></div>
             </header>
 
@@ -41,7 +39,6 @@
                     <div class="welcome-panel">
                         <div>
                             <h2>Xin chào!</h2>
-                            <p>Theo dõi lớp phụ trách, lịch dạy và tiến độ nhập điểm.</p>
                         </div>
                         <div class="welcome-meta">
                             <span>Hôm nay</span>
@@ -49,7 +46,7 @@
                         </div>
                     </div>
 
-                    <p class="form-hint" id="teacherOverviewMessage" role="status" aria-live="polite">
+                    <p class="form-hint overview-status" id="teacherOverviewMessage" role="status" aria-live="polite">
                         Đang chờ tải dữ liệu tổng quan.
                     </p>
 
@@ -59,7 +56,6 @@
                             <div class="stat-copy">
                                 <span>Lớp phụ trách</span>
                                 <strong id="teacherStatClasses">—</strong>
-                                <small class="trend neutral">Được phân công</small>
                             </div>
                         </article>
                         <article class="stat-card">
@@ -67,7 +63,6 @@
                             <div class="stat-copy">
                                 <span>Lượt đăng ký</span>
                                 <strong id="teacherStatStudents">—</strong>
-                                <small class="trend neutral">Đăng ký đang hoạt động</small>
                             </div>
                         </article>
                         <article class="stat-card">
@@ -75,7 +70,6 @@
                             <div class="stat-copy">
                                 <span>Lịch dạy còn hiệu lực</span>
                                 <strong id="teacherStatSessions">—</strong>
-                                <small class="trend neutral">Lịch còn hiệu lực hôm nay</small>
                             </div>
                         </article>
                         <article class="stat-card">
@@ -83,7 +77,6 @@
                             <div class="stat-copy">
                                 <span>Chưa đủ điểm</span>
                                 <strong id="teacherStatPending">—</strong>
-                                <small class="trend neutral">Chưa có tổng kết</small>
                             </div>
                         </article>
                     </div>
@@ -93,7 +86,6 @@
                             <div class="card-header">
                                 <div>
                                     <h3>Lịch dạy hôm nay</h3>
-                                    <p>Theo giờ Việt Nam.</p>
                                 </div>
                                 <button class="btn btn-secondary btn-sm" data-section-link="schedule">Xem lịch dạy</button>
                             </div>
@@ -105,7 +97,6 @@
                             <div class="card-header">
                                 <div>
                                     <h3>Lớp cần hoàn tất điểm</h3>
-                                    <p>Số sinh viên chưa có tổng kết theo lớp.</p>
                                 </div>
                                 <button class="btn btn-secondary btn-sm" data-section-link="grades">Nhập điểm</button>
                             </div>
@@ -119,7 +110,6 @@
                 <section class="page-section" id="my-classes">
                     <div class="section-heading">
                         <h2>Lớp học phần phụ trách</h2>
-                        <p>Các lớp được phân công cho tài khoản đang đăng nhập.</p>
                     </div>
 
                     <article class="card">
@@ -157,7 +147,6 @@
                         <div class="card-header">
                             <div>
                                 <h3>Danh sách sinh viên</h3>
-                                <p>Bao gồm cả đăng ký đã hủy để đối chiếu lịch sử.</p>
                             </div>
                         </div>
                         <div class="form-group">
@@ -173,7 +162,7 @@
                             <table class="data-table" aria-label="Danh sách sinh viên của lớp">
                                 <thead>
                                     <tr>
-                                        <th scope="col">Mã đăng ký</th>
+                                        <th scope="col">STT</th>
                                         <th scope="col">Mã SV</th>
                                         <th scope="col">Họ và tên</th>
                                         <th scope="col">Ngày đăng ký</th>
@@ -195,7 +184,6 @@
                 <section class="page-section" id="schedule">
                     <div class="section-heading">
                         <h2>Lịch giảng dạy</h2>
-                        <p>Lịch của các lớp được phân công, giờ Việt Nam.</p>
                     </div>
 
                     <article class="card">
@@ -233,7 +221,6 @@
                 <section class="page-section" id="grades">
                     <div class="section-heading">
                         <h2>Quản lý điểm</h2>
-                        <p>Tổng kết do hệ thống tính theo 20% – 30% – 50%, chỉ khi đủ ba điểm thành phần.</p>
                     </div>
 
                     <article class="card">
@@ -252,11 +239,7 @@
                             <button class="btn btn-secondary" id="teacherGradeReload" type="button" disabled>Tải lại</button>
                         </div>
                         <p class="form-hint" id="teacherGradeMessage" role="status" aria-live="polite">
-                            Chọn lớp để nhập điểm. Điểm từ 0 đến 10; để trống nghĩa là chưa có điểm.
-                        </p>
-                        <p class="form-hint">
-                            Chỉ nhập được cho đăng ký đang hoạt động và trước hạn nhập, sửa điểm của học kỳ.
-                            Mỗi dòng được lưu riêng.
+                            Chọn lớp học phần.
                         </p>
                         <div class="table-wrap">
                             <table class="data-table" aria-label="Bảng điểm của lớp">
@@ -285,7 +268,6 @@
                 <section class="page-section" id="profile">
                     <div class="section-heading">
                         <h2>Hồ sơ giảng viên</h2>
-                        <p>Thông tin chuyên môn và liên hệ.</p>
                     </div>
                     <article class="card">
                         <div class="layout-grid equal">
@@ -343,11 +325,6 @@
 
             <form id="passwordChangeForm">
                 <div class="modal-body">
-                    <p class="form-hint" id="passwordChangeHint">
-                        Sau khi đổi thành công, tất cả phiên đăng nhập sẽ
-                        bị thu hồi. Bạn cần đăng nhập lại.
-                    </p>
-
                     <div class="form-group">
                         <label for="passwordChangeOld">Mật khẩu hiện tại</label>
                         <input
@@ -373,6 +350,7 @@
                             aria-describedby="passwordChangeHint"
                             required
                         >
+                        <p class="form-hint" id="passwordChangeHint">Tối thiểu 8 ký tự.</p>
                     </div>
 
                     <div class="form-group">
@@ -412,6 +390,6 @@
         </div>
     </div>
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
-    <script src="app.js"></script>
+    <script src="app.js?v=afdce8422851"></script>
 </body>
 </html>

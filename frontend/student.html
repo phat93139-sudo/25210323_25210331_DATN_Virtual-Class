@@ -5,12 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Cổng thông tin sinh viên UniAdmin">
     <title>Sinh viên | UniAdmin</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="stylesheet" href="style.css?v=6966718c392f">
 </head>
 <body data-page="student">
     <div class="app-shell">
         <aside class="sidebar" id="sidebar">
-            <a class="sidebar-brand" href="#overview"><span class="brand-mark">UA</span><span class="brand-copy"><strong>UniAdmin</strong><span>Cổng Sinh viên</span></span></a>
+            <a class="sidebar-brand" href="#overview" data-section-link="overview">
+                <img class="brand-logo" src="assets/logo.png" alt="UniAdmin" width="150" height="129">
+            </a>
             <nav class="sidebar-nav" aria-label="Điều hướng chính">
                 <p class="nav-label">Học tập</p>
                 <button class="nav-link active" data-section="overview"><span class="icon">⌂</span>Tổng quan</button>
@@ -19,13 +22,8 @@
                 <button class="nav-link" data-section="results"><span class="icon">▤</span>Kết quả học tập</button>
                 <p class="nav-label">Cá nhân</p>
                 <button class="nav-link" data-section="profile"><span class="icon">♙</span>Hồ sơ sinh viên</button>
+                <button class="nav-link" id="passwordChangeOpen" type="button" disabled><span class="icon" aria-hidden="true">⚿</span>Đổi mật khẩu</button>
             </nav>
-            <button
-                class="btn btn-secondary"
-                id="passwordChangeOpen"
-                type="button"
-                disabled
-            >Đổi mật khẩu</button>
             <div class="sidebar-profile"><span class="avatar">SV</span><span class="profile-copy"><strong>Đang tải hồ sơ</strong><span>—</span></span><button class="btn-ghost" data-logout aria-label="Đăng xuất">↪</button></div>
         </aside>
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -41,7 +39,6 @@
                     <div class="welcome-panel">
                         <div>
                             <h2>Xin chào!</h2>
-                            <p>Theo dõi đăng ký học phần, lịch học và kết quả của bạn.</p>
                         </div>
                         <div class="welcome-meta">
                             <span>Hôm nay</span>
@@ -49,7 +46,7 @@
                         </div>
                     </div>
 
-                    <p class="form-hint" id="studentOverviewMessage" role="status" aria-live="polite">
+                    <p class="form-hint overview-status" id="studentOverviewMessage" role="status" aria-live="polite">
                         Đang chờ tải dữ liệu tổng quan.
                     </p>
 
@@ -59,7 +56,6 @@
                             <div class="stat-copy">
                                 <span>Lớp đang đăng ký</span>
                                 <strong id="studentStatClasses">—</strong>
-                                <small class="trend neutral">Trạng thái đang đăng ký</small>
                             </div>
                         </article>
                         <article class="stat-card">
@@ -67,15 +63,13 @@
                             <div class="stat-copy">
                                 <span>Tín chỉ đang đăng ký</span>
                                 <strong id="studentStatCredits">—</strong>
-                                <small class="trend neutral">Tổng tín chỉ các lớp đang đăng ký</small>
                             </div>
                         </article>
                         <article class="stat-card">
                             <span class="stat-icon orange">▤</span>
                             <div class="stat-copy">
-                                <span>Bộ điểm đã có</span>
+                                <span>Lớp đã có điểm</span>
                                 <strong id="studentStatGrades">—</strong>
-                                <small class="trend neutral">Do giảng viên nhập</small>
                             </div>
                         </article>
                         <article class="stat-card">
@@ -83,7 +77,6 @@
                             <div class="stat-copy">
                                 <span>Đăng ký đã hủy</span>
                                 <strong id="studentStatCancelled">—</strong>
-                                <small class="trend neutral">Có thể đăng ký lại nếu còn hạn</small>
                             </div>
                         </article>
                     </div>
@@ -93,7 +86,6 @@
                             <div class="card-header">
                                 <div>
                                     <h3>Lịch học hôm nay</h3>
-                                    <p>Theo giờ Việt Nam, chỉ các lớp đang đăng ký.</p>
                                 </div>
                                 <button class="btn btn-secondary btn-sm" data-section-link="schedule">Xem thời khóa biểu</button>
                             </div>
@@ -105,7 +97,6 @@
                             <div class="card-header">
                                 <div>
                                     <h3>Học kỳ đang mở đăng ký</h3>
-                                    <p>Thời gian đăng ký do giáo vụ cấu hình.</p>
                                 </div>
                                 <button class="btn btn-secondary btn-sm" data-section-link="registration">Đăng ký học phần</button>
                             </div>
@@ -119,7 +110,6 @@
                 <section class="page-section" id="registration">
                     <div class="section-heading">
                         <h2>Đăng ký học phần</h2>
-                        <p>Các lớp thuộc học kỳ đang mở đăng ký. Hệ thống kiểm tra sĩ số, lịch trùng và thời hạn khi gửi.</p>
                     </div>
 
                     <div class="toolbar">
@@ -151,7 +141,6 @@
                         <div class="card-header">
                             <div>
                                 <h3>Đăng ký của tôi</h3>
-                                <p>Hủy hoặc đăng ký lại chỉ thực hiện được trong thời gian mở đăng ký.</p>
                             </div>
                         </div>
                         <p class="form-hint" id="studentMyRegMessage" role="status" aria-live="polite">
@@ -161,7 +150,7 @@
                             <table class="data-table" aria-label="Đăng ký của tôi">
                                 <thead>
                                     <tr>
-                                        <th scope="col">Mã đăng ký</th>
+                                        <th scope="col">STT</th>
                                         <th scope="col">Lớp</th>
                                         <th scope="col">Ngày đăng ký</th>
                                         <th scope="col">Trạng thái</th>
@@ -183,7 +172,6 @@
                 <section class="page-section" id="schedule">
                     <div class="section-heading">
                         <h2>Thời khóa biểu</h2>
-                        <p>Lịch của các lớp đang đăng ký, giờ Việt Nam.</p>
                     </div>
 
                     <article class="card">
@@ -221,7 +209,6 @@
                 <section class="page-section" id="results">
                     <div class="section-heading">
                         <h2>Kết quả học tập</h2>
-                        <p>Điểm thành phần và tổng kết do hệ thống tính theo 20% – 30% – 50%.</p>
                     </div>
 
                     <article class="card">
@@ -258,7 +245,6 @@
                 <section class="page-section" id="profile">
                     <div class="section-heading">
                         <h2>Hồ sơ sinh viên</h2>
-                        <p>Thông tin cá nhân và tình trạng đào tạo.</p>
                     </div>
                     <article class="card">
                         <div class="layout-grid equal">
@@ -316,11 +302,6 @@
 
             <form id="passwordChangeForm">
                 <div class="modal-body">
-                    <p class="form-hint" id="passwordChangeHint">
-                        Sau khi đổi thành công, tất cả phiên đăng nhập sẽ
-                        bị thu hồi. Bạn cần đăng nhập lại.
-                    </p>
-
                     <div class="form-group">
                         <label for="passwordChangeOld">Mật khẩu hiện tại</label>
                         <input
@@ -346,6 +327,7 @@
                             aria-describedby="passwordChangeHint"
                             required
                         >
+                        <p class="form-hint" id="passwordChangeHint">Tối thiểu 8 ký tự.</p>
                     </div>
 
                     <div class="form-group">
@@ -386,6 +368,6 @@
     </div>
 
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
-    <script src="app.js"></script>
+    <script src="app.js?v=afdce8422851"></script>
 </body>
 </html>

@@ -86,6 +86,96 @@ class IntegrationTests(unittest.TestCase):
             ).status_code,
         )
 
+    def test_demo_login_roles_and_database_isolation(self):
+        main_headers = self.login()
+        self.execute(
+            "UPDATE NGUOI_DUNG SET ten_dang_nhap='quanly01' "
+            "WHERE ma_nguoi_dung='ND_ADMIN'"
+        )
+        self.assertEqual(
+            401,
+            self.client.post(
+                "/auth/login",
+                json={"ten_dang_nhap": "admin", "mat_khau": "DemoOnly2026!"},
+            ).status_code,
+        )
+        for username, role, page in (
+            ("admin", "ADMIN", "admin.html"),
+            ("gv01", "GIAO_VIEN", "teacher.html"),
+            ("sv01", "SINH_VIEN", "student.html"),
+        ):
+            with self.subTest(username=username):
+                response = self.client.post(
+                    "/demo/auth/login",
+                    json={"ten_dang_nhap": username, "mat_khau": "DemoOnly2026!"},
+                )
+                self.assertEqual(200, response.status_code, response.text)
+                body = response.json()
+                self.assertEqual(role, body["vai_tro"])
+                self.assertEqual("/demo/frontend/" + page, body["redirect_url"])
+                headers = {"Authorization": "Bearer " + body["access_token"]}
+                self.assertEqual(
+                    200, self.client.get("/demo/mon-hoc/", headers=headers).status_code
+                )
+                self.assertEqual(
+                    401, self.client.get("/mon-hoc/", headers=headers).status_code
+                )
+        self.assertEqual(
+            401, self.client.get("/demo/mon-hoc/", headers=main_headers).status_code
+        )
+        self.assertEqual(
+            200, self.client.get("/mon-hoc/", headers=main_headers).status_code
+        )
+
+    def test_password_change_does_not_revoke_other_database_session(self):
+        main_headers = self.login()
+        response = self.client.post(
+            "/demo/auth/login",
+            json={"ten_dang_nhap": "admin", "mat_khau": "DemoOnly2026!"},
+        )
+        self.assertEqual(200, response.status_code, response.text)
+        demo_headers = {"Authorization": "Bearer " + response.json()["access_token"]}
+        self.assertEqual(
+            200,
+            self.client.put(
+                "/auth/doi-mat-khau", headers=main_headers,
+                json={"mat_khau_cu": "DemoOnly2026!", "mat_khau_moi": "ChangedDemo2026!"},
+            ).status_code,
+        )
+        self.assertEqual(
+            401, self.client.get("/mon-hoc/", headers=main_headers).status_code
+        )
+        self.assertEqual(
+            200, self.client.get("/demo/mon-hoc/", headers=demo_headers).status_code
+        )
+
+    def test_shared_demo_credentials_cannot_be_changed_or_locked(self):
+        response = self.client.post(
+            "/demo/auth/login",
+            json={"ten_dang_nhap": "admin", "mat_khau": "DemoOnly2026!"},
+        )
+        self.assertEqual(200, response.status_code, response.text)
+        headers = {"Authorization": "Bearer " + response.json()["access_token"]}
+        self.assertEqual(
+            403,
+            self.client.put(
+                "/demo/auth/doi-mat-khau", headers=headers,
+                json={"mat_khau_cu": "DemoOnly2026!", "mat_khau_moi": "ChangedDemo2026!"},
+            ).status_code,
+        )
+        for path, payload in (
+            ("trang-thai", {"hoat_dong": False}),
+            ("dat-lai-mat-khau", {"mat_khau_moi": "ChangedDemo2026!"}),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(
+                    403,
+                    self.client.put(
+                        "/demo/tai-khoan/ND_SV01/" + path,
+                        headers=headers, json=payload,
+                    ).status_code,
+                )
+
     def test_locked_account_invalidates_session(self):
         headers = self.login()
         self.execute(

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import func
 
 from api.dependencies import (
@@ -7,7 +7,9 @@ from api.dependencies import (
     DbSession,
     commit_changes,
     create_session,
+    database_scope,
     invalidate_sessions,
+    protect_demo_account,
     session_lock,
     sessions,
 )
@@ -21,7 +23,7 @@ router = APIRouter(prefix="/auth", tags=["Xác thực"])
 
 
 @router.post("/login", response_model=LoginResponse)
-def login(payload: LoginRequest, db: DbSession):
+def login(payload: LoginRequest, db: DbSession, request: Request):
     user = (
         db.query(NguoiDung)
         .filter(func.lower(NguoiDung.ten_dang_nhap) == payload.ten_dang_nhap.lower())
@@ -39,12 +41,12 @@ def login(payload: LoginRequest, db: DbSession):
     }[role]
     student = db.query(SinhVien).filter_by(ma_nguoi_dung=user.ma_nguoi_dung).first()
     teacher = db.query(GiangVien).filter_by(ma_nguoi_dung=user.ma_nguoi_dung).first()
-    token, expiry = create_session(user.ma_nguoi_dung)
+    token, expiry = create_session(user.ma_nguoi_dung, database_scope(db))
     return LoginResponse(
         ma_nguoi_dung=user.ma_nguoi_dung,
         ten_dang_nhap=user.ten_dang_nhap,
         vai_tro=role,
-        redirect_url=target,
+        redirect_url=f"{request.scope.get('root_path', '')}/frontend/{target}",
         access_token=token,
         expires_at=expiry,
         ma_sinh_vien=student.ma_sinh_vien if student else None,
@@ -65,7 +67,8 @@ def logout(_user: CurrentUser, credentials: BearerCredentials):
 def change_password(payload: PasswordChange, user: CurrentUser, db: DbSession):
     if not verify_password(payload.mat_khau_cu, user.mat_khau_ma_hoa):
         raise HTTPException(401, "Mật khẩu cũ không chính xác.")
+    protect_demo_account(db, user)
     user.mat_khau_ma_hoa = hash_password(payload.mat_khau_moi)
     commit_changes(db)
-    invalidate_sessions(user.ma_nguoi_dung)
+    invalidate_sessions(user.ma_nguoi_dung, database_scope(db))
     return {"message": "Đã đổi mật khẩu. Vui lòng đăng nhập lại."}

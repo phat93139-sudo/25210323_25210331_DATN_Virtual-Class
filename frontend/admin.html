@@ -6,34 +6,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Trang quản trị Hệ thống Quản lý Giáo vụ">
     <title>Quản trị | UniAdmin</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="stylesheet" href="style.css?v=6966718c392f">
 </head>
 
 <body data-page="admin">
     <div class="app-shell">
         <aside class="sidebar" id="sidebar">
-            <a class="sidebar-brand" href="#overview">
-                <span class="brand-mark">UA</span>
-                <span class="brand-copy"><strong>UniAdmin</strong><span>Quản lý Giáo vụ</span></span>
+            <a class="sidebar-brand" href="#overview" data-section-link="overview">
+                <img class="brand-logo" src="assets/logo.png" alt="UniAdmin" width="150" height="129">
             </a>
             <nav class="sidebar-nav" aria-label="Điều hướng chính">
                 <p class="nav-label">Tổng quan</p>
                 <button class="nav-link active" data-section="overview"><span class="icon">⌂</span>Tổng quan</button>
                 <p class="nav-label">Quản lý đào tạo</p>
-                <button class="nav-link" data-section="teachers"><span class="icon">👩‍🏫</span>Giảng viên</button>
-                <button class="nav-link" data-section="students"><span class="icon">👨‍🎓</span>Sinh viên</button>
-                <button class="nav-link" data-section="courses"><span class="icon">📚</span>Môn học</button>
-                <button class="nav-link" data-section="classes"><span class="icon">🏫</span>Lớp học phần</button>
-                <button class="nav-link" data-section="semesters"><span class="icon">🕒</span>Học kỳ</button>
+                <button class="nav-link" data-section="teachers"><span class="icon">♜</span>Giảng viên</button>
+                <button class="nav-link" data-section="students"><span class="icon">♙</span>Sinh viên</button>
+                <button class="nav-link" data-section="courses"><span class="icon">▤</span>Môn học</button>
+                <button class="nav-link" data-section="classes"><span class="icon">▦</span>Lớp học phần</button>
+                <button class="nav-link" data-section="semesters"><span class="icon">◷</span>Học kỳ</button>
                 <p class="nav-label">Hệ thống</p>
-                <button class="nav-link" data-section="accounts"><span class="icon">⚙️</span>Tài khoản</button>
+                <button class="nav-link" data-section="accounts"><span class="icon">⚙</span>Tài khoản</button>
+                <button class="nav-link" id="passwordChangeOpen" type="button" disabled><span class="icon" aria-hidden="true">⚿</span>Đổi mật khẩu</button>
             </nav>
-            <button
-                class="btn btn-secondary"
-                id="passwordChangeOpen"
-                type="button"
-                disabled
-            >Đổi mật khẩu</button>
             <div class="sidebar-profile">
                 <span class="avatar">QT</span>
                 <span class="profile-copy"><strong id="adminSidebarName">Giáo vụ</strong><span id="adminSidebarSub">—</span></span>
@@ -61,7 +56,6 @@
                     <div class="welcome-panel">
                         <div>
                             <h2>Xin chào, giáo vụ!</h2>
-                            <p>Tổng quan dữ liệu đào tạo hiện có trong hệ thống.</p>
                         </div>
                         <div class="welcome-meta">
                             <span>Hôm nay</span>
@@ -69,7 +63,7 @@
                         </div>
                     </div>
 
-                    <p class="form-hint" id="adminOverviewMessage" role="status" aria-live="polite">
+                    <p class="form-hint overview-status" id="adminOverviewMessage" role="status" aria-live="polite">
                         Đang chờ tải dữ liệu tổng quan.
                     </p>
 
@@ -79,7 +73,6 @@
                             <div class="stat-copy">
                                 <span>Tổng sinh viên</span>
                                 <strong id="adminStatStudents">—</strong>
-                                <small class="trend neutral">Hồ sơ sinh viên</small>
                             </div>
                         </article>
                         <article class="stat-card">
@@ -87,7 +80,6 @@
                             <div class="stat-copy">
                                 <span>Giảng viên</span>
                                 <strong id="adminStatTeachers">—</strong>
-                                <small class="trend neutral">Hồ sơ giảng viên</small>
                             </div>
                         </article>
                         <article class="stat-card">
@@ -95,7 +87,6 @@
                             <div class="stat-copy">
                                 <span>Môn học</span>
                                 <strong id="adminStatCourses">—</strong>
-                                <small class="trend neutral">Danh mục môn học</small>
                             </div>
                         </article>
                         <article class="stat-card">
@@ -103,7 +94,6 @@
                             <div class="stat-copy">
                                 <span>Lớp học phần</span>
                                 <strong id="adminStatClasses">—</strong>
-                                <small class="trend neutral">Tất cả học kỳ</small>
                             </div>
                         </article>
                     </div>
@@ -113,7 +103,6 @@
                             <div class="card-header">
                                 <div>
                                     <h3>Tình hình đăng ký học phần</h3>
-                                    <p>Lớp thuộc học kỳ đang mở, theo số đăng ký đang hoạt động.</p>
                                 </div>
                                 <button class="btn btn-secondary btn-sm" data-section-link="classes">Lớp học phần</button>
                             </div>
@@ -125,7 +114,6 @@
                             <div class="card-header">
                                 <div>
                                     <h3>Học kỳ đang mở đăng ký</h3>
-                                    <p>Cửa sổ đăng ký và hạn nhập, sửa điểm.</p>
                                 </div>
                                 <button class="btn btn-secondary btn-sm" data-section-link="semesters">Học kỳ</button>
                             </div>
@@ -139,7 +127,6 @@
                 <section class="page-section" id="teachers">
                     <div class="section-heading">
                         <h2>Quản lý giảng viên</h2>
-                        <p>Danh sách thông tin cán bộ giảng dạy và chuyên môn.</p>
                     </div>
                     <article class="card">
                         <div class="toolbar">
@@ -177,7 +164,6 @@
                         <div class="card-header">
                             <div>
                                 <h3 id="adminTeacherFormTitle">Thêm giảng viên</h3>
-                                <p>Tạo mới đồng thời tạo tài khoản và hồ sơ trong cùng giao dịch.</p>
                             </div>
                         </div>
 
@@ -190,9 +176,6 @@
                                         <label for="adminTeacherId">Mã giảng viên</label>
                                         <input id="adminTeacherId" name="ma_giao_vien" type="text" maxlength="100"
                                             required>
-                                        <p class="form-hint">
-                                            Mã dạng chuỗi, không được đổi khi cập nhật.
-                                        </p>
                                     </div>
 
                                     <div class="form-group">
@@ -202,12 +185,7 @@
 
                                     <div class="form-group">
                                         <label for="adminTeacherEmail">Email</label>
-                                        <input id="adminTeacherEmail" name="email" type="text"
-                                            aria-describedby="adminTeacherEmailHint">
-                                        <p class="form-hint" id="adminTeacherEmailHint">
-                                            Không bắt buộc. Khi thay đổi, email được đồng bộ
-                                            vào hồ sơ và tài khoản liên kết.
-                                        </p>
+                                        <input id="adminTeacherEmail" name="email" type="text">
                                     </div>
 
                                     <div class="form-group">
@@ -232,10 +210,6 @@
 
                                 <div id="adminTeacherAccountFields">
                                     <h4>Tài khoản ban đầu</h4>
-                                    <p class="form-hint">
-                                        Chỉ dùng khi tạo mới. Vai trò và trạng thái tài khoản
-                                        do server thiết lập.
-                                    </p>
 
                                     <div class="form-grid">
                                         <div class="form-group">
@@ -249,21 +223,11 @@
                                             <input id="adminTeacherPassword" name="mat_khau" type="password"
                                                 minlength="8" maxlength="1024" autocomplete="new-password" required>
                                             <p class="form-hint">
-                                                Từ 8 đến 1024 ký tự. Không hiển thị lại mật khẩu đã lưu.
+                                                Tối thiểu 8 ký tự.
                                             </p>
                                         </div>
                                     </div>
                                 </div>
-
-                                <p class="form-hint">
-                                    Để trống email, số điện thoại hoặc chuyên môn khi lưu để
-                                    xóa giá trị tương ứng. Đổi trạng thái công tác không tự
-                                    khóa hoặc mở tài khoản đăng nhập.
-                                </p>
-                                <p class="form-hint">
-                                    Không thể xóa giảng viên đang được lớp tham chiếu.
-                                    Xóa hồ sơ không xóa tài khoản liên kết.
-                                </p>
 
                                 <p class="form-error" id="adminTeacherFormError" role="alert"></p>
 
@@ -280,7 +244,6 @@
                 <section class="page-section" id="students">
                     <div class="section-heading">
                         <h2>Quản lý sinh viên</h2>
-                        <p>Quản lý hồ sơ và trạng thái học tập của sinh viên.</p>
                     </div>
                     <article class="card">
                         <div class="toolbar">
@@ -321,7 +284,6 @@
                 <section class="page-section" id="courses">
                     <div class="section-heading">
                         <h2>Quản lý môn học</h2>
-                        <p>Quản lý mã môn, tên môn, số tín chỉ và mô tả.</p>
                     </div>
 
                     <article class="card">
@@ -370,7 +332,6 @@
                         <div class="card-header">
                             <div>
                                 <h3 id="adminCourseFormTitle">Thêm môn học</h3>
-                                <p>Mã môn là chuỗi và không được đổi khi cập nhật.</p>
                             </div>
                         </div>
 
@@ -395,25 +356,13 @@
                                         <label for="adminCourseCredits">Số tín chỉ</label>
                                         <input id="adminCourseCredits" name="so_tin_chi" type="number" min="1" step="1"
                                             required>
-                                        <p class="form-hint">
-                                            Số nguyên lớn hơn 0, không tự đặt trần tín chỉ.
-                                        </p>
                                     </div>
                                 </div>
 
                                 <div class="form-group">
                                     <label for="adminCourseDescription">Mô tả</label>
-                                    <textarea id="adminCourseDescription" name="mo_ta" rows="3"
-                                        aria-describedby="adminCourseDescriptionHint"></textarea>
-                                    <p class="form-hint" id="adminCourseDescriptionHint">
-                                        Không bắt buộc. Để trống khi lưu để xóa mô tả.
-                                    </p>
+                                    <textarea id="adminCourseDescription" name="mo_ta" rows="3"></textarea>
                                 </div>
-
-                                <p class="form-hint">
-                                    Không thể xóa môn đang được lớp học phần tham chiếu.
-                                    Thao tác xóa không tự xóa lớp hoặc lịch sử liên quan.
-                                </p>
 
                                 <p class="form-error" id="adminCourseFormError" role="alert"></p>
 
@@ -430,16 +379,12 @@
                 <section class="page-section" id="classes">
                     <div class="section-heading">
                         <h2>Lớp học phần</h2>
-                        <p>Quản lý môn học, học kỳ, phân công giảng viên và sĩ số tối đa.</p>
                     </div>
 
                     <article class="card">
                         <div class="toolbar">
                             <div>
                                 <h3>Danh sách lớp học phần</h3>
-                                <p class="form-hint">
-                                    Tạo lớp không tự tạo lịch học hoặc đăng ký.
-                                </p>
                             </div>
                             <div class="toolbar-group">
                                 <button class="btn btn-secondary" id="classReload" type="button" disabled>Tải
@@ -503,8 +448,7 @@
                     <article class="card" aria-labelledby="adminScheduleTitle">
                         <div class="card-header">
                             <div>
-                                <h3 id="adminScheduleTitle">Cấu hình lịch học</h3>
-                                <p>Chọn lớp để xem và quản lý các lịch học của lớp.</p>
+                                <h3 id="adminScheduleTitle">Lịch học</h3>
                             </div>
                             <div class="toolbar-group">
                                 <button class="btn btn-secondary" id="adminScheduleReload" type="button" disabled>Tải
@@ -556,7 +500,6 @@
                         <div class="card-header">
                             <div>
                                 <h3 id="adminScheduleFormTitle">Thêm lịch học</h3>
-                                <p>Mã lịch do server sinh khi tạo mới.</p>
                             </div>
                         </div>
 
@@ -594,14 +537,12 @@
 
                                     <div class="form-group">
                                         <label for="adminScheduleStartTime">Giờ bắt đầu</label>
-                                        <input id="adminScheduleStartTime" name="gio_bat_dau" type="time" step="60"
-                                            aria-describedby="adminScheduleTimeHint" required>
+                                        <input id="adminScheduleStartTime" name="gio_bat_dau" type="time" step="60" required>
                                     </div>
 
                                     <div class="form-group">
                                         <label for="adminScheduleEndTime">Giờ kết thúc</label>
-                                        <input id="adminScheduleEndTime" name="gio_ket_thuc" type="time" step="60"
-                                            aria-describedby="adminScheduleTimeHint" required>
+                                        <input id="adminScheduleEndTime" name="gio_ket_thuc" type="time" step="60" required>
                                     </div>
 
                                     <div class="form-group">
@@ -614,16 +555,6 @@
                                         <input id="adminScheduleEndDate" name="ngay_ap_dung_den" type="date" required>
                                     </div>
                                 </div>
-
-                                <p class="form-hint" id="adminScheduleTimeHint">
-                                    Nhập giờ Việt Nam theo HH:MM, không kèm múi giờ.
-                                    Không tự quy đổi tiết học cũ thành giờ.
-                                </p>
-                                <p class="form-hint">
-                                    Backend kiểm tra khoảng ngày học kỳ và xung đột phòng,
-                                    giảng viên, sinh viên. Không thể xóa hoặc chuyển lịch cuối
-                                    của lớp đang có sinh viên đăng ký hoạt động.
-                                </p>
 
                                 <p class="form-error" id="adminScheduleFormError" role="alert"></p>
 
@@ -640,7 +571,6 @@
                         <div class="card-header">
                             <div>
                                 <h3 id="classFormTitle">Thêm lớp học phần</h3>
-                                <p>Chọn môn học, học kỳ và giảng viên phụ trách.</p>
                             </div>
                         </div>
 
@@ -652,9 +582,6 @@
                                     <div class="form-group">
                                         <label for="classId">Mã lớp học phần</label>
                                         <input id="classId" name="ma_lop_hoc_phan" type="text" maxlength="100" required>
-                                        <p class="form-hint">
-                                            Mã dạng chuỗi, không được đổi khi cập nhật.
-                                        </p>
                                     </div>
 
                                     <div class="form-group">
@@ -681,31 +608,14 @@
                                         <select id="classTeacher" name="ma_giao_vien" required>
                                             <option value="">Chọn giảng viên</option>
                                         </select>
-                                        <p class="form-hint">
-                                            Backend kiểm tra trạng thái công tác và tài khoản
-                                            khi phân công.
-                                        </p>
                                     </div>
 
                                     <div class="form-group">
                                         <label for="classCapacity">Sĩ số tối đa</label>
                                         <input id="classCapacity" name="si_so_toi_da" type="number" min="1" step="1"
                                             value="50" required>
-                                        <p class="form-hint">
-                                            Số nguyên lớn hơn 0; không phải số sinh viên đã đăng ký.
-                                        </p>
                                     </div>
                                 </div>
-
-                                <p class="form-hint">
-                                    Backend có thể từ chối thay đổi khi sĩ số thấp hơn số đăng ký
-                                    hiện có, phân công gây trùng lịch hoặc học kỳ mới không chứa
-                                    khoảng ngày của lịch học.
-                                </p>
-                                <p class="form-hint">
-                                    Không thể xóa lớp đang được lịch học hoặc đăng ký tham chiếu,
-                                    kể cả đăng ký đã hủy.
-                                </p>
 
                                 <p class="form-error" id="classFormError" role="alert"></p>
 
@@ -721,16 +631,12 @@
                 <section class="page-section" id="semesters">
                     <div class="section-heading">
                         <h2>Quản lý học kỳ</h2>
-                        <p>Thiết lập khoảng ngày học, cửa sổ đăng ký và hạn nhập, sửa điểm.</p>
                     </div>
 
                     <article class="card">
                         <div class="toolbar">
                             <div>
                                 <h3>Danh sách học kỳ</h3>
-                                <p class="form-hint">
-                                    Trạng thái Mở không thay thế điều kiện thời gian của cửa sổ đăng ký.
-                                </p>
                             </div>
                             <div class="toolbar-group">
                                 <button class="btn btn-secondary" id="semesterReload" type="button" disabled>Tải
@@ -776,7 +682,6 @@
                         <div class="card-header">
                             <div>
                                 <h3 id="semesterFormTitle">Thêm học kỳ</h3>
-                                <p>Nhập đầy đủ thông tin; hệ thống không tự điền ngày, giờ hiện tại.</p>
                             </div>
                         </div>
 
@@ -788,7 +693,6 @@
                                     <div class="form-group">
                                         <label for="semesterId">Mã học kỳ</label>
                                         <input id="semesterId" name="ma_hoc_ky" type="text" maxlength="100" required>
-                                        <p class="form-hint">Mã dạng chuỗi, không được đổi khi cập nhật.</p>
                                     </div>
 
                                     <div class="form-group">
@@ -823,30 +727,21 @@
                                     <div class="form-group">
                                         <label for="semesterRegistrationOpen">Thời điểm mở đăng ký</label>
                                         <input id="semesterRegistrationOpen" name="ngay_mo_dang_ky"
-                                            type="datetime-local" step="1" aria-describedby="semesterTimeHint" required>
+                                            type="datetime-local" step="1" required>
                                     </div>
 
                                     <div class="form-group">
                                         <label for="semesterRegistrationClose">Thời điểm đóng đăng ký</label>
                                         <input id="semesterRegistrationClose" name="ngay_dong_dang_ky"
-                                            type="datetime-local" step="1" aria-describedby="semesterTimeHint" required>
+                                            type="datetime-local" step="1" required>
                                     </div>
 
                                     <div class="form-group">
                                         <label for="semesterGradeDeadline">Hạn nhập, sửa điểm</label>
                                         <input id="semesterGradeDeadline" name="han_nhap_sua_diem" type="datetime-local"
-                                            step="1" aria-describedby="semesterTimeHint" required>
+                                            step="1" required>
                                     </div>
                                 </div>
-
-                                <p class="form-hint" id="semesterTimeHint">
-                                    Nhập giờ địa phương Việt Nam, chính xác đến giây, không kèm múi giờ.
-                                    Không tự chuyển đổi theo múi giờ thiết bị.
-                                </p>
-                                <p class="form-hint">
-                                    Xóa học kỳ đang được lớp tham chiếu hoặc thu hẹp ngày làm lịch
-                                    hiện có nằm ngoài học kỳ sẽ không được chấp nhận.
-                                </p>
 
                                 <p class="form-error" id="semesterFormError" role="alert"></p>
 
@@ -861,8 +756,7 @@
 
                 <section class="page-section" id="accounts">
                     <div class="section-heading">
-                        <h2>Tài khoản và phân quyền</h2>
-                        <p>Tra cứu tài khoản và đặt lại mật khẩu.</p>
+                        <h2>Quản lý tài khoản</h2>
                     </div>
 
                     <article class="card">
@@ -885,8 +779,7 @@
                                     disabled
                                 >
                                     <option value="">Tất cả vai trò</option>
-                                    <option value="ADMIN">Giáo vụ (ADMIN)</option>
-                                    <option value="QUAN_LY">Giáo vụ (QUAN_LY)</option>
+                                    <option value="ADMIN">Giáo vụ</option>
                                     <option value="GIAO_VIEN">Giảng viên</option>
                                     <option value="SINH_VIEN">Sinh viên</option>
                                 </select>
@@ -914,13 +807,6 @@
                             role="status"
                             aria-live="polite"
                         >Chưa tải danh sách tài khoản.</p>
-
-                        <p class="form-hint">
-                            Tài khoản sinh viên và giảng viên được tạo cùng hồ sơ.
-                            Chức năng này không tạo, xóa tài khoản hoặc đổi vai trò.
-                            Khóa tài khoản sẽ thu hồi tất cả phiên đăng nhập.
-                            Mở khóa không khôi phục phiên cũ. Không được tự khóa tài khoản.
-                        </p>
 
                         <div class="table-wrap">
                             <table class="data-table" aria-label="Danh sách tài khoản">
@@ -963,12 +849,6 @@
                         <form id="adminAccountResetForm">
                             <fieldset id="adminAccountResetFields" disabled>
                                 <legend>Mật khẩu mới</legend>
-
-                                <p class="form-hint">
-                                    Sau khi lưu thành công, tất cả phiên của tài khoản
-                                    được chọn sẽ bị thu hồi. Không dùng chức năng này
-                                    để đổi mật khẩu của chính mình.
-                                </p>
 
                                 <div class="form-grid">
                                     <div class="form-group">
@@ -1052,10 +932,10 @@
                         <div class="form-group"><label for="studentEmail">Email</label>
                             <input id="studentEmail" type="email" placeholder="student@uni.edu.vn">
                         </div>
-                        <div class="form-group"><label for="studentUsername">Tên đăng nhập (khi tạo mới)</label>
+                        <div class="form-group"><label for="studentUsername">Tên đăng nhập</label>
                             <input id="studentUsername" required autocomplete="off">
                         </div>
-                        <div class="form-group"><label for="studentPassword">Mật khẩu ban đầu (khi tạo mới)</label>
+                        <div class="form-group"><label for="studentPassword">Mật khẩu ban đầu</label>
                             <input id="studentPassword" type="password" required minlength="8"
                                 autocomplete="new-password">
                         </div>
@@ -1096,11 +976,6 @@
 
             <form id="passwordChangeForm">
                 <div class="modal-body">
-                    <p class="form-hint" id="passwordChangeHint">
-                        Sau khi đổi thành công, tất cả phiên đăng nhập sẽ
-                        bị thu hồi. Bạn cần đăng nhập lại.
-                    </p>
-
                     <div class="form-group">
                         <label for="passwordChangeOld">Mật khẩu hiện tại</label>
                         <input
@@ -1126,6 +1001,7 @@
                             aria-describedby="passwordChangeHint"
                             required
                         >
+                        <p class="form-hint" id="passwordChangeHint">Tối thiểu 8 ký tự.</p>
                     </div>
 
                     <div class="form-group">
@@ -1165,7 +1041,7 @@
         </div>
     </div>
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
-    <script src="app.js"></script>
+    <script src="app.js?v=afdce8422851"></script>
 </body>
 
 </html>

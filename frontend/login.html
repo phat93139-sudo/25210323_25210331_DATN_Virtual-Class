@@ -5,22 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Đăng nhập Hệ thống Quản lý Giáo vụ UniAdmin">
     <title>Đăng nhập | UniAdmin</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="stylesheet" href="style.css?v=6966718c392f">
 </head>
 <body class="auth-body" data-page="login">
     <main class="auth-panel">
         <div class="auth-form-wrap">
             <a class="auth-brand" href="login.html" aria-label="Trang đăng nhập UniAdmin">
-                <span class="brand-mark">UA</span>
-                <span>
-                    <strong>UniAdmin</strong>
-                    <span>Hệ thống Quản lý Giáo vụ</span>
-                </span>
+                <img class="brand-logo" src="assets/logo.png" alt="UniAdmin — Hệ thống quản lý giáo vụ" width="180" height="155">
             </a>
 
             <div class="auth-heading">
-                <h1>Chào mừng trở lại</h1>
-                <p>Đăng nhập để truy cập không gian học tập và quản lý của bạn.</p>
+                <h1>Đăng nhập</h1>
             </div>
 
             <form id="loginForm" novalidate>
@@ -45,7 +41,6 @@
             </form>
 
             <div class="demo-accounts">
-                <p>Chỉ dành cho database khởi tạo bằng --demo. Database chuyển đổi giữ tài khoản cũ.</p>
                 <div class="demo-grid">
                     <button class="demo-account" type="button" data-demo-role="admin" data-demo-username="admin"><strong>Quản trị viên</strong><br>admin / DemoOnly2026!</button>
                     <button class="demo-account" type="button" data-demo-role="teacher" data-demo-username="gv01"><strong>Giảng viên</strong><br>gv01 / DemoOnly2026!</button>
@@ -57,13 +52,11 @@
 
     <aside class="auth-visual" aria-label="Giới thiệu hệ thống">
         <div class="visual-content">
-            <span class="visual-pill">Quản lý giáo vụ</span>
-            <h2>Thông tin đào tạo<br>trong cùng một hệ thống.</h2>
-            <p>Quản lý lớp học, lịch học, đăng ký học phần và kết quả học tập theo từng vai trò.</p>
+            <h2>Hệ thống<br>quản lý giáo vụ</h2>
         </div>
     </aside>
 
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
-    <script src="app.js"></script>
+    <script src="app.js?v=afdce8422851"></script>
 </body>
 </html>

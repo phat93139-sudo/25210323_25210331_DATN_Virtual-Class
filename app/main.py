@@ -10,13 +10,18 @@ from fastapi.staticfiles import StaticFiles
 from api import auth, dangky, diem, giangvien, hocky, lichhoc, lop, monhoc, sinhvien
 from api.taikhoan import router as taikhoan_router
 from core.config import BASE_DIR as PROJECT_DIR
-from core.database import validate_database
+from core.database import get_db, validate_database
+from core.demo import demo_engine, get_demo_db, initialize_demo
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     validate_database()
-    yield
+    initialize_demo()
+    try:
+        yield
+    finally:
+        demo_engine.dispose()
 
 
 app = FastAPI(title="Quản lý giáo vụ", lifespan=lifespan)
@@ -29,21 +34,30 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(sinhvien.router)
-app.include_router(giangvien.router)
-app.include_router(auth.router)
-app.include_router(monhoc.router)
-app.include_router(lop.router)
-app.include_router(hocky.router)
-app.include_router(lichhoc.router)
-app.include_router(dangky.router)
-app.include_router(diem.router)
-app.include_router(taikhoan_router)
-app.mount(
-    "/frontend",
-    StaticFiles(directory=PROJECT_DIR / "frontend", html=True),
-    name="frontend",
-)
+demo_app = FastAPI(title="Quản lý giáo vụ - Demo")
+demo_app.dependency_overrides[get_db] = get_demo_db
+
+for application in (app, demo_app):
+    for router in (
+        sinhvien.router,
+        giangvien.router,
+        auth.router,
+        monhoc.router,
+        lop.router,
+        hocky.router,
+        lichhoc.router,
+        dangky.router,
+        diem.router,
+        taikhoan_router,
+    ):
+        application.include_router(router)
+    application.mount(
+        "/frontend",
+        StaticFiles(directory=PROJECT_DIR / "frontend", html=True),
+        name="frontend",
+    )
+
+app.mount("/demo", demo_app)
 
 
 @app.get("/", include_in_schema=False)

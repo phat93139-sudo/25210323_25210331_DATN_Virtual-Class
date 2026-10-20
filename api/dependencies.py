@@ -21,6 +21,7 @@ bearer = HTTPBearer(auto_error=False)
 class LoginSession:
     user_id: str
     expires_at: datetime
+    database: str
 
 
 sessions: dict[str, LoginSession] = {}
@@ -31,7 +32,25 @@ BearerCredentials: TypeAlias = Annotated[
 ]
 
 
-def create_session(user_id: str) -> tuple[str, datetime]:
+def database_scope(db: Session) -> str:
+    return str(db.get_bind().engine.url)
+
+
+def protect_demo_account(db: Session, user: NguoiDung):
+    if db.info.get("demo") and user.ten_dang_nhap in (
+        "admin",
+        "gv01",
+        "gv02",
+        "sv01",
+        "sv02",
+        "sv03",
+    ):
+        raise HTTPException(
+            403, "Tài khoản demo dùng chung không thể đổi mật khẩu hoặc khóa."
+        )
+
+
+def create_session(user_id: str, database: str) -> tuple[str, datetime]:
     now = datetime.now(timezone.utc)
     token = secrets.token_urlsafe(32)
     expiry = now + timedelta(hours=8)
@@ -39,14 +58,14 @@ def create_session(user_id: str) -> tuple[str, datetime]:
         for old_token, session in list(sessions.items()):
             if session.expires_at <= now:
                 del sessions[old_token]
-        sessions[token] = LoginSession(user_id, expiry)
+        sessions[token] = LoginSession(user_id, expiry, database)
     return token, expiry
 
 
-def invalidate_sessions(user_id: str):
+def invalidate_sessions(user_id: str, database: str):
     with session_lock:
         for token, session in list(sessions.items()):
-            if session.user_id == user_id:
+            if session.user_id == user_id and session.database == database:
                 del sessions[token]
 
 
@@ -57,11 +76,15 @@ def current_user(credentials: BearerCredentials, db: DbSession) -> NguoiDung:
         )
     with session_lock:
         session = sessions.get(credentials.credentials)
-    if session is None or session.expires_at <= datetime.now(timezone.utc):
+    if (
+        session is None
+        or session.expires_at <= datetime.now(timezone.utc)
+        or session.database != database_scope(db)
+    ):
         raise HTTPException(401, "Phiên đăng nhập hết hạn hoặc không hợp lệ.")
     user = db.get(NguoiDung, session.user_id)
     if user is None or user.trang_thai != "HOAT_DONG":
-        invalidate_sessions(session.user_id)
+        invalidate_sessions(session.user_id, session.database)
         raise HTTPException(401, "Tài khoản không hoạt động.")
     return user
 
