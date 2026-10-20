@@ -14,58 +14,245 @@
             <nav class="sidebar-nav" aria-label="Điều hướng chính">
                 <p class="nav-label">Học tập</p>
                 <button class="nav-link active" data-section="overview"><span class="icon">⌂</span>Tổng quan</button>
-                <button class="nav-link" data-section="registration"><span class="icon">＋</span>Đăng ký học phần<span class="nav-badge">Mở</span></button>
+                <button class="nav-link" data-section="registration"><span class="icon">＋</span>Đăng ký học phần<span class="nav-badge" id="studentRegBadge" hidden>Mở</span></button>
                 <button class="nav-link" data-section="schedule"><span class="icon">◷</span>Thời khóa biểu</button>
                 <button class="nav-link" data-section="results"><span class="icon">▤</span>Kết quả học tập</button>
                 <p class="nav-label">Cá nhân</p>
                 <button class="nav-link" data-section="profile"><span class="icon">♙</span>Hồ sơ sinh viên</button>
             </nav>
-            <div class="sidebar-profile"><span class="avatar">MP</span><span class="profile-copy"><strong>Nguyễn Minh Phú</strong><span>23521234 · K18</span></span><button class="btn-ghost" data-logout aria-label="Đăng xuất">↪</button></div>
+            <button
+                class="btn btn-secondary"
+                id="passwordChangeOpen"
+                type="button"
+                disabled
+            >Đổi mật khẩu</button>
+            <div class="sidebar-profile"><span class="avatar">SV</span><span class="profile-copy"><strong>Đang tải hồ sơ</strong><span>—</span></span><button class="btn-ghost" data-logout aria-label="Đăng xuất">↪</button></div>
         </aside>
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
         <div class="main-area">
             <header class="topbar">
-                <div class="topbar-actions"><button class="icon-btn mobile-menu" data-menu-toggle aria-label="Mở menu">☰</button><div class="topbar-title"><h1 id="pageTitle">Tổng quan học tập</h1><p>Học kỳ 1 · Năm học 2025–2026</p></div></div>
-                <div class="topbar-actions"><button class="icon-btn" data-notification aria-label="Thông báo">♢<span class="notification-dot"></span></button><span class="avatar">MP</span></div>
+                <div class="topbar-actions"><button class="icon-btn mobile-menu" data-menu-toggle aria-label="Mở menu">☰</button><div class="topbar-title"><h1 id="pageTitle">Tổng quan học tập</h1><p id="studentTopbarSemester">Cổng sinh viên</p></div></div>
+                <div class="topbar-actions"><span class="avatar">SV</span></div>
             </header>
 
             <main class="content">
                 <section class="page-section active" id="overview">
-                    <div class="welcome-panel"><div><h2>Xin chào, Minh Phú!</h2><p>Chúc bạn một ngày học tập hiệu quả. Tiết học tiếp theo bắt đầu lúc 09:30 tại phòng B3.12.</p></div><div class="welcome-meta"><span>Tuần học hiện tại</span><strong>Tuần 08 / 18</strong></div></div>
-                    <div class="stats-grid">
-                        <article class="stat-card"><span class="stat-icon">▤</span><div class="stat-copy"><span>GPA tích lũy</span><strong>8.42</strong><small class="trend up">↑ 0,18 học kỳ trước</small></div></article>
-                        <article class="stat-card"><span class="stat-icon green">✓</span><div class="stat-copy"><span>Tín chỉ tích lũy</span><strong>72</strong><small class="trend neutral">72 / 125 tín chỉ</small></div></article>
-                        <article class="stat-card"><span class="stat-icon orange">▦</span><div class="stat-copy"><span>Môn đang học</span><strong>6</strong><small class="trend neutral">19 tín chỉ</small></div></article>
-                        <article class="stat-card"><span class="stat-icon red">◷</span><div class="stat-copy"><span>Chuyên cần</span><strong>96%</strong><small class="trend up">Xếp loại tốt</small></div></article>
+                    <div class="welcome-panel">
+                        <div>
+                            <h2>Xin chào!</h2>
+                            <p>Theo dõi đăng ký học phần, lịch học và kết quả của bạn.</p>
+                        </div>
+                        <div class="welcome-meta">
+                            <span>Hôm nay</span>
+                            <strong id="studentTodayLabel">—</strong>
+                        </div>
                     </div>
+
+                    <p class="form-hint" id="studentOverviewMessage" role="status" aria-live="polite">
+                        Đang chờ tải dữ liệu tổng quan.
+                    </p>
+
+                    <div class="stats-grid">
+                        <article class="stat-card">
+                            <span class="stat-icon">▦</span>
+                            <div class="stat-copy">
+                                <span>Lớp đang đăng ký</span>
+                                <strong id="studentStatClasses">—</strong>
+                                <small class="trend neutral">Trạng thái đang đăng ký</small>
+                            </div>
+                        </article>
+                        <article class="stat-card">
+                            <span class="stat-icon green">✓</span>
+                            <div class="stat-copy">
+                                <span>Tín chỉ đang đăng ký</span>
+                                <strong id="studentStatCredits">—</strong>
+                                <small class="trend neutral">Tổng tín chỉ các lớp đang đăng ký</small>
+                            </div>
+                        </article>
+                        <article class="stat-card">
+                            <span class="stat-icon orange">▤</span>
+                            <div class="stat-copy">
+                                <span>Bộ điểm đã có</span>
+                                <strong id="studentStatGrades">—</strong>
+                                <small class="trend neutral">Do giảng viên nhập</small>
+                            </div>
+                        </article>
+                        <article class="stat-card">
+                            <span class="stat-icon red">↺</span>
+                            <div class="stat-copy">
+                                <span>Đăng ký đã hủy</span>
+                                <strong id="studentStatCancelled">—</strong>
+                                <small class="trend neutral">Có thể đăng ký lại nếu còn hạn</small>
+                            </div>
+                        </article>
+                    </div>
+
                     <div class="layout-grid">
-                        <article class="card"><div class="card-header"><div><h3>Lịch học hôm nay</h3><p>Thứ Hai, 20 tháng 10</p></div><button class="btn btn-secondary btn-sm" data-section-link="schedule">Xem thời khóa biểu</button></div><div class="list"><div class="list-item"><span class="list-icon">01</span><div class="list-copy"><strong>Kỹ thuật lập trình Python</strong><span>IE221.O21 · Tiết 1–3 · Phòng B3.12</span></div><span class="badge success">Đang học</span></div><div class="list-item"><span class="list-icon">02</span><div class="list-copy"><strong>Cơ sở dữ liệu</strong><span>IT004.O18 · Tiết 7–9 · Phòng C1.02</span></div><span class="badge info">14:00</span></div></div></article>
-                        <article class="card"><div class="card-header"><div><h3>Thông báo mới</h3><p>Từ phòng đào tạo</p></div></div><div class="list"><div class="list-item"><span class="list-icon">!</span><div class="list-copy"><strong>Mở đăng ký học phần</strong><span>Đến hết ngày 24/10/2025</span></div></div><div class="list-item"><span class="list-icon">▤</span><div class="list-copy"><strong>Lịch thi giữa kỳ</strong><span>Đã cập nhật 2 giờ trước</span></div></div><div class="list-item"><span class="list-icon">✓</span><div class="list-copy"><strong>Học phí học kỳ 1</strong><span>Đã hoàn thành</span></div></div></div></article>
+                        <article class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3>Lịch học hôm nay</h3>
+                                    <p>Theo giờ Việt Nam, chỉ các lớp đang đăng ký.</p>
+                                </div>
+                                <button class="btn btn-secondary btn-sm" data-section-link="schedule">Xem thời khóa biểu</button>
+                            </div>
+                            <div class="list" id="studentTodayList">
+                                <div class="empty-state"><strong>Chưa tải lịch học</strong></div>
+                            </div>
+                        </article>
+                        <article class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3>Học kỳ đang mở đăng ký</h3>
+                                    <p>Thời gian đăng ký do giáo vụ cấu hình.</p>
+                                </div>
+                                <button class="btn btn-secondary btn-sm" data-section-link="registration">Đăng ký học phần</button>
+                            </div>
+                            <div class="list" id="studentOpenSemesterList">
+                                <div class="empty-state"><strong>Chưa tải học kỳ</strong></div>
+                            </div>
+                        </article>
                     </div>
                 </section>
 
                 <section class="page-section" id="registration">
-                    <div class="section-heading"><h2>Đăng ký học phần</h2><p>Đợt đăng ký kết thúc lúc 23:59 ngày 24/10/2025.</p></div>
-                    <div class="toolbar"><div class="toolbar-group"><div class="search-box"><span class="search-symbol">⌕</span><input data-course-search type="search" placeholder="Tìm mã hoặc tên môn học"></div><select id="courseStatusFilter"><option value="all">Tất cả lớp</option><option value="available">Còn chỗ</option><option value="registered">Đã đăng ký</option></select></div><span class="badge info" id="creditSummary">Đã chọn 7 / 24 tín chỉ</span></div>
-                    <div class="course-grid" id="registrationGrid">
-                        <article class="course-card" data-course-id="IE221.O21" data-credits="4" data-status="registered" data-search-value="IE221 Kỹ thuật lập trình Python"><p class="course-code">IE221.O21 · 4 tín chỉ</p><h3>Kỹ thuật lập trình Python</h3><div class="course-meta"><span>♜ TS. Nguyễn Văn An</span><span>◷ Thứ 2 · Tiết 1–3 · B3.12</span><span>♙ 42 / 50 sinh viên</span></div><div class="course-footer"><span class="badge success">Đã đăng ký</span><button class="btn btn-danger btn-sm" data-register-course>Hủy đăng ký</button></div></article>
-                        <article class="course-card" data-course-id="IT004.O18" data-credits="3" data-status="registered" data-search-value="IT004 Cơ sở dữ liệu"><p class="course-code">IT004.O18 · 3 tín chỉ</p><h3>Cơ sở dữ liệu</h3><div class="course-meta"><span>♜ ThS. Trần Minh Khoa</span><span>◷ Thứ 2 · Tiết 7–9 · C1.02</span><span>♙ 47 / 50 sinh viên</span></div><div class="course-footer"><span class="badge success">Đã đăng ký</span><button class="btn btn-danger btn-sm" data-register-course>Hủy đăng ký</button></div></article>
-                        <article class="course-card" data-course-id="IE103.O11" data-credits="3" data-status="available" data-search-value="IE103 Quản lý thông tin"><p class="course-code">IE103.O11 · 3 tín chỉ</p><h3>Quản lý thông tin</h3><div class="course-meta"><span>♜ ThS. Lê Hoài Thu</span><span>◷ Thứ 4 · Tiết 4–6 · B1.08</span><span>♙ 35 / 45 sinh viên</span></div><div class="course-footer"><span class="badge info">Còn 10 chỗ</span><button class="btn btn-primary btn-sm" data-register-course>Đăng ký</button></div></article>
-                        <article class="course-card" data-course-id="SE104.O15" data-credits="4" data-status="available" data-search-value="SE104 Nhập môn công nghệ phần mềm"><p class="course-code">SE104.O15 · 4 tín chỉ</p><h3>Nhập môn Công nghệ phần mềm</h3><div class="course-meta"><span>♜ TS. Phạm Quốc Bảo</span><span>◷ Thứ 6 · Tiết 1–3 · C2.10</span><span>♙ 38 / 50 sinh viên</span></div><div class="course-footer"><span class="badge info">Còn 12 chỗ</span><button class="btn btn-primary btn-sm" data-register-course>Đăng ký</button></div></article>
-                        <article class="course-card" data-course-id="NT106.O12" data-credits="3" data-status="available" data-search-value="NT106 Lập trình mạng căn bản"><p class="course-code">NT106.O12 · 3 tín chỉ</p><h3>Lập trình mạng căn bản</h3><div class="course-meta"><span>♜ ThS. Vũ Ngọc Hà</span><span>◷ Thứ 7 · Tiết 1–3 · B2.14</span><span>♙ 49 / 50 sinh viên</span></div><div class="course-footer"><span class="badge warning">Còn 1 chỗ</span><button class="btn btn-primary btn-sm" data-register-course>Đăng ký</button></div></article>
+                    <div class="section-heading">
+                        <h2>Đăng ký học phần</h2>
+                        <p>Các lớp thuộc học kỳ đang mở đăng ký. Hệ thống kiểm tra sĩ số, lịch trùng và thời hạn khi gửi.</p>
                     </div>
+
+                    <div class="toolbar">
+                        <div class="toolbar-group">
+                            <div class="search-box">
+                                <span class="search-symbol" aria-hidden="true">⌕</span>
+                                <input id="studentRegSearch" type="search"
+                                    aria-label="Tìm lớp theo mã hoặc tên môn"
+                                    placeholder="Tìm mã lớp hoặc tên môn" disabled>
+                            </div>
+                            <select id="studentRegFilter" aria-label="Lọc lớp" disabled>
+                                <option value="all">Tất cả lớp</option>
+                                <option value="available">Còn chỗ, chưa đăng ký</option>
+                                <option value="registered">Đã đăng ký</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" id="studentRegReload" type="button" disabled>Tải lại</button>
+                    </div>
+
+                    <p class="form-hint" id="studentRegMessage" role="status" aria-live="polite">
+                        Đang tải danh sách lớp học phần.
+                    </p>
+
+                    <div class="course-grid" id="studentRegGrid">
+                        <div class="empty-state"><strong>Chưa tải danh sách lớp</strong></div>
+                    </div>
+
+                    <article class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Đăng ký của tôi</h3>
+                                <p>Hủy hoặc đăng ký lại chỉ thực hiện được trong thời gian mở đăng ký.</p>
+                            </div>
+                        </div>
+                        <p class="form-hint" id="studentMyRegMessage" role="status" aria-live="polite">
+                            Chưa tải dữ liệu đăng ký.
+                        </p>
+                        <div class="table-wrap">
+                            <table class="data-table" aria-label="Đăng ký của tôi">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Mã đăng ký</th>
+                                        <th scope="col">Lớp</th>
+                                        <th scope="col">Ngày đăng ký</th>
+                                        <th scope="col">Trạng thái</th>
+                                        <th scope="col">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentMyRegTableBody">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="empty-state"><strong>Chưa tải dữ liệu</strong></div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
                 </section>
 
                 <section class="page-section" id="schedule">
-                    <div class="section-heading"><h2>Thời khóa biểu</h2><p>Lịch học tuần từ 20/10 đến 26/10/2025.</p></div>
-                    <article class="card"><div class="schedule"><div class="schedule-cell schedule-head">Ca học</div><div class="schedule-cell schedule-head">Thứ 2</div><div class="schedule-cell schedule-head">Thứ 3</div><div class="schedule-cell schedule-head">Thứ 4</div><div class="schedule-cell schedule-head">Thứ 5</div><div class="schedule-cell schedule-head">Thứ 6</div><div class="schedule-cell schedule-head">Thứ 7</div><div class="schedule-cell schedule-time">Sáng<br>07:30</div><div class="schedule-cell schedule-event">IE221.O21<span>B3.12 · Tiết 1–3</span></div><div class="schedule-cell schedule-event green">MA003.O04<span>A1.04 · Tiết 1–3</span></div><div class="schedule-cell"></div><div class="schedule-cell schedule-event orange">SS003.O08<span>A2.10 · Tiết 4–6</span></div><div class="schedule-cell"></div><div class="schedule-cell schedule-event green">NT106.O12<span>B2.14 · Tiết 1–3</span></div><div class="schedule-cell schedule-time">Chiều<br>13:00</div><div class="schedule-cell schedule-event">IT004.O18<span>C1.02 · Tiết 7–9</span></div><div class="schedule-cell"></div><div class="schedule-cell schedule-event green">IE103.O11<span>B1.08 · Tiết 4–6</span></div><div class="schedule-cell"></div><div class="schedule-cell schedule-event">SE104.O15<span>C2.10 · Tiết 7–9</span></div><div class="schedule-cell"></div></div></article>
+                    <div class="section-heading">
+                        <h2>Thời khóa biểu</h2>
+                        <p>Lịch của các lớp đang đăng ký, giờ Việt Nam.</p>
+                    </div>
+
+                    <article class="card">
+                        <div class="toolbar">
+                            <h3>Lịch học</h3>
+                            <button class="btn btn-secondary" id="studentScheduleReload" type="button" disabled>Tải lại</button>
+                        </div>
+                        <p class="form-hint" id="studentScheduleMessage" role="status" aria-live="polite">
+                            Đang tải lịch học.
+                        </p>
+                        <div class="table-wrap">
+                            <table class="data-table" aria-label="Thời khóa biểu">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Lớp</th>
+                                        <th scope="col">Thứ</th>
+                                        <th scope="col">Giờ học</th>
+                                        <th scope="col">Phòng</th>
+                                        <th scope="col">Áp dụng từ</th>
+                                        <th scope="col">Áp dụng đến</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentScheduleTableBody">
+                                    <tr>
+                                        <td colspan="6">
+                                            <div class="empty-state"><strong>Chưa tải thời khóa biểu</strong></div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
                 </section>
 
                 <section class="page-section" id="results">
-                    <div class="section-heading"><h2>Kết quả học tập</h2><p>Theo dõi điểm thành phần và tiến độ tích lũy.</p></div>
-                    <div class="stats-grid"><article class="stat-card"><span class="stat-icon">A</span><div class="stat-copy"><span>GPA học kỳ</span><strong>8.56</strong><small class="trend up">Xếp loại Giỏi</small></div></article><article class="stat-card"><span class="stat-icon green">Σ</span><div class="stat-copy"><span>CPA tích lũy</span><strong>8.42</strong><small class="trend neutral">72 tín chỉ</small></div></article><article class="stat-card"><span class="stat-icon orange">✓</span><div class="stat-copy"><span>Môn hoàn thành</span><strong>24</strong><small class="trend neutral">Không có môn nợ</small></div></article></div>
-                    <article class="card"><div class="card-header"><div><h3>Bảng điểm học kỳ gần nhất</h3><p>Học kỳ 2 · Năm học 2024–2025</p></div><button class="btn btn-secondary btn-sm" data-demo-action="Xuất bảng điểm">⇩ Xuất PDF</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Mã môn</th><th>Tên môn học</th><th>Tín chỉ</th><th>Quá trình</th><th>Cuối kỳ</th><th>Tổng kết</th><th>Xếp loại</th></tr></thead><tbody><tr><td class="cell-title">IT003</td><td>Cấu trúc dữ liệu và giải thuật</td><td>4</td><td>8.5</td><td>8.0</td><td class="cell-title">8.2</td><td><span class="badge success">Giỏi</span></td></tr><tr><td class="cell-title">MA004</td><td>Cấu trúc rời rạc</td><td>4</td><td>9.0</td><td>8.5</td><td class="cell-title">8.7</td><td><span class="badge success">Giỏi</span></td></tr><tr><td class="cell-title">SS004</td><td>Kỹ năng nghề nghiệp</td><td>2</td><td>9.0</td><td>9.2</td><td class="cell-title">9.1</td><td><span class="badge info">Xuất sắc</span></td></tr></tbody></table></div></article>
+                    <div class="section-heading">
+                        <h2>Kết quả học tập</h2>
+                        <p>Điểm thành phần và tổng kết do hệ thống tính theo 20% – 30% – 50%.</p>
+                    </div>
+
+                    <article class="card">
+                        <div class="toolbar">
+                            <h3>Bảng điểm</h3>
+                            <button class="btn btn-secondary" id="studentResultReload" type="button" disabled>Tải lại</button>
+                        </div>
+                        <p class="form-hint" id="studentResultMessage" role="status" aria-live="polite">
+                            Đang tải kết quả học tập.
+                        </p>
+                        <div class="table-wrap">
+                            <table class="data-table" aria-label="Bảng điểm">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Lớp</th>
+                                        <th scope="col">Bài tập (20%)</th>
+                                        <th scope="col">Giữa kỳ (30%)</th>
+                                        <th scope="col">Cuối kỳ (50%)</th>
+                                        <th scope="col">Tổng kết</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentResultTableBody">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="empty-state"><strong>Chưa tải bảng điểm</strong></div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
                 </section>
 
                 <section class="page-section" id="profile">
@@ -109,6 +296,95 @@
             </main>
         </div>
     </div>
+    <div
+        class="modal-backdrop"
+        id="passwordChangeModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="passwordChangeTitle"
+    >
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="passwordChangeTitle">Đổi mật khẩu</h3>
+                <button
+                    class="icon-btn"
+                    type="button"
+                    data-close-modal
+                    aria-label="Đóng"
+                >×</button>
+            </div>
+
+            <form id="passwordChangeForm">
+                <div class="modal-body">
+                    <p class="form-hint" id="passwordChangeHint">
+                        Sau khi đổi thành công, tất cả phiên đăng nhập sẽ
+                        bị thu hồi. Bạn cần đăng nhập lại.
+                    </p>
+
+                    <div class="form-group">
+                        <label for="passwordChangeOld">Mật khẩu hiện tại</label>
+                        <input
+                            id="passwordChangeOld"
+                            name="mat_khau_cu"
+                            type="password"
+                            minlength="1"
+                            maxlength="1024"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="passwordChangeNew">Mật khẩu mới</label>
+                        <input
+                            id="passwordChangeNew"
+                            name="mat_khau_moi"
+                            type="password"
+                            minlength="8"
+                            maxlength="1024"
+                            autocomplete="new-password"
+                            aria-describedby="passwordChangeHint"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="passwordChangeConfirm">Nhập lại mật khẩu mới</label>
+                        <input
+                            id="passwordChangeConfirm"
+                            type="password"
+                            minlength="8"
+                            maxlength="1024"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    <p
+                        class="form-error"
+                        id="passwordChangeError"
+                        role="alert"
+                        aria-live="polite"
+                    ></p>
+                </div>
+
+                <div class="modal-footer">
+                    <button
+                        class="btn btn-secondary"
+                        type="button"
+                        data-close-modal
+                    >Hủy</button>
+                    <button
+                        class="btn btn-primary"
+                        id="passwordChangeSave"
+                        type="submit"
+                        disabled
+                    >Đổi mật khẩu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
     <script src="app.js"></script>
 </body>

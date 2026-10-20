@@ -177,6 +177,24 @@ class DangKyResponse(AcademicSchema):
     trang_thai: Literal["DANG_KY", "DA_HUY"]
 
 
+class LopDangKyResponse(LopResponse):
+    ten_mon_hoc: str
+    so_tin_chi: int
+    ten_hoc_ky: str
+    ten_giao_vien: str
+    so_da_dang_ky: int
+    ngay_mo_dang_ky: datetime
+    ngay_dong_dang_ky: datetime
+
+
+class SinhVienLopResponse(AcademicSchema):
+    ma_dang_ky: str
+    ma_sinh_vien: str
+    ho_ten: str
+    ngay_dang_ky: datetime
+    trang_thai: Literal["DANG_KY", "DA_HUY"]
+
+
 class DiemInput(AcademicSchema):
     diem_bai_tap: float | None = Field(default=None, ge=0, le=10)
     diem_giua_ky: float | None = Field(default=None, ge=0, le=10)

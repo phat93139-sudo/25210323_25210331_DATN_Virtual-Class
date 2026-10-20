@@ -8,6 +8,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from api import auth, dangky, diem, giangvien, hocky, lichhoc, lop, monhoc, sinhvien
+from api.taikhoan import router as taikhoan_router
 from core.config import BASE_DIR as PROJECT_DIR
 from core.database import validate_database
 
@@ -37,6 +38,7 @@ app.include_router(hocky.router)
 app.include_router(lichhoc.router)
 app.include_router(dangky.router)
 app.include_router(diem.router)
+app.include_router(taikhoan_router)
 app.mount(
     "/frontend",
     StaticFiles(directory=PROJECT_DIR / "frontend", html=True),

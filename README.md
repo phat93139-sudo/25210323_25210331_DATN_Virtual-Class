@@ -115,11 +115,15 @@ cũ. Muốn chạy nguyên bản cũ cần cả mã nguồn cũ lẫn snapshot D
 | Môn học | `GET/POST /mon-hoc/`, `GET/PUT/DELETE /mon-hoc/{ma}` |
 | Học kỳ | `GET/POST /hoc-ky/`, `GET/PUT/DELETE /hoc-ky/{ma}` |
 | Lớp | `GET/POST /lop-hoc-phan/`, `GET/PUT/DELETE /lop-hoc-phan/{ma}` |
+| Tra cứu lớp | `GET /lop-hoc-phan/dang-ky-mo`, `GET /lop-hoc-phan/{ma}/sinh-vien` |
 | Lịch | `GET/POST /lich-hoc/`, `PUT/DELETE /lich-hoc/{ma}` |
 | Đăng ký | `GET/POST /dang-ky/`, `PUT /dang-ky/{ma}/huy`, `PUT /dang-ky/{ma}/dang-ky-lai` |
 | Điểm | `GET/POST /diem/`, `PUT /diem/{ma}` |
+| Tài khoản | `GET /tai-khoan/`, `PUT /tai-khoan/{ma}/trang-thai`, `PUT /tai-khoan/{ma}/dat-lai-mat-khau` |
 
-Chưa có API quản lý tài khoản độc lập.
+Giáo vụ được xem danh sách, khóa/mở và đặt lại mật khẩu tài khoản.
+Không có API tạo/xóa tài khoản độc lập hoặc đổi vai trò; tài khoản sinh viên
+và giảng viên được tạo cùng hồ sơ.
 
 Mọi API nghiệp vụ yêu cầu đăng nhập. Giáo vụ quản lý hồ sơ sinh viên/giảng viên,
 môn học, lịch, học kỳ và lớp; sinh viên chỉ thao tác đăng ký và xem hồ sơ/điểm của mình;
@@ -173,24 +177,39 @@ quan để ép thao tác xóa thành công:
 - Xóa hồ sơ sinh viên hoặc giảng viên không mặc nhiên xóa tài khoản liên kết.
   Quản trị tài khoản là công việc riêng.
 
-## Frontend và phạm vi chưa hoàn tất
+### Tài khoản và phiên đăng nhập
 
-Đã nối phiên đăng nhập/đăng xuất, hồ sơ cá nhân, thống kê thật, danh sách
-giảng viên và tạo/sửa/xóa/lọc sinh viên. Mã sinh viên được giữ dạng chuỗi;
-giao diện hiển thị nhãn tiếng Việt cho các trạng thái enum và hiển thị lỗi
-backend khi thao tác bị từ chối. Các trang có thông báo rõ phần nào đã nối API
-và phần nào còn là dữ liệu minh họa.
+- Khóa dùng trạng thái `BI_KHOA`, mở khóa dùng `HOAT_DONG`.
+- Khóa hoặc đặt lại mật khẩu thu hồi các phiên đã cấp. Mở khóa không
+  khôi phục phiên cũ.
+- Không tự khóa hoặc dùng chức năng đặt lại mật khẩu cho chính mình.
+  Đổi mật khẩu cá nhân yêu cầu mật khẩu cũ; thành công phải đăng nhập lại.
+- Nhập sai mật khẩu cũ hiển thị lỗi tại form, không tự đăng xuất.
 
-**Đây là tích hợp database và luồng hiện có, không phải hoàn thành toàn bộ
-NV01–NV10.** Các trang vẫn còn khu vực dữ liệu demo. Cần làm tiếp:
+## Giao diện
 
-- API/UI quản lý tài khoản độc lập.
-- Nối frontend với CRUD giảng viên, môn học, học kỳ và lớp; UI cấu hình lịch.
-- UI đăng ký/hủy/đăng ký lại, nhập điểm, lịch học và kết quả lấy từ API mới.
-- Các endpoint tra cứu theo hợp đồng đặc tả và kiểm thử UI đầy đủ.
-- Quy đổi lịch cũ theo bảng giờ chính thức, kiểm tra xung đột dữ liệu thật.
-- Nghiệm thu KT01–KT26 end-to-end, không coi test SQL riêng là nghiệm thu hệ thống.
-- CLI trong `src\services` vẫn là demo, không dùng làm giao diện DB v2.
+- Giáo vụ: quản lý sinh viên, giảng viên, môn học, học kỳ, lớp, lịch học;
+  thống kê đăng ký; danh sách tài khoản, khóa/mở và đặt lại mật khẩu.
+- Sinh viên: đăng ký/hủy/đăng ký lại, lịch học, kết quả và hồ sơ cá nhân.
+- Giảng viên: lớp phụ trách, danh sách sinh viên, lịch dạy, nhập/sửa điểm
+  theo từng dòng và hồ sơ cá nhân.
+- Các vai trò có chức năng đổi mật khẩu. Dữ liệu nghiệp vụ lấy từ API;
+  lỗi tải dữ liệu không được biểu diễn thành số 0 hoặc danh sách rỗng giả.
+- Thống kê giảng viên đếm lượt đăng ký theo lớp, không phải số sinh viên
+  duy nhất. Lịch dạy còn hiệu lực là số bản ghi lịch có khoảng áp dụng chứa
+  ngày hiện tại, không phải tổng số buổi thực tế trong tuần.
+- Tổng kết điểm lấy từ backend. Khi lọc bảng điểm, giá trị đang nhập được
+  giữ trong bộ nhớ trang; chưa lưu sẽ mất khi tải lại hoặc rời trang.
+
+## Giới hạn
+
+- Lịch cũ cần bảng quy đổi tiết sang giờ chính thức và đối chiếu xung đột
+  trước khi sử dụng cho đăng ký mới.
+- Phiên đăng nhập trong bộ nhớ chỉ phù hợp một worker. Chưa có quy tắc
+  bảo vệ tài khoản giáo vụ cuối cùng ngoài việc cấm tự khóa.
+- Chưa nghiệm thu toàn bộ NV01–NV10/KT01–KT26 end-to-end. Tests SQL/API
+  và kiểm tra trình duyệt không thay thế nghiệm thu theo đặc tả.
+- CLI trong `src\services` là bản demo, không dùng làm giao diện DB v2.
 
 ## Kiểm thử
 
