@@ -5,7 +5,7 @@ from core.config import DB_PATH
 from core.database import configure_connection, validate_database
 from core.setup_db import initialize
 
-DEMO_DB_PATH = DB_PATH.with_name("QLGiaoVu_demo.db")
+DEMO_DB_PATH = DB_PATH.with_name("virtual_classroom_demo.db")
 demo_engine = create_engine(
     f"sqlite:///{DEMO_DB_PATH}", connect_args={"check_same_thread": False}
 )

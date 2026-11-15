@@ -8,7 +8,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-SCRIPT = (Path(__file__).resolve().parents[1] / "core" / "QL_GiaoVu.sql").read_text(
+SCRIPT = (Path(__file__).resolve().parents[1] / "core" / "virtual_classroom.sql").read_text(
     encoding="utf-8-sig"
 )
 REG = (

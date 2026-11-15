@@ -2816,7 +2816,7 @@ class IntegrationTests(unittest.TestCase):
 
 class MigrationTests(unittest.TestCase):
     def test_preserves_source_counts_and_backup(self):
-        source = BASE_DIR / "core" / "QLGiaoVu.db"
+        source = BASE_DIR / "core" / "legacy_academic.db"
         original_hash = hashlib.sha256(source.read_bytes()).hexdigest()
         with tempfile.TemporaryDirectory(prefix="qlgv-migration-test-") as directory:
             target = Path(directory) / "migrated.db"

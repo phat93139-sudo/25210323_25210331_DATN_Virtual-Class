@@ -9,7 +9,7 @@ from pathlib import Path
 from core.config import BASE_DIR, DB_PATH
 from core.security import hash_password
 
-SCHEMA_PATH = BASE_DIR / "core" / "QL_GiaoVu.sql"
+SCHEMA_PATH = BASE_DIR / "core" / "virtual_classroom.sql"
 SEED_MARKER = "-- Du lieu duoi day chi danh cho demo/kiem thu"
 TABLES = (
     "NGUOI_DUNG",
@@ -245,7 +245,7 @@ def main():
     modes.add_argument("--empty", action="store_true")
     modes.add_argument("--migrate", action="store_true")
     parser.add_argument(
-        "--source", type=Path, default=BASE_DIR / "core" / "QLGiaoVu.db"
+        "--source", type=Path, default=BASE_DIR / "core" / "legacy_academic.db"
     )
     parser.add_argument("--target", type=Path, default=DB_PATH)
     args = parser.parse_args()

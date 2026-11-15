@@ -8,7 +8,11 @@ venv/
 .vs/
 db.sqlite3
 *.sqbpro
-core/QLGiaoVu_v2.db*
-core/QLGiaoVu_demo.db*
+core/virtual_classroom.db*
+core/virtual_classroom_demo.db*
 core/backups/
 *.partial
+
+# Optional frontend browser verification
+node_modules/
+.frontend-artifacts/

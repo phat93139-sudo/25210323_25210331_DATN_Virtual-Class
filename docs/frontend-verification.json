@@ -1,0 +1,248 @@
+{
+  "frames": [
+    {
+      "route": "login",
+      "frame": "1:101",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "register",
+      "frame": "1:167",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "forgot",
+      "frame": "1:239",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "roles",
+      "frame": "1:288",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "student",
+      "frame": "1:339",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "prepare",
+      "frame": "1:605",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "profile",
+      "frame": "1:658",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "classroom",
+      "frame": "1:827",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "fpp",
+      "frame": "1:998",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "board",
+      "frame": "1:1095",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "participants",
+      "frame": "1:1206",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "chat",
+      "frame": "1:1474",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "quiz",
+      "frame": "1:1653",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "teacher",
+      "frame": "1:1798",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "classes",
+      "frame": "1:1989",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "presenting",
+      "frame": "1:2196",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "monitor",
+      "frame": "1:2389",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "attendance",
+      "frame": "1:2703",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "quiz-editor",
+      "frame": "1:3169",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "announcements",
+      "frame": "1:3383",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "controls",
+      "frame": "1:3546",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "groups-setup",
+      "frame": "1:3719",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "groups-preview",
+      "frame": "1:3925",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "groups-manual",
+      "frame": "1:4227",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "groups-open",
+      "frame": "1:4528",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "group-room",
+      "frame": "1:4860",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "group-presenting",
+      "frame": "1:5030",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "groups-monitor",
+      "frame": "1:5198",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "whiteboard",
+      "frame": "1:5584",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "group-chat",
+      "frame": "1:5662",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "tasks",
+      "frame": "1:5810",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "submission",
+      "frame": "1:5981",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "loading",
+      "frame": "1:6158",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "empty",
+      "frame": "1:6208",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "disconnected",
+      "frame": "1:6307",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "reconnecting",
+      "frame": "1:6324",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "forbidden",
+      "frame": "1:6336",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "recall",
+      "frame": "1:6353",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "webgl-error",
+      "frame": "1:6463",
+      "images": [],
+      "overflow": false
+    },
+    {
+      "route": "ended",
+      "frame": "1:6482",
+      "images": [],
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "badAssets": [],
+  "backend": [],
+  "flows": "passed"
+}

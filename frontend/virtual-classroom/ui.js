@@ -1,0 +1,13 @@
+export const asset=(name)=>new URL('./assets/'+name,import.meta.url).href;
+export const esc=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons={home:'5d0bf',classes:'93c65',calendar:'d3eb4',quiz:'a34d9',chat:'a273b',profile:'389a9',swap:'3d413',logout:'29fe5',search:'a40fc',bell:'f485a',arrow:'b66ac',back:'82c23',enter:'811ed',document:'a3c60',chevron:'07f8a',play:'b66ac',plus:'6cfda',filter:'a2a0e',attendance:'98c24',discussion:'388cd',announcement:'1e543',monitor:'1a4c3',people:'ab7fb',connection:'ff30b',cube:'d7d34',eye:'1e493',board:'0641f',group:'17d54',zoomIn:'cc9e0',zoomOut:'c2d2f',reset:'6af5b',mic:'ce585',hand:'463cb',smile:'5474e',task:'dac77',bubble:'e557b',members:'ec4e4',exit:'2a89c',mail:'417ee',check:'fd245',lock:'94a4e'};
+export const icon=(name)=>`<img class="icon" src="${asset((icons[name]||icons.document)+'.svg')}" alt="" aria-hidden="true">`;
+export const button=(label,action='',kind='',glyph='',attrs='')=>`<button type="button" class="btn ${kind}" ${action?`data-action="${action}"`:''} ${attrs}>${glyph?icon(glyph):''}${label}</button>`;
+export const link=(label,route,kind='',glyph='')=>`<a class="btn ${kind}" href="#/${route}" ${!label?`aria-label="${route==='whiteboard'?'Mở bảng trắng':esc(route)}"`:''}>${glyph?icon(glyph):''}${label}</a>`;
+export const pill=(label,kind='')=>`<span class="pill ${kind}">${label}</span>`;
+export const avatar=(s,size='')=>`<span class="avatar ${size}" style="--avatar:${s.color||'#16bfa4'}">${esc(s.initial||'H')}</span>`;
+export const toggle=(name,checked=true,label='')=>`<label class="toggle-row"><span>${label}</span><span class="switch"><input type="checkbox" name="${name}" ${checked?'checked':''} aria-label="${label||name}"><span></span></span></label>`;
+export const field=(label,name,value='',type='text',extra='')=>`<label class="field"><span>${label}</span><input type="${type}" name="${name}" value="${esc(value)}" ${extra}></label>`;
+export const brand=(description='Không gian sinh viên')=>`<a class="brand" href="#/roles"><span class="brand-icon"><img src="${asset('17835.png')}" alt="UIT" width="34" height="23"></span><span><strong>UIT</strong><small>${description}</small></span></a>`;
+export const card=(title,body,extra='',cls='')=>`<section class="card ${cls}">${title?`<div class="card-heading"><h2>${title}</h2>${extra}</div>`:''}${body}</section>`;
+export const getStudent=(list,id)=>list.find(s=>s.id===id);
