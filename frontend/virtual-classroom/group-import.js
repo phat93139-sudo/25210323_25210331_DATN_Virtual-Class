@@ -30,7 +30,7 @@ export async function readGroupFile(file){
   if(email&&student.email.toLowerCase()!==email){errors.push(`Dòng ${line}: email không khớp MSSV ${id}.`);return;}
   if(seen.has(student.id)){errors.push(`Dòng ${line}: ${student.id} xuất hiện nhiều lần.`);return;}
   seen.add(student.id);
-  if(!groups.has(group))groups.set(group,{id:groups.size+1,topic:group,members:[],leader:student.id});
+  if(!groups.has(group))groups.set(group,{id:groups.size+1,topic:group,members:[]});
   groups.get(group).members.push(student.id);
  });
  if(groups.size>30)errors.push('Tối đa 30 nhóm cho lớp demo.');

@@ -20,7 +20,7 @@
 | Dữ liệu đào tạo | Sinh viên, giảng viên, môn học, học kỳ, lớp học phần, lịch học, đăng ký và điểm |
 | Giao diện Giáo Vụ | Bản cũ được giữ tại `frontend/academic/`; sử dụng API hiện có khi chạy qua FastAPI |
 | Môi trường demo | App riêng dưới `/demo`, database và phiên đăng nhập tách khỏi app chính |
-| Virtual Classroom | Đã dựng 40 màn/trạng thái và tương tác demo local theo Figma/PDF; chưa nối backend |
+| Virtual Classroom | Đã dựng 43 frame Figma (node 12:xx, bản bàn giao 26/11/2026) và góp ý C01–C03; tương tác demo local, chưa nối backend |
 | Phiên realtime, chat, thoại và chia sẻ màn hình | Chưa có backend tích hợp trong nền hiện tại |
 
 Microsoft SSO, gửi email, LiveKit/WebRTC, ghi hình, webcam và AI thuộc các đợt tích hợp sau. Chưa chuyển SQLite sang PostgreSQL trong đợt frontend.
@@ -60,7 +60,7 @@ Tại thư mục gốc dự án, chạy:
 python -m http.server 8123 --bind 127.0.0.1 --directory frontend
 ```
 
-Mở <http://127.0.0.1:8123/login.html>. Nhập MSSV/email và mật khẩu ít nhất 8 ký tự để xem thử, rồi chọn vai trò. Nhãn **DEMO** ở góc dưới mở danh sách đủ 40 màn/trạng thái và nút đặt lại kịch bản. Không cần tạo database cho cách chạy này.
+Mở <http://127.0.0.1:8123/login.html>. Nhập MSSV/email và mật khẩu ít nhất 8 ký tự để xem thử, rồi chọn vai trò. Nhãn **DEMO** ở góc dưới mở danh sách đủ 43 frame Figma (kèm node ID) và nút đặt lại kịch bản. Không cần tạo database cho cách chạy này.
 
 Dữ liệu dùng `sessionStorage` riêng cho demo, không đọc token hay gọi API nghiệp vụ. Chia sẻ màn hình, nếu được cấp quyền, chỉ là xem trước trên thiết bị hiện tại. Chưa truyền tới người học khác. Cảnh đang dùng ảnh gốc được cung cấp; chưa có GLB tương tác. Vị trí thiếu ảnh/asset để trống theo yêu cầu.
 

@@ -2,7 +2,8 @@ const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs=require('fs');const assert=require('node:assert/strict');
 const root=process.env.FRONTEND_URL || 'http://127.0.0.1:8123/login.html';
 const artifactDir=require('path').resolve(process.env.FRONTEND_ARTIFACTS || '.frontend-artifacts');fs.mkdirSync(artifactDir,{recursive:true});
-const routes=['login','register','forgot','roles','student','prepare','profile','classroom','fpp','board','participants','chat','quiz','teacher','classes','presenting','monitor','attendance','quiz-editor','announcements','controls','groups-setup','groups-preview','groups-manual','groups-open','group-room','group-presenting','groups-monitor','whiteboard','group-chat','tasks','submission','loading','empty','disconnected','reconnecting','forbidden','recall','webgl-error','ended'];
+// 43 frame Figma (node 12:xx) + 5 trang phụ của menu điều hướng.
+const routes=['login','register','forgot','roles','student','prepare','profile','messages','classroom','fpp','board','participants','chat','quiz','teacher','classes','presenting','monitor','attendance','quiz-editor','announcements','controls','teacher-messages','teacher-board','groups-setup','groups-preview','groups-manual','groups-open','group-room','group-presenting','groups-monitor','whiteboard','group-chat','tasks','submission','loading','empty','disconnected','reconnecting','forbidden','recall','webgl-error','ended','schedule','student-quiz','recordings','materials','grading'];
 (async()=>{
  const browser=await chromium.launch({headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1,acceptDownloads:true});
@@ -23,14 +24,14 @@ const routes=['login','register','forgot','roles','student','prepare','profile',
   await page.screenshot({path:require('path').join(artifactDir,route+'.png'),fullPage:true});
   results.push({route,...data});
  }
- console.log('40/40 frames: rendered; local assets loaded; no horizontal overflow at 1440px.');
+ console.log(`${routes.length}/${routes.length} routes: rendered; local assets loaded; no horizontal overflow at 1440px.`);
  for(const route of routes){
   await page.setViewportSize({width:1100,height:800});
   await page.goto(root+'#/'+route);
   await page.waitForFunction(route=>document.getElementById('virtual-app')?.dataset.route===route,route);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' narrow overflow');
  }
- console.log('40/40 frames: no horizontal overflow at 1100px.');
+ console.log(`${routes.length}/${routes.length} routes: no horizontal overflow at 1100px.`);
  await page.setViewportSize({width:1440,height:900});
  await page.evaluate(()=>sessionStorage.clear());
  await page.goto(root+'#/login');
@@ -59,7 +60,7 @@ const routes=['login','register','forgot','roles','student','prepare','profile',
  assert.equal(await page.locator('.action-toolbar [data-action=raise-hand]').getAttribute('aria-pressed'),'true');
  await page.locator('[data-action="panel:chat"]').first().click();
  await page.locator('.chat-form input').fill('Tin nhắn kiểm tra giao diện');
- await page.locator('.chat-form button').click();
+ await page.locator('.chat-form button[type=submit]').click();
  assert(await page.locator('.message-bubble').filter({hasText:'Tin nhắn kiểm tra giao diện'}).count());
  await page.locator('[data-action="camera:fpp"]').click();
  const before=await page.locator('.room-scene').getAttribute('src');
@@ -99,7 +100,7 @@ const routes=['login','register','forgot','roles','student','prepare','profile',
  await page.waitForURL('**#/group-room');
  await page.waitForFunction(route=>document.getElementById('virtual-app')?.dataset.route===route,'group-room');
  await page.locator('[data-action=request-help]').click();
- assert(await page.locator('#demo-toast').innerText().then(t=>t.includes('chờ hỗ trợ')));
+ assert(await page.locator('#demo-toast').innerText().then(t=>t.includes('mời giảng viên')));
  await page.goto(root+'#/recall');
  await page.waitForFunction(route=>document.getElementById('virtual-app')?.dataset.route===route,'recall');
  await page.locator('[data-action=cancel-recall]').click();
@@ -113,16 +114,20 @@ const routes=['login','register','forgot','roles','student','prepare','profile',
  console.log('PASS: invalid CSV/duplicates; valid import; preview; create; enter group; support; cancel recall; countdown → main room.');
  await page.goto(root+'#/tasks');
  await page.waitForFunction(route=>document.getElementById('virtual-app')?.dataset.route===route,'tasks');
+ // C02: nhiệm vụ và nộp bài là panel phủ trên phòng nhóm, không rời phòng.
+ assert(await page.locator('.room-scene').count());
  await page.locator('[data-task-status]').first().selectOption('done');
- const doneCount=await page.locator('[data-task-drop=done] .task-card').count();
- assert.equal(doneCount,3);
+ assert((await page.locator('.task-progress .pill').innerText()).startsWith('3/6'));
  await page.goto(root+'#/submission');
  await page.waitForFunction(route=>document.getElementById('virtual-app')?.dataset.route===route,'submission');
- await page.locator('[data-action="submission-role:student"]').click();
- assert(await page.locator('[data-form=submission] button[type=submit]').isDisabled());
- await page.locator('[data-action="submission-role:leader"]').click();
+ // Chỉ còn 2 vai trò: sinh viên (thành viên nhóm) nộp được, giảng viên không nộp thay.
+ assert(!(await page.locator('[data-form=submission] button[type=submit]').isDisabled()));
  await page.locator('[data-form=submission] button[type=submit]').click();
- assert(await page.locator('.notice.success').innerText().then(t=>t.includes('Chưa gửi dữ liệu')));
+ await page.waitForSelector('.submission-panel .notice.success');
+ assert(await page.locator('.submission-panel .notice.success').innerText().then(t=>t.includes('chưa tải tệp')));
+ await page.locator('.panel-head [data-action=toggle-panel]').click();
+ assert.equal(await page.locator('.room-panel').count(),0);
+ assert(await page.locator('[data-action=return-class]').count());
  await page.goto(root+'#/whiteboard');
  await page.waitForFunction(route=>document.getElementById('virtual-app')?.dataset.route===route,'whiteboard');
  const canvas=page.locator('#whiteboard-canvas');const box=await canvas.boundingBox();
