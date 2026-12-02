@@ -26,8 +26,8 @@ Giao diện không cần Node.js, npm hay bước build.
 Nếu tải ZIP, mở PowerShell tại thư mục đã giải nén và bỏ qua hai lệnh Git:
 
 ```powershell
-git clone https://github.com/phat93139-sudo/capstone-project.git
-cd capstone-project
+git clone https://github.com/phat93139-sudo/25210323_25210331_DATN_Virtual-Class.git
+cd 25210323_25210331_DATN_Virtual-Class
 
 python --version
 python -m venv .venv

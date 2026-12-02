@@ -20,7 +20,7 @@ Hai yêu cầu đã xác nhận cần được đối chiếu với frame mới:
 - **Bảng nhận nội dung chia sẻ màn hình trực tiếp**, gồm tab, cửa sổ hoặc màn hình. Slide trong thiết kế là dữ liệu minh họa. Giữ Board Focus theo frame. Từ bảng hoặc Board Focus cho phép mở phần chia sẻ đủ lớn để đọc, có đường quay về đúng góc nhìn trước đó, kể cả bằng Esc.
 - **Có thêm nguồn phân nhóm Excel** bên cạnh Ngẫu nhiên, Thủ công và Cân bằng. Luồng là **nhập → xem trước → tạo/mở phòng → đưa sinh viên đã được xếp vào đúng nhóm** khi giảng viên bắt đầu. Có thể dùng một lần bấm để mở nhóm sau khi danh sách đã được chuẩn bị và duyệt. Giữ thông báo được phân nhóm, trạng thái đang vào phòng và bước xác nhận gọi về. Nếu prototype mới mô tả cách chuyển phòng khác, ghi rõ điểm khác biệt và yêu cầu cần quyết định.
 
-[Thiết kế Figma](https://www.figma.com/design/VMk65XhQFiwALyG4qmNJWh/Untitled?node-id=0-1) · [Repo capstone](https://github.com/phat93139-sudo/capstone-project)
+[Thiết kế Figma](https://www.figma.com/design/VMk65XhQFiwALyG4qmNJWh/Untitled?node-id=0-1) · [Repo capstone](https://github.com/phat93139-sudo/25210323_25210331_DATN_Virtual-Class)
 
 ## 2. Bắt đầu trong repo đang mở
 

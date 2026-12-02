@@ -1,13 +1,12 @@
 # UIT Virtual Classroom
 
-- Repository: [phat93139-sudo/capstone-project](https://github.com/phat93139-sudo/capstone-project)
+- Repository: [phat93139-sudo/25210323_25210331_DATN_Virtual-Class](https://github.com/phat93139-sudo/25210323_25210331_DATN_Virtual-Class)
 - Thiết kế: [UIT Virtual Classroom trên Figma](https://www.figma.com/design/VMk65XhQFiwALyG4qmNJWh/Untitled?node-id=0-1)
 
 ## Tài liệu dự án
 
 | Tài liệu | Nội dung |
 |---|---|
-| [Kickoff v0.2](docs/Virtual_Classroom_Kickoff.pdf) | Phạm vi frontend, kiến trúc, workflow và điều kiện nghiệm thu
 | [Hướng dẫn triển khai frontend](docs/Virtual_Classroom_Frontend_Implementation.md) | Đối chiếu 40 frame, điểm nối API, tương tác và giới hạn tích hợp |
 | [Nền Quản Lý Giáo Vụ](docs/academic-foundation.md) | Hướng dẫn cài đặt chi tiết, API, phân quyền, database và migration kế thừa |
 | [Danh sách 129 test](TESTS.md) | Danh sách test SQL, API và migration cùng vị trí mã nguồn |
@@ -34,7 +33,7 @@ Microsoft SSO, gửi email, LiveKit/WebRTC, ghi hình, webcam và AI thuộc cá
 - Cảnh 3D dự kiến dùng Three.js và GLB khi có asset phù hợp. Realtime/media được tích hợp riêng khi có hợp đồng backend.
 
 ```text
-Quan_Ly_Giao_Vu/            # Workspace hiện tại; repo: capstone-project
+Quan_Ly_Giao_Vu/            # Workspace hiện tại; repo: 25210323_25210331_DATN_Virtual-Class
 ├── app/                    # Điểm chạy FastAPI và CLI kế thừa
 ├── api/                    # Endpoint Giáo Vụ và xác thực
 ├── core/                   # Cấu hình, database, bảo mật và công cụ setup
@@ -73,13 +72,13 @@ Yêu cầu Python **3.10 trở lên**, Git và trình duyệt. Môi trường đ
 ### Windows PowerShell
 
 ```powershell
-git clone https://github.com/phat93139-sudo/capstone-project.git
-cd capstone-project
+git clone https://github.com/phat93139-sudo/25210323_25210331_DATN_Virtual-Class.git
+cd 25210323_25210331_DATN_Virtual-Class
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Với workspace hiện tại, bắt đầu tại `C:\Dev\Quan_Ly_Giao_Vu`; không cần clone lại. Khi clone mới từ GitHub, tên thư mục mặc định là `capstone-project`. Chạy từng lệnh và chỉ tiếp tục khi lệnh trước thành công.
+Với workspace hiện tại, bắt đầu tại `C:\Dev\Quan_Ly_Giao_Vu`; không cần clone lại. Khi clone mới từ GitHub, tên thư mục mặc định là `25210323_25210331_DATN_Virtual-Class`. Chạy từng lệnh và chỉ tiếp tục khi lệnh trước thành công.
 
 **Lần cài đầu, khi chưa có database chính:**
 
@@ -105,8 +104,8 @@ Giữ server chạy khi sử dụng, nhấn `Ctrl+C` để dừng. Mở giao di�
 ### macOS / Linux
 
 ```bash
-git clone https://github.com/phat93139-sudo/capstone-project.git
-cd capstone-project
+git clone https://github.com/phat93139-sudo/25210323_25210331_DATN_Virtual-Class.git
+cd 25210323_25210331_DATN_Virtual-Class
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 # Chỉ chạy khi chưa có database chính:

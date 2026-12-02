@@ -16,3 +16,6 @@ core/backups/
 # Optional frontend browser verification
 node_modules/
 .frontend-artifacts/
+
+# Local-only documents
+docs/Virtual_Classroom_Kickoff.pdf
