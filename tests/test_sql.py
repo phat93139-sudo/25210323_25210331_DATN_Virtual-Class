@@ -15,7 +15,7 @@ REG = (
     "INSERT INTO DANG_KY(ma_dang_ky,ma_sinh_vien,ma_lop_hoc_phan) "
     "VALUES('DK_TEST','SV03','LHP03')"
 )
-EXTRA_CLASS = "INSERT INTO LOP_HOC_PHAN VALUES('EXTRA','MH03','HK01','GV02','Extra',5)"
+EXTRA_CLASS = "INSERT INTO LOP_HOC_PHAN VALUES('EXTRA','MH03','HK01','GV02','Extra',5,NULL)"
 EXTRA_SCHEDULE = (
     "INSERT INTO LICH_HOC SELECT 'EXTRA','EXTRA','OTHER',thu,"
     "gio_bat_dau,gio_ket_thuc,ngay_ap_dung_tu,ngay_ap_dung_den "
@@ -42,7 +42,7 @@ class SqlChecks(unittest.TestCase):
 
     def test_schema_and_seed(self):
         self.assertEqual(
-            9,
+            15,
             self.conn.execute(
                 "SELECT count(*) FROM sqlite_master WHERE type='table'"
             ).fetchone()[0],

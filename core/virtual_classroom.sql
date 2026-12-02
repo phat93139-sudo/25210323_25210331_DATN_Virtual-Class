@@ -1,10 +1,3 @@
--- Khoi tao database SQLite MOI; khong phai migration cho database 8 bang cu.
--- Chay tren database trong. Khong DROP bang hoac ghi de database dang su dung.
--- Ung dung phai bat foreign_keys, recursive_triggers va busy_timeout tren MOI ket noi.
--- Neu script loi, caller phai ROLLBACK; khong tiep tuc COMMIT giao dich dang do.
--- Thoi diem luu theo Asia/Ho_Chi_Minh (UTC+7), khong phu thuoc mui gio may.
--- Backend van phai xac thuc phien, kiem tra tai khoan khoa va phan quyen moi API.
--- Tao tai khoan + ho so trong cung giao dich; trigger khong thay the kiem tra quyen.
 PRAGMA foreign_keys = ON;
 
 PRAGMA recursive_triggers = ON;
@@ -59,9 +52,11 @@ CREATE TABLE LOP_HOC_PHAN (
  ma_lop_hoc_phan TEXT PRIMARY KEY NOT NULL CHECK (length(trim(ma_lop_hoc_phan)) > 0), ma_mon_hoc TEXT NOT NULL, ma_hoc_ky TEXT NOT NULL, ma_giao_vien TEXT NOT NULL,
  ten_lop TEXT NOT NULL CHECK(length(trim(ten_lop)) > 0),
  si_so_toi_da INTEGER NOT NULL DEFAULT 50 CHECK(typeof(si_so_toi_da) = 'integer' AND si_so_toi_da > 0),
+ ma_lop_truong TEXT,
  FOREIGN KEY (ma_mon_hoc) REFERENCES MON_HOC(ma_mon_hoc) ON DELETE RESTRICT ON UPDATE RESTRICT,
  FOREIGN KEY (ma_hoc_ky) REFERENCES HOC_KY(ma_hoc_ky) ON DELETE RESTRICT ON UPDATE RESTRICT,
- FOREIGN KEY (ma_giao_vien) REFERENCES GIAO_VIEN(ma_giao_vien) ON DELETE RESTRICT ON UPDATE RESTRICT
+ FOREIGN KEY (ma_giao_vien) REFERENCES GIAO_VIEN(ma_giao_vien) ON DELETE RESTRICT ON UPDATE RESTRICT,
+ FOREIGN KEY (ma_lop_truong) REFERENCES SINH_VIEN(ma_sinh_vien) ON DELETE RESTRICT ON UPDATE RESTRICT
 );
 
 CREATE TABLE LICH_HOC (
@@ -467,6 +462,106 @@ BEGIN
  SELECT RAISE(ABORT, 'Khong xoa lich su diem; cap nhat diem theo quy trinh.') WHERE 1;
 END;
 
+-- ===================== LOP HOC AO (Virtual Classroom) =====================
+-- Chi luu du lieu can giu lai. Trang thai thay doi lien tuc (gio tay, micro,
+-- animation, camera, ket noi) nam o server realtime, khong ghi vao day.
+-- Gia tri mau_nhan_vat / kieu_toc khop id trong assets/3d/manifest.json.
+
+CREATE TABLE BUOI_HOC_TRUC_TUYEN (
+ ma_buoi TEXT PRIMARY KEY NOT NULL CHECK (length(trim(ma_buoi)) > 0),
+ ma_lop_hoc_phan TEXT NOT NULL,
+ ma_lich_hoc TEXT,
+ nguoi_mo TEXT NOT NULL,
+ trang_thai TEXT NOT NULL DEFAULT 'CHO' CHECK(trang_thai IN ('CHO','DANG_DIEN_RA','KET_THUC')),
+ tao_luc TEXT NOT NULL DEFAULT (datetime('now','+7 hours')) CHECK (length(tao_luc) = 19 AND datetime(tao_luc, '+0 seconds') = tao_luc),
+ bat_dau TEXT CHECK (bat_dau IS NULL OR (length(bat_dau) = 19 AND datetime(bat_dau, '+0 seconds') = bat_dau)),
+ ket_thuc TEXT CHECK (ket_thuc IS NULL OR (length(ket_thuc) = 19 AND datetime(ket_thuc, '+0 seconds') = ket_thuc)),
+ CHECK(trang_thai <> 'DANG_DIEN_RA' OR bat_dau IS NOT NULL),
+ CHECK(trang_thai <> 'KET_THUC' OR ket_thuc IS NOT NULL),
+ CHECK(bat_dau IS NULL OR ket_thuc IS NULL OR bat_dau <= ket_thuc),
+ FOREIGN KEY (ma_lop_hoc_phan) REFERENCES LOP_HOC_PHAN(ma_lop_hoc_phan) ON DELETE RESTRICT ON UPDATE RESTRICT,
+ FOREIGN KEY (ma_lich_hoc) REFERENCES LICH_HOC(ma_lich_hoc) ON DELETE RESTRICT ON UPDATE RESTRICT,
+ FOREIGN KEY (nguoi_mo) REFERENCES NGUOI_DUNG(ma_nguoi_dung) ON DELETE RESTRICT ON UPDATE RESTRICT
+);
+
+CREATE TABLE THAM_GIA_BUOI (
+ ma_tham_gia TEXT PRIMARY KEY NOT NULL CHECK (length(trim(ma_tham_gia)) > 0),
+ ma_buoi TEXT NOT NULL,
+ ma_nguoi_dung TEXT NOT NULL,
+ so_ghe INTEGER CHECK(so_ghe IS NULL OR (typeof(so_ghe) = 'integer' AND so_ghe BETWEEN 1 AND 30)),
+ vao_luc TEXT NOT NULL DEFAULT (datetime('now','+7 hours')) CHECK (length(vao_luc) = 19 AND datetime(vao_luc, '+0 seconds') = vao_luc),
+ roi_luc TEXT CHECK (roi_luc IS NULL OR (length(roi_luc) = 19 AND datetime(roi_luc, '+0 seconds') = roi_luc)),
+ CHECK(roi_luc IS NULL OR vao_luc <= roi_luc),
+ FOREIGN KEY (ma_buoi) REFERENCES BUOI_HOC_TRUC_TUYEN(ma_buoi) ON DELETE RESTRICT ON UPDATE RESTRICT,
+ FOREIGN KEY (ma_nguoi_dung) REFERENCES NGUOI_DUNG(ma_nguoi_dung) ON DELETE RESTRICT ON UPDATE RESTRICT
+);
+
+CREATE TABLE AVATAR (
+ ma_nguoi_dung TEXT PRIMARY KEY NOT NULL,
+ mau_nhan_vat TEXT NOT NULL CHECK(mau_nhan_vat IN ('student_base','student_female','teacher')),
+ kieu_toc TEXT CHECK(kieu_toc IS NULL OR kieu_toc IN ('hair_bob','hair_curly','hair_curtaintwopart','hair_layered','hair_long','hair_maleshort','hair_malesidepart','hair_ponytail','hair_short','hair_shoulder','hair_sidebangs','hair_slickback','hair_straightbangs','hair_twintails')),
+ mau_toc TEXT NOT NULL DEFAULT '#3B2A20' CHECK (length(mau_toc) = 7 AND mau_toc GLOB '#[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]'),
+ deo_kinh INTEGER NOT NULL DEFAULT 0 CHECK(typeof(deo_kinh) = 'integer' AND deo_kinh IN (0,1)),
+ cap_nhat_luc TEXT NOT NULL DEFAULT (datetime('now','+7 hours')) CHECK (length(cap_nhat_luc) = 19 AND datetime(cap_nhat_luc, '+0 seconds') = cap_nhat_luc),
+ FOREIGN KEY (ma_nguoi_dung) REFERENCES NGUOI_DUNG(ma_nguoi_dung) ON DELETE RESTRICT ON UPDATE RESTRICT
+);
+
+CREATE TABLE PHONG_NHOM (
+ ma_phong TEXT PRIMARY KEY NOT NULL CHECK (length(trim(ma_phong)) > 0),
+ ma_buoi TEXT NOT NULL,
+ ten_phong TEXT NOT NULL CHECK(length(trim(ten_phong)) > 0),
+ mau_nhom TEXT NOT NULL CHECK (length(mau_nhom) = 7 AND mau_nhom GLOB '#[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]'),
+ ma_nhom_truong TEXT,
+ thoi_luong_phut INTEGER CHECK(thoi_luong_phut IS NULL OR (typeof(thoi_luong_phut) = 'integer' AND thoi_luong_phut BETWEEN 1 AND 240)),
+ trang_thai TEXT NOT NULL DEFAULT 'MO' CHECK(trang_thai IN ('MO','DONG')),
+ tao_luc TEXT NOT NULL DEFAULT (datetime('now','+7 hours')) CHECK (length(tao_luc) = 19 AND datetime(tao_luc, '+0 seconds') = tao_luc),
+ dong_luc TEXT CHECK (dong_luc IS NULL OR (length(dong_luc) = 19 AND datetime(dong_luc, '+0 seconds') = dong_luc)),
+ CHECK(trang_thai = 'MO' OR dong_luc IS NOT NULL),
+ UNIQUE(ma_buoi, ten_phong),
+ FOREIGN KEY (ma_buoi) REFERENCES BUOI_HOC_TRUC_TUYEN(ma_buoi) ON DELETE RESTRICT ON UPDATE RESTRICT,
+ FOREIGN KEY (ma_nhom_truong) REFERENCES NGUOI_DUNG(ma_nguoi_dung) ON DELETE RESTRICT ON UPDATE RESTRICT
+);
+
+CREATE TABLE THANH_VIEN_NHOM (
+ ma_phong TEXT NOT NULL,
+ ma_nguoi_dung TEXT NOT NULL,
+ so_ghe INTEGER CHECK(so_ghe IS NULL OR (typeof(so_ghe) = 'integer' AND so_ghe BETWEEN 1 AND 6)),
+ PRIMARY KEY (ma_phong, ma_nguoi_dung),
+ UNIQUE(ma_phong, so_ghe),
+ FOREIGN KEY (ma_phong) REFERENCES PHONG_NHOM(ma_phong) ON DELETE RESTRICT ON UPDATE RESTRICT,
+ FOREIGN KEY (ma_nguoi_dung) REFERENCES NGUOI_DUNG(ma_nguoi_dung) ON DELETE RESTRICT ON UPDATE RESTRICT
+);
+
+CREATE TABLE TIN_NHAN (
+ ma_tin_nhan TEXT PRIMARY KEY NOT NULL CHECK (length(trim(ma_tin_nhan)) > 0),
+ ma_buoi TEXT NOT NULL,
+ ma_phong TEXT,
+ ma_nguoi_gui TEXT NOT NULL,
+ noi_dung TEXT NOT NULL CHECK(length(trim(noi_dung)) > 0 AND length(noi_dung) <= 2000),
+ gui_luc TEXT NOT NULL DEFAULT (datetime('now','+7 hours')) CHECK (length(gui_luc) = 19 AND datetime(gui_luc, '+0 seconds') = gui_luc),
+ FOREIGN KEY (ma_buoi) REFERENCES BUOI_HOC_TRUC_TUYEN(ma_buoi) ON DELETE RESTRICT ON UPDATE RESTRICT,
+ FOREIGN KEY (ma_phong) REFERENCES PHONG_NHOM(ma_phong) ON DELETE RESTRICT ON UPDATE RESTRICT,
+ FOREIGN KEY (ma_nguoi_gui) REFERENCES NGUOI_DUNG(ma_nguoi_dung) ON DELETE RESTRICT ON UPDATE RESTRICT
+);
+
+CREATE INDEX IX_LOP_HOC_PHAN_ma_lop_truong ON LOP_HOC_PHAN(ma_lop_truong);
+
+CREATE UNIQUE INDEX UX_BUOI_DANG_MO ON BUOI_HOC_TRUC_TUYEN(ma_lop_hoc_phan) WHERE trang_thai <> 'KET_THUC';
+
+CREATE INDEX IX_BUOI_ma_lop_hoc_phan ON BUOI_HOC_TRUC_TUYEN(ma_lop_hoc_phan, tao_luc);
+
+CREATE UNIQUE INDEX UX_THAM_GIA_DANG_O ON THAM_GIA_BUOI(ma_buoi, ma_nguoi_dung) WHERE roi_luc IS NULL;
+
+CREATE UNIQUE INDEX UX_THAM_GIA_GHE ON THAM_GIA_BUOI(ma_buoi, so_ghe) WHERE roi_luc IS NULL AND so_ghe IS NOT NULL;
+
+CREATE INDEX IX_THAM_GIA_ma_nguoi_dung ON THAM_GIA_BUOI(ma_nguoi_dung);
+
+CREATE INDEX IX_PHONG_NHOM_ma_buoi ON PHONG_NHOM(ma_buoi);
+
+CREATE INDEX IX_THANH_VIEN_NHOM_ma_nguoi_dung ON THANH_VIEN_NHOM(ma_nguoi_dung);
+
+CREATE INDEX IX_TIN_NHAN_kenh ON TIN_NHAN(ma_buoi, ma_phong, gui_luc);
+
 -- Du lieu duoi day chi danh cho demo/kiem thu, khong dung lam tai khoan production.
 -- Hash mau co dang pbkdf2_sha256$iterations$salt$base64_digest.
 -- Tai khoan: admin, gv01, gv02, sv01, sv02, sv03. Mat khau DEMO: DemoOnly2026!
@@ -500,9 +595,9 @@ INSERT INTO MON_HOC VALUES
 INSERT INTO HOC_KY VALUES
  ('HK01','Học kỳ kiểm thử',strftime('%Y','now','+7 hours'),date('now','+7 hours','-30 days'),date('now','+7 hours','+180 days'),'MO',datetime('now','+7 hours','-60 days'),datetime('now','+7 hours','+30 days'),datetime('now','+7 hours','+210 days'));
 INSERT INTO LOP_HOC_PHAN VALUES
- ('LHP01','MH01','HK01','GV01','CSDL-01',2),
- ('LHP02','MH02','HK01','GV02','PYTHON-01',50),
- ('LHP03','MH03','HK01','GV01','PTHT-01',50);
+ ('LHP01','MH01','HK01','GV01','CSDL-01',2,NULL),
+ ('LHP02','MH02','HK01','GV02','PYTHON-01',50,NULL),
+ ('LHP03','MH03','HK01','GV01','PTHT-01',50,NULL);
 INSERT INTO LICH_HOC VALUES
  ('LH01','LHP01','A101',2,'08:00','10:00',date('now','+7 hours','-30 days'),date('now','+7 hours','+180 days')),
  ('LH02','LHP02','A102',3,'08:00','10:00',date('now','+7 hours','-30 days'),date('now','+7 hours','+180 days')),

@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import APIRouter, HTTPException
 from sqlalchemy.orm import Session
 
@@ -7,7 +9,6 @@ from models.giangvien import GiangVien
 from models.lop import LopHocPhan
 from models.sinhvien import SinhVien
 from schemas.academic import DangKyInput, DangKyResponse
-from services.dkmh import DangKyService
 
 router = APIRouter(prefix="/dang-ky", tags=["Đăng ký"])
 
@@ -36,9 +37,28 @@ def list_registrations(db: DbSession, user: CurrentUser):
 @router.post("/", response_model=DangKyResponse, status_code=201)
 def register(payload: DangKyInput, db: DbSession, user: CurrentUser):
     student = own_student(db, user)
-    return DangKyService.dang_ky_mon_hoc(
-        db, student.ma_sinh_vien, payload.ma_lop_hoc_phan
+    existing = (
+        db.query(DangKy)
+        .filter_by(
+            ma_sinh_vien=student.ma_sinh_vien, ma_lop_hoc_phan=payload.ma_lop_hoc_phan
+        )
+        .first()
     )
+    if existing is not None:
+        raise HTTPException(
+            409, "Đăng ký đã tồn tại; dùng chức năng đăng ký lại nếu đã hủy."
+        )
+    registration = DangKy(
+        ma_dang_ky="DK_" + uuid.uuid4().hex,
+        ma_sinh_vien=student.ma_sinh_vien,
+        ma_lop_hoc_phan=payload.ma_lop_hoc_phan,
+        trang_thai="DANG_KY",
+    )
+    db.add(registration)
+    # Trigger kiểm tra sĩ số trong cùng giao dịch ghi, không đếm trước.
+    commit_changes(db)
+    db.refresh(registration)
+    return registration
 
 
 def change_state(ma: str, target: str, db: Session, user):

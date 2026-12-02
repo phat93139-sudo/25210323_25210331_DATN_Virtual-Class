@@ -152,7 +152,7 @@ def migrate(conn: sqlite3.Connection, source: Path, backup: Path) -> dict:
                             "lich_hoc": data.get("lich_hoc"),
                         }
                     )
-                values = [data[column] for column in target_columns]
+                values = [data.get(column) for column in target_columns]
                 columns = ",".join(f'"{column}"' for column in target_columns)
                 placeholders = ",".join("?" for _ in values)
                 conn.execute(
