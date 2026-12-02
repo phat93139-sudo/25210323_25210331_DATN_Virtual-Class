@@ -80,13 +80,17 @@ rồi mở http://127.0.0.1:8123/login.html.
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-## Danh mục cviec
+## Danh mục công việc 
 
 - Hoàn tất phần giao diện cho trang e-learning, trang quản lý lớp học ảo, trang quản lý phòng nhóm | Phát - Đã hoàn thành)
 - Lập các bảng DB, bao gồm 15 bảng | Phát - Đã hoàn thành
-- Phát triển phần asset 3D, animation bằng Blender, hệ nhân vật Pixel | Tâm - Đã hoàn thành
+- Chứng minh các dạng chuẩn (đạt 3NF hay BCNF) | Thanh Tâm - 2.12 đến 3.12
+- Thiết lập mô hình thực thể kết hợp ERD | Thanh Tâm - 3.12 đến 4.12
+- Phát triển phần asset 3D, animation bằng Blender, hệ nhân vật Pixel | Tâm - Đã hoàn thành (đang kiểm tra)
 - Viết API cho buổi học, tham gia, avatar, phòng nhóm và chat | Phát - 4.12 đến 7.12
 - Phát triển thêm trigger cho các quy tắc nghiệp vụ của bảng mới (mỗi trigger cần ghi rõ lý do và có test đi kèm) | Tâm - 4.12 đến 7.12
 - Chuyển phiên đăng nhập khỏi bộ nhớ (hiện restart server là mất phiên) | Phát - 7.12 đến 12.12
 - Gắn asset 3D vào giao diện bằng Three.js | Tâm - 7.12 đến 12.12
-- Thêm kênh realtime (WebSocket) cho chỗ ngồi, animation và chat | Phát - 13.12 đến 19.12
+- Thêm kênh realtime (WebSocket) cho chỗ ngồi, animation và chat | Phát + Tâm - 13.12 đến 30.12
+- Viết test case | Phát + Tâm
+
