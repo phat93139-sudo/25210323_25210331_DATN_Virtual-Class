@@ -1,31 +1,29 @@
 # UIT Virtual Classroom
 
-Đồ án tốt nghiệp: lớp học ảo 3D cho sinh viên và giảng viên UIT. Phần nền là hệ thống giáo vụ viết bằng FastAPI + SQLite (tài khoản, lớp học phần, lịch, đăng ký, điểm). Phía trên là giao diện lớp học ảo dựng theo thiết kế Figma.
+Đồ án tốt nghiệp: lớp học ảo 3D tích hợp AI Teaching Assitant
 
 - Repo: https://github.com/phat93139-sudo/25210323_25210331_DATN_Virtual-Class
 - Figma: https://www.figma.com/design/VMk65XhQFiwALyG4qmNJWh/Untitled?node-id=0-1
 
-## Những gì đã làm tới giờ
-
-### Giao diện lớp học ảo (26/11)
+### Giao diện lớp học ảo
 
 Cập nhật `frontend/virtual-classroom/` theo FIGMA, chưa nối luồng backend
 
-### Asset 3D (29/11)
+### Asset 3D
 
 Đã đưa toàn bộ asset 3D vào `assets/3d/`, phong cách pixel art, định dạng `.glb`:
 
 - `classroom/main_classroom.glb`: lớp học chính, 30 chỗ ngồi
-- `breakout-room/breakout_room.glb`: phòng học nhóm, 6 chỗ, đổi được màu theo nhóm
-- `characters/`: sinh viên nam, sinh viên nữ, giảng viên, lớp trưởng, trợ lý AI. Mỗi nhân vật có sẵn 26 animation (ngồi, giơ tay, nói, giảng bài…)
+- `breakout-room/breakout_room.glb`: phòng học nhóm, 6 chỗ
+- `characters/`: sinh viên nam, sinh viên nữ, giảng viên, lớp trưởng, trợ lý AI. Mỗi nhân vật có 26 animation
 - `characters/hairstyles/`: 14 kiểu tóc rời, đổi được màu
-- `blender-source/`: file Blender gốc, chỉ dùng khi cần sửa mô hình
+- `blender-source/`: file Blender gốc
 
-Cách nạp vào Three.js (lọc texture, camera, gắn tóc, vẽ lên bảng) ghi trong `assets/3d/README.md`, còn thông tin từng file nằm trong `assets/3d/manifest.json`.
+Cách nạp vào Three.js ghi trong `assets/3d/README.md`, còn thông tin từng file nằm trong `assets/3d/manifest.json`.
 
 ### Update database
 
-Database được bổ sung cho lớp học ảo, từ 9 lên 15 bảng (xem mục bên dưới).
+Database được bổ sung cho lớp học ảo, từ 9 lên 15 bảng
 
 ## Database
 
