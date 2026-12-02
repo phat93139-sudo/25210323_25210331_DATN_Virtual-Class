@@ -78,7 +78,7 @@ function render(){
  const thread=root.querySelector('.thread-body');if(thread)thread.scrollTop=thread.scrollHeight;
  root.querySelector('.thumb.active')?.scrollIntoView({block:'nearest',inline:'center'});
  if(state.boardExpanded){root.querySelector('.board-view')?.setAttribute('role','dialog');root.querySelector('.board-view')?.setAttribute('aria-label','Nội dung trên bảng');root.querySelector('.board-header button')?.focus()}
- // Giữ con trỏ trong ô đang soạn sau khi vẽ lại (bản nháp không bị mất khi đổi tab/panel).
+ // Giữ con trỏ trong ô đang soạn sau khi vẽ lại 
  if(focusName){const el=root.querySelector(`[name="${CSS.escape(focusName)}"]`);if(el&&/^(INPUT|TEXTAREA)$/.test(el.tagName)&&el.type!=='file'&&el.type!=='checkbox'){el.focus();try{el.setSelectionRange(caret,caret)}catch{}}}
  save();
 }
