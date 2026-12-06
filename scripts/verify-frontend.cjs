@@ -1,10 +1,10 @@
-const {chromium,expect}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs=require('fs');const assert=require('node:assert/strict');
 const root=process.env.FRONTEND_URL || 'http://127.0.0.1:8123/login.html';
 const artifactDir=require('path').resolve(process.env.FRONTEND_ARTIFACTS || '.frontend-artifacts');fs.mkdirSync(artifactDir,{recursive:true});
-// 43 frame Figma (node 12:xx) + 5 trang phụ của menu điều hướng.
-const routes=['login','register','forgot','roles','student','prepare','profile','messages','classroom','fpp','board','participants','chat','quiz','teacher','classes','presenting','monitor','attendance','quiz-editor','announcements','controls','teacher-messages','teacher-board','groups-setup','groups-preview','groups-manual','groups-open','group-room','group-presenting','groups-monitor','whiteboard','group-chat','tasks','submission','loading','empty','disconnected','reconnecting','forbidden','recall','webgl-error','ended','schedule','student-quiz','recordings','materials','grading'];
 (async()=>{
+ const {frames,extraRoutes}=await import('../frontend/virtual-classroom/data.js');
+ const routes=[...frames.map(frame=>frame.route),...extraRoutes];
  const browser=await chromium.launch({headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1,acceptDownloads:true});
  const errors=[],backend=[],badAssets=[],results=[];
@@ -32,6 +32,12 @@ const routes=['login','register','forgot','roles','student','prepare','profile',
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' narrow overflow');
  }
  console.log(`${routes.length}/${routes.length} routes: no horizontal overflow at 1100px.`);
+ await page.setViewportSize({width:390,height:844});
+ for(const route of ['login','avatar-studio','recordings','recording-list','recording-player','student-slides']){
+  await page.goto(root+'#/'+route);
+  await page.waitForFunction(route=>document.getElementById('virtual-app')?.dataset.route===route,route);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),route+' mobile overflow');
+ }
  await page.setViewportSize({width:1440,height:900});
  await page.evaluate(()=>sessionStorage.clear());
  await page.goto(root+'#/login');
@@ -152,6 +158,36 @@ const routes=['login','register','forgot','roles','student','prepare','profile',
  await page.locator('[name=message]').fill('Thông báo kiểm thử');
  await page.locator('[data-form=announcement] button[type=submit]').click();
  assert((await page.locator('#main-content').innerText()).includes('Thông báo kiểm thử'));
+ await page.goto(root+'#/prepare');
+ await page.getByRole('link',{name:'Tùy biến'}).click();
+ await page.waitForURL('**#/avatar-studio');
+ await page.getByRole('button',{name:'Giảng viên',exact:true}).filter({visible:true}).click();
+ await page.locator('.studio-options .studio-option').click();
+ await page.getByRole('link',{name:'Quay lại phòng chờ'}).click();
+ await page.waitForURL('**#/prepare');
+ await page.waitForFunction(()=>document.querySelector('.avatar-chip')?.textContent.includes('Giảng viên'));
+ await page.goto(root+'#/recordings');
+ await page.locator('[name=recording-search]').fill('IT003.P12');
+ assert.equal(await page.locator('.recording-course:visible').count(),1);
+ await page.getByRole('button',{name:'Xem danh sách bản ghi'}).click();
+ await page.waitForURL('**#/recording-list');
+ await page.locator('[data-action="play-recording:10"]').click();
+ await page.waitForURL('**#/recording-player');
+ await page.locator('[data-action="recording-seek:931"]').click();
+ assert.equal(await page.locator('[data-recording-time]').innerText(),'15:31');
+ await page.locator('.recording-controls [data-action="recording-toggle"]').click();
+ await page.waitForFunction(()=>document.querySelector('[data-recording-time]')?.textContent!=='15:31');
+ await page.keyboard.press('Space');
+ assert.equal(await page.locator('.recording-controls [data-action="recording-toggle"]').getAttribute('aria-label'),'Phát bản ghi');
+ await page.goto(root+'#/classroom');
+ await page.locator('.action-toolbar a[href="#/student-slides"]').click();
+ await page.waitForURL('**#/student-slides');
+ await page.getByRole('button',{name:'Theo giảng viên (Đồng bộ)'}).click();
+ await page.keyboard.press('ArrowRight');
+ assert.equal(await page.locator('.student-slide-paper .lecture-slide h2').innerText(),'Chương 7');
+ await page.locator('.student-slide-footer a').click();
+ await page.waitForURL('**#/classroom');
+ console.log('PASS: avatar studio; recording search, chapters and playback; student slides and return link.');
  assert.deepEqual(errors,[]);assert.deepEqual(badAssets,[]);assert.deepEqual(backend,[]);
  console.log('PASS: quiz answers; WebGL fallback; announcement.');
  console.log('No page errors, asset 404s, or backend API calls.');

@@ -1,20 +1,52 @@
-// Danh mục 43 frame theo bản bàn giao Figma (node ID 12:xx). Hai màn mang số 22 được phân biệt bằng node ID.
 export const frames = [
- ['login','12:3','A','01 · Đăng nhập'],['register','12:8','A','02 · Đăng ký'],['forgot','12:11','A','03 · Quên mật khẩu'],['roles','12:13','A','04 · Chọn vai trò'],
- ['student','12:19','B','05 · Tổng quan sinh viên'],['prepare','12:25','B','06 · Phòng chờ'],['profile','12:28','B','13 · Hồ sơ sinh viên'],['messages','12:34','B','49 · Tin nhắn lớp học'],
- ['classroom','12:38','C','07 · Lớp học · 2.5D'],['fpp','12:48','C','08 · Góc nhìn thứ nhất'],['board','12:56','C','09 · Board Focus'],['participants','12:64','C','10 · Bảng tương tác sinh viên'],['chat','12:73','C','11 · Chat lớp học'],['quiz','12:82','C','12 · Tham gia Quiz'],
- ['teacher','12:92','D','14 · Tổng quan giảng viên'],['classes','12:105','D','15 · Quản lý lớp học'],['presenting','12:116','D','16 · Giao diện trình chiếu'],['monitor','12:123','D','17 · Theo dõi lớp học'],['attendance','12:129','D','18 · Danh sách & điểm danh'],['quiz-editor','12:135','D','19 · Tạo quiz'],['announcements','12:142','D','20 · Thông báo lớp'],['controls','12:148','D','21 · Bảng điều khiển giảng viên'],['teacher-messages','12:159','D','55 · Tin nhắn giảng viên'],['teacher-board','12:162','D','22 · Bảng tương tác giảng viên'],
- ['groups-setup','12:166','E','22 · Cấu hình thảo luận nhóm'],['groups-preview','12:174','E','23 · Chia nhóm ngẫu nhiên'],['groups-manual','12:182','E','24 · Phân nhóm kéo-thả'],['groups-open','12:189','E','25 · Tổng quan nhóm'],['group-room','12:202','E','26 · Không gian nhóm'],['group-presenting','12:211','E','30 · Nhóm trình bày'],['groups-monitor','12:220','E','32 · Giảng viên theo dõi các nhóm'],
- ['whiteboard','12:234','F','27 · Bảng trắng nhóm'],['group-chat','12:236','F','28 · Chat nhóm'],['tasks','12:244','F','29 · Bảng nhiệm vụ nhóm'],['submission','12:251','F','31 · Nộp bài nhóm'],
- ['loading','12:258','G','33 · Đang tải'],['empty','12:259','G','34 · Trạng thái trống'],['disconnected','12:266','G','35 · Mất kết nối'],['reconnecting','12:269','G','36 · Đang kết nối lại'],['forbidden','12:271','G','37 · Không có quyền'],['recall','12:273','G','38 · Hộp thoại xác nhận'],['webgl-error','12:282','G','39 · Lỗi'],['ended','12:283','G','40 · Buổi học kết thúc']
+ ['login','16:3','A','01 · Đăng nhập'],['register','16:8','A','02 · Đăng ký'],['forgot','16:11','A','03 · Quên mật khẩu'],['roles','16:13','A','04 · Chọn vai trò'],
+ ['student','16:19','B','05 · Tổng quan sinh viên'],['prepare','16:27','B','06 · Phòng chờ'],['profile','16:31','B','13 · Hồ sơ sinh viên'],['messages','16:39','B','49 · Tin nhắn lớp học'],
+ ['avatar-studio','16:42','B','58 · Studio Chọn Avatar 3D Pixel'],['recordings','16:45','B','46 · Thư viện Bản ghi (3D Pixel)'],['recording-player','16:48','B','48 · Trình phát Bản ghi (3D Pixel)'],
+ ['classroom','16:52','C','07 · Lớp học · 2.5D'],['fpp','16:63','C','08 · Lớp học · Góc nhìn thứ nhất'],['board','16:72','C','09 · Board Focus'],['participants','16:81','C','10 · Bảng tương tác sinh viên'],['chat','16:91','C','11 · Chat lớp học'],['quiz','16:101','C','12 · Tham gia Quiz'],['student-slides','16:111','C','09b · Trình chiếu Slide PPT (Sinh viên)'],
+ ['teacher','16:115','D','14 · Tổng quan giảng viên'],['classes','16:128','D','15 · Quản lý lớp học'],['presenting','16:139','D','16 · Giao diện trình chiếu'],['monitor','16:146','D','17 · Theo dõi lớp học'],['attendance','16:152','D','18 · Danh sách & điểm danh'],['quiz-editor','16:158','D','19 · Tạo quiz'],['announcements','16:165','D','20 · Thông báo lớp'],['controls','16:171','D','21 · Bảng điều khiển giảng viên'],['teacher-messages','16:182','D','55 · Tin nhắn giảng viên'],['teacher-board','16:185','D','22 · Bảng tương tác giảng viên'],
+ ['groups-setup','16:189','E','22 · Cấu hình thảo luận nhóm'],['groups-preview','16:197','E','23 · Chia nhóm ngẫu nhiên'],['groups-manual','16:205','E','24 · Phân nhóm kéo-thả'],['groups-open','16:212','E','25 · Tổng quan nhóm'],['group-room','16:225','E','26 · Không gian nhóm'],['group-presenting','16:234','E','30 · Nhóm trình bày'],['groups-monitor','16:243','E','32 · Giảng viên theo dõi các nhóm'],
+ ['whiteboard','16:257','F','27 · Bảng trắng nhóm'],['group-chat','16:259','F','28 · Chat nhóm'],['tasks','16:267','F','29 · Bảng nhiệm vụ nhóm'],['submission','16:275','F','31 · Nộp bài nhóm'],
+ ['loading','16:283','G','33 · Đang tải'],['empty','16:284','G','34 · Trạng thái trống'],['disconnected','16:292','G','35 · Mất kết nối'],['reconnecting','16:295','G','36 · Đang kết nối lại'],['forbidden','16:297','G','37 · Không có quyền'],['recall','16:299','G','38 · Hộp thoại xác nhận'],['webgl-error','16:309','G','39 · Lỗi'],['ended','16:310','G','40 · Buổi học kết thúc']
 ].map(([route,id,group,title])=>({route,id,group,title}));
 // Các trang phụ không có frame riêng trong Figma nhưng được menu điều hướng trỏ tới.
-export const extraRoutes=['schedule','student-quiz','recordings','materials','grading'];
+export const extraRoutes=['schedule','student-quiz','recording-list','materials','grading'];
 export const teacherRoutes=['teacher','classes','presenting','monitor','attendance','quiz-editor','announcements','controls','teacher-messages','teacher-board','groups-setup','groups-preview','groups-manual','groups-open','groups-monitor','recall','materials','grading'];
 
 export const slides=[
  ['Nội dung','Tổng quan buổi 11'],['Chương 1','Ôn tập cây nhị phân'],['Chương 2','Định nghĩa BST'],['Chương 3','Biểu diễn nút'],['Chương 4','Tìm kiếm trên BST'],['Chương 5','Duyệt cây'],['Giải thuật Chèn (Insert) Node','Chương 6'],['Chương 7','Xóa nút lá'],['Ứng dụng Thực tế','Chương 8'],['Chương 9','Xóa nút có 2 con'],['Chương 10','Độ phức tạp'],['Chương 11','Cây suy biến'],['Chương 12','Giới thiệu AVL'],['Bài tập','Luyện tập tại lớp'],['Tổng kết','Câu hỏi & thảo luận']
 ].map(([title,sub],i)=>({index:i+1,title,sub}));
+
+export const recordingClasses=[
+ {code:'IT003.P12',title:'Cấu trúc dữ liệu và giải thuật',teacher:'ThS. Nguyễn Ngọc Hân',total:9,ready:8,watched:1,cover:'df311.png'},
+ {code:'IT008.P21',title:'Lập trình trực quan',teacher:'TS. Lê Hoàng Phúc',total:10,ready:9,watched:0,cover:'79a7a.png'},
+ {code:'SS004.P13',title:'Kỹ năng nghề nghiệp',teacher:'ThS. Vũ Thanh Tùng',total:0,ready:0,watched:0,cover:'79a7a.png'},
+ {code:'MA006.P15',title:'Giải tích',teacher:'TS. Đỗ Thị Mai',total:10,ready:10,watched:0,cover:'79a7a.png'}
+];
+
+export const recordings=[
+ {id:11,title:'Cây nhị phân tìm kiếm',date:'11/11/2026',duration:11520,ready:false},
+ {id:10,title:'Bài 4 · Cây và cây nhị phân (phần 2)',date:'10/11/2026',duration:11640,ready:true},
+ {id:9,title:'Bảng băm',date:'03/11/2026',duration:10680,ready:true}
+];
+
+export const recordingChapters=[
+ [0,'Mở đầu và điểm danh'],[931,'Ôn lại buổi trước'],[2328,'Bài 4 · Cây và cây nhị phân (phần 2)'],
+ [6984,'Hoạt động và quiz trên lớp'],[10476,'Tổng kết và dặn dò']
+];
+
+export const avatarCategories=['Tất cả','Sinh viên UIT','Đồng phục & Phong cách','Giảng viên','Robot & Mascot UIT'];
+export const avatarPresets=[
+ {name:'Kiểu A · Nam sinh viên C++',title:'Kiểu A · Nam sinh viên UIT',tag:'Nam sinh',categories:[1,2],position:58.9},
+ {name:'Kiểu B · Nữ kính',title:'Kiểu B · Nữ sinh viên UIT',tag:'Nữ sinh',categories:[1,2],position:76.7},
+ {name:'Kiểu C · Nữ',title:'Kiểu C · Nữ sinh viên UIT',tag:'Nữ sinh',categories:[1,2],position:94.6},
+ {name:'Lớp trưởng',title:'Kiểu E · Lớp trưởng',tag:'Lớp trưởng',categories:[1,2],position:23.1},
+ {name:'Nhóm trưởng',title:'Kiểu F · Nhóm trưởng',tag:'Nhóm trưởng',categories:[1,2],position:41},
+ {name:'Giảng viên',title:'Giảng viên nữ UIT',tag:'Giảng viên',categories:[3],position:5.4},
+ {name:'Kiểu D',title:'Kiểu D · Nữ sinh viên UIT',tag:'Nữ sinh',categories:[1,2]},
+ {name:'Trợ lý lớp học',title:'Trợ lý lớp học UIT',tag:'Robot',categories:[4]}
+];
+export const avatarHair=['Tóc ngắn','Bob','Ngang vai','Tóc dài','Đuôi ngựa','Hai bên','Mái bằng','Mái lệch','Nam ngắn','Layer','Xoăn','Hai mái','Vuốt ngược','Nam rẽ ngôi'];
+export const hairColors=['#242528','#453024','#8b603e','#e6c15d','#e4eaf5','#c83e48','#9299a8','#ee749c','#3677ed','#ab7bec'];
 export const insertCode=`Node* insert(Node* root, int key) {
     if (!root) return new Node(key);
     if (key < root->key)

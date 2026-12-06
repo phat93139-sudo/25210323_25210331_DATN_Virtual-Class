@@ -3,6 +3,8 @@ export const esc=(s='')=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 const icons={home:'5d0bf',classes:'93c65',calendar:'d3eb4',quiz:'a34d9',chat:'a273b',profile:'389a9',swap:'3d413',logout:'29fe5',search:'a40fc',bell:'f485a',arrow:'b66ac',back:'82c23',enter:'811ed',document:'a3c60',chevron:'07f8a',play:'b66ac',plus:'6cfda',filter:'a2a0e',attendance:'98c24',discussion:'388cd',announcement:'1e543',monitor:'1a4c3',people:'ab7fb',connection:'ff30b',cube:'d7d34',eye:'1e493',board:'0641f',group:'17d54',zoomIn:'cc9e0',zoomOut:'c2d2f',reset:'6af5b',mic:'ce585',hand:'463cb',smile:'5474e',task:'dac77',bubble:'e557b',members:'ec4e4',exit:'2a89c',mail:'417ee',check:'fd245',lock:'94a4e'};
 // Icon nét bổ sung (vẽ inline, dùng currentColor để tự đổi màu theo nền sáng/tối).
 const strokes={
+ play:'<path d="m8 5 12 7-12 7z"/>',
+ fullscreen:'<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/>',
  micOn:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
  speaker:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
  camera:'<path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/>',

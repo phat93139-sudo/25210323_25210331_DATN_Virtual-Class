@@ -1,16 +1,20 @@
-import {frames,extraRoutes,teacherRoutes,students,defaultGroups,classMessages,groupMessages,initialTasks,topics,quickTemplates} from './data.js';
+import {frames,extraRoutes,teacherRoutes,students,defaultGroups,classMessages,groupMessages,initialTasks,topics,quickTemplates,avatarPresets,recordings,slides} from './data.js';
 import {esc,button as b,field} from './ui.js';
 import * as screens from './screens.js';
+import {avatarStudio,currentRecording,recordingClass,recordingLibrary,recordingList,recordingPlayer,recordingTime} from './student-tools.js';
 import {readGroupFile,groupTemplate} from './group-import.js';
 import {mountWhiteboard} from './whiteboard.js';
 
 const root=document.getElementById('virtual-app');
 const STORE='uit-virtual-classroom-demo-v1';
-const fresh=()=>({role:'student',displayName:'Thu Hà',email:'23520619@gm.uit.edu.vn',phone:'0912 345 678',avatarStyle:'Kiểu C · Nữ',shirtColor:'#7ba487',hair:'Bob',glasses:false,reducedMotion:false,micro:false,camOn:false,follow:false,defaultCamera:0,camera:'2.5d',zoom:1,pan:0,handRaised:false,panel:null,nextPanel:null,panelOpen:true,panelForced:false,boardExpanded:false,navCollapsed:false,classFilter:0,attendanceFilter:0,attendanceClass:1,attendance:{},attendanceConfirmed:false,recording:true,chatLocked:false,classMessages:structuredClone(classMessages),groupMessages:structuredClone(groupMessages),chatDraft:'',teacherNotes:'Chứng minh tại sao duyệt LNR trên BST luôn thu được danh sách các khóa đã sắp xếp tăng dần. Nhấn mạnh: BST suy biến khi chèn dãy đã sắp xếp → dẫn sang AVL (bài 6).',groupNotes:'• BST dùng cho tra cứu từ điển, chỉ mục CSDL\n• Demo: chèn 10 phần tử, đo số bước tìm\n• Kết luận: cần cây cân bằng',announcementDraft:'Các nhóm còn 5 phút. Các nhóm chuẩn bị nộp file PDF kết quả thảo luận nhé!',announcements:['Nhớ mang laptop buổi sau (07/11)','Slide bài 5 đã cập nhật (04/11)'],groupMethod:'random',groupCount:6,groupMinutes:15,groups:defaultGroups(),importErrors:[],imported:false,currentGroup:1,inGroup:false,groupEnd:null,recallSeconds:null,recallOrigin:'groups-monitor',helpRequested:false,tasks:structuredClone(initialTasks),taskFilter:'all',taskFormOpen:false,taskDraft:{},files:[{name:'BST_ung_dung.pdf',size:'1.2 MB',owner:'Minh',time:'08:41',selected:true},{name:'demo_insert.cpp',size:'4 KB',owner:'An',time:'08:47',selected:true},{name:'so_do_chen.png',size:'380 KB',owner:'Lan',time:'08:52',selected:true}],uploadErrors:[],submissionNote:'Nhóm em trình bày 3 ứng dụng và demo chèn 10 phần tử. Demo nằm trong demo_insert.cpp.',submitting:false,submitted:false,submittedAt:null,drawTool:'pen',drawColor:'#2f6bff',drawSize:3,drawHistory:[],quizMode:'ai',quizDoc:{name:'TaiLieu_CayNhiPhanTimKiem_BST.pdf',size:'2.4 MB',pages:12,words:1850},quizDocError:'',quizLevel:1,quizGenerating:false,quizTitle:'Kiểm tra nhanh · BST',quizQuestion:'Duyệt trung thứ tự (LNR) cây BST chứa {50, 30, 70, 20, 40} cho kết quả nào?',quizOptions:['50 30 20 40 70','20 30 40 50 70','20 40 30 70 50','70 50 40 30 20'],quizCorrect:1,quizDuration:45,quizSeconds:32,quizIndex:0,quizAnswered:false,answer:null,loadingProgress:64,fallback2D:false,sessionEnded:false,slideIndex:7,presenterTab:'slide',presenterPanel:true,hideThumbs:false,presentRequest:'pending',activeConversation:null,convFilter:'all',infoOpen:true,readConversations:[],threads:{},dmDraft:'',graded:[]});
+const fresh=()=>({role:'student',displayName:'Thu Hà',email:'23520619@gm.uit.edu.vn',phone:'0912 345 678',avatarStyle:'Kiểu C · Nữ',shirtColor:'#7ba487',hair:'Bob',glasses:false,reducedMotion:false,micro:false,camOn:false,follow:false,defaultCamera:0,camera:'2.5d',zoom:1,pan:0,handRaised:false,panel:null,nextPanel:null,panelOpen:true,panelForced:false,boardExpanded:false,navCollapsed:false,classFilter:0,attendanceFilter:0,attendanceClass:1,attendance:{},attendanceConfirmed:false,recording:true,chatLocked:false,classMessages:structuredClone(classMessages),groupMessages:structuredClone(groupMessages),chatDraft:'',teacherNotes:'Chứng minh tại sao duyệt LNR trên BST luôn thu được danh sách các khóa đã sắp xếp tăng dần. Nhấn mạnh: BST suy biến khi chèn dãy đã sắp xếp → dẫn sang AVL (bài 6).',groupNotes:'• BST dùng cho tra cứu từ điển, chỉ mục CSDL\n• Demo: chèn 10 phần tử, đo số bước tìm\n• Kết luận: cần cây cân bằng',announcementDraft:'Các nhóm còn 5 phút. Các nhóm chuẩn bị nộp file PDF kết quả thảo luận nhé!',announcements:['Nhớ mang laptop buổi sau (07/11)','Slide bài 5 đã cập nhật (04/11)'],groupMethod:'random',groupCount:6,groupMinutes:15,groups:defaultGroups(),importErrors:[],imported:false,currentGroup:1,inGroup:false,groupEnd:null,recallSeconds:null,recallOrigin:'groups-monitor',helpRequested:false,tasks:structuredClone(initialTasks),taskFilter:'all',taskFormOpen:false,taskDraft:{},files:[{name:'BST_ung_dung.pdf',size:'1.2 MB',owner:'Minh',time:'08:41',selected:true},{name:'demo_insert.cpp',size:'4 KB',owner:'An',time:'08:47',selected:true},{name:'so_do_chen.png',size:'380 KB',owner:'Lan',time:'08:52',selected:true}],uploadErrors:[],submissionNote:'Nhóm em trình bày 3 ứng dụng và demo chèn 10 phần tử. Demo nằm trong demo_insert.cpp.',submitting:false,submitted:false,submittedAt:null,drawTool:'pen',drawColor:'#2f6bff',drawSize:3,drawHistory:[],quizMode:'ai',quizDoc:{name:'TaiLieu_CayNhiPhanTimKiem_BST.pdf',size:'2.4 MB',pages:12,words:1850},quizDocError:'',quizLevel:1,quizGenerating:false,quizTitle:'Kiểm tra nhanh · BST',quizQuestion:'Duyệt trung thứ tự (LNR) cây BST chứa {50, 30, 70, 20, 40} cho kết quả nào?',quizOptions:['50 30 20 40 70','20 30 40 50 70','20 40 30 70 50','70 50 40 30 20'],quizCorrect:1,quizDuration:45,quizSeconds:32,quizIndex:0,quizAnswered:false,answer:null,loadingProgress:64,fallback2D:false,sessionEnded:false,slideIndex:7,presenterTab:'slide',presenterPanel:true,hideThumbs:false,presentRequest:'pending',activeConversation:null,convFilter:'all',infoOpen:true,readConversations:[],threads:{},dmDraft:'',graded:[],
+ avatarCategory:0,hairColor:'#242528',avatarPose:'Lắng nghe',
+ recordingClass:'IT003.P12',recordingId:10,recordingPosition:0,recordingPlaying:false,recordingSpeed:1,recordingMuted:false,
+ studentSlideIndex:7,studentSlideFollow:true,studentSlideZoom:100,studentSlideThumbs:true,studentSlideReturn:'classroom'});
 let state=fresh();
 try{const stored=JSON.parse(sessionStorage.getItem(STORE)||'null');if(stored&&stored.version===2)state={...state,...stored.state}}catch{sessionStorage.removeItem(STORE)}
 if(!['student','teacher'].includes(state.role))state.role='student';
-state.screenStream=null;state.submitting=false;state.quizGenerating=false;
+state.screenStream=null;state.submitting=false;state.quizGenerating=false;state.recordingPlaying=false;
 let route='',previousRoute='',boardCamera='2.5d',whiteboard=null,toastTimer=null,tick=null,returnAfterLoading='classroom';
 const save=()=>{try{const {screenStream,...persisted}=state;sessionStorage.setItem(STORE,JSON.stringify({version:2,state:persisted}))}catch{ /* Session quota does not block interaction. */ }};
 const teacher=()=>state.role==='teacher';
@@ -45,6 +49,11 @@ function render(){
  else if(route==='student')html=screens.studentDashboard(c);
  else if(route==='prepare')html=screens.prepare(c);
  else if(route==='profile')html=screens.profile(c);
+ else if(route==='avatar-studio')html=avatarStudio(c);
+ else if(route==='recordings')html=recordingLibrary(c);
+ else if(route==='recording-list')html=recordingList(c);
+ else if(route==='recording-player')html=recordingPlayer(c);
+ else if(route==='student-slides')html=screens.studentSlides(c);
  else if(route==='teacher')html=screens.teacherDashboard(c);
  else if(route==='classes')html=screens.classes(c);
  else if(route==='monitor')html=screens.monitor(c);
@@ -64,7 +73,7 @@ function render(){
  root.innerHTML=html+screens.demoTools(c);
  const frame=frames.find(f=>f.route===route);root.dataset.frameId=frame?.id||'';
  root.dataset.route=route;
- document.title=(frame?.title.replace(/^\d+ · /,'')||'UIT Virtual Classroom')+' | UIT Virtual Classroom';
+ document.title=(frame?.title.replace(/^\d+[a-z]? · /,'')||'UIT Virtual Classroom')+' | UIT Virtual Classroom';
  document.body.classList.toggle('reduce-motion',state.reducedMotion);
  const scene=root.querySelector('.room-scene');
  scene?.addEventListener('wheel',e=>{e.preventDefault();state.zoom=Math.max(1,Math.min(2,state.zoom+(e.deltaY<0?.05:-.05)));root.querySelector('.room').style.setProperty('--scene-zoom',state.zoom)},{passive:false});
@@ -90,9 +99,14 @@ function routeChanged(){
  const next=allowed.has(requested)?requested:entry;
  previousRoute=route||next;
  route=next;
+ if(route!=='recording-player')state.recordingPlaying=false;
+ if(route==='student-slides'){
+  state.studentSlideReturn=['classroom','fpp','board','chat','participants'].includes(previousRoute)?previousRoute:'classroom';
+  if(state.studentSlideFollow)state.studentSlideIndex=state.slideIndex;
+ }
  state.panel=state.nextPanel;state.nextPanel=null;state.panelForced=false;state.boardExpanded=false;state.panelOpen=true;
  if(teacherRoutes.includes(route))state.role='teacher';
- if(['student','prepare','profile','tasks','submission','empty','messages','recordings','schedule','student-quiz'].includes(route)&&teacher())state.role='student';
+ if(['student','prepare','profile','avatar-studio','tasks','submission','empty','messages','recordings','recording-list','recording-player','student-slides','schedule','student-quiz'].includes(route)&&teacher())state.role='student';
  if(['group-room','group-chat','group-presenting','tasks','submission'].includes(route)){state.inGroup=true;if(!['group','group-board'].includes(state.camera))state.camera='group'}
  if(['classroom','fpp','board','participants','chat','quiz','presenting','controls','teacher-board'].includes(route))state.inGroup=false;
  if(['classroom','participants','chat','quiz','controls','teacher-board'].includes(route))state.camera='2.5d';
@@ -129,6 +143,16 @@ function openQuiz(){state.answer=null;state.quizIndex=0;state.quizSeconds=state.
 function stopShare(){if(state.screenStream){state.screenStream.getTracks().forEach(t=>t.stop());state.screenStream=null}}
 const sizeLabel=size=>size>1024*1024?(size/1024/1024).toFixed(1)+' MB':Math.max(1,Math.round(size/1024))+' KB';
 
+function seekRecording(seconds){
+ const {duration}=currentRecording(state.recordingId);
+ state.recordingPosition=Math.min(duration,Math.max(0,seconds));
+ const timer=root.querySelector('[data-recording-time]');
+ const slider=root.querySelector('[name="recording-position"]');
+ if(timer)timer.textContent=recordingTime(state.recordingPosition);
+ if(slider)slider.value=Math.floor(state.recordingPosition);
+ save();
+}
+
 async function action(command,element){
  const [key,...parts]=command.split(':');const value=parts.join(':');
  switch(key){
@@ -140,7 +164,15 @@ async function action(command,element){
   case 'toggle-nav':state.navCollapsed=!state.navCollapsed;render();break;
   case 'prepare-camera':state.defaultCamera=Number(value);render();break;
   case 'avatar':state.avatarStyle=value;render();break;
-  case 'avatar-studio':dialog('Studio chọn Avatar · Demo',`<div class="stack">${['Kiểu A · Nam sinh viên C++','Kiểu B · Nữ kính','Kiểu C · Nữ','Kiểu D'].map(v=>`<label class="row"><input type="radio" name="style" value="${esc(v)}" ${state.avatarStyle===v?'checked':''}>${esc(v)}</label>`).join('')}<p class="muted">Mô hình 3D Kartunix chưa được nhúng trong demo; lựa chọn được lưu trên trình duyệt này.</p></div>`,f=>{if(f.get('style')){state.avatarStyle=String(f.get('style'));render()}});break;
+  case 'avatar-category':state.avatarCategory=Number(value);render();break;
+  case 'avatar-cycle':{
+   const visible=avatarPresets.filter(p=>!state.avatarCategory||p.categories.includes(state.avatarCategory));
+   const index=visible.findIndex(p=>p.name===state.avatarStyle);
+   const next=index<0?(Number(value)>0?0:visible.length-1):(index+Number(value)+visible.length)%visible.length;
+   state.avatarStyle=visible[next].name;render();break;
+  }
+  case 'avatar-hair':state.hair=value;render();break;
+  case 'hair-color':state.hairColor=value;render();break;
   case 'shirt':state.shirtColor=value;render();break;
   case 'enter-room':returnAfterLoading=state.defaultCamera===1?'fpp':'classroom';state.loadingProgress=64;state.inGroup=false;state.sessionEnded=false;go('loading');break;
   case 'complete-loading':go(returnAfterLoading);break;
@@ -182,7 +214,35 @@ async function action(command,element){
   case 'grade':dialog('Chấm bài nộp',field('Điểm (0–10)','score','','number','required min="0" max="10" step="0.25"')+'<label class="field" style="margin-top:16px"><span>Nhận xét</span><textarea name="feedback"></textarea></label>',()=>{state.graded=[...new Set([...(state.graded||[]),Number(value)])];render();toast('Đã lưu điểm trong demo.')});break;
   case 'share-material':toast('Đã chia sẻ tài liệu vào kênh lớp (Demo).');break;
   case 'upload-material':toast('Chọn tệp tải lên sẽ có khi kết nối kho tài liệu. Demo chưa lưu tệp.');break;
-  case 'play-recording':toast('Trình phát bản ghi chưa được kết nối trong demo.');break;
+  case 'recording-class':state.recordingClass=recordingClass(value).code;go('recording-list');break;
+  case 'play-recording':{
+   const lesson=recordings.find(r=>r.id===Number(value)&&r.ready);
+   if(!lesson)break;
+   state.recordingClass='IT003.P12';state.recordingId=lesson.id;state.recordingPosition=0;state.recordingPlaying=false;go('recording-player');break;
+  }
+  case 'recording-toggle':
+   if(state.recordingPosition>=currentRecording(state.recordingId).duration)state.recordingPosition=0;
+   state.recordingPlaying=!state.recordingPlaying;render();
+   root.querySelector('.recording-stage')?.focus();
+   break;
+  case 'recording-seek':seekRecording(Number(value));break;
+  case 'recording-skip':seekRecording(state.recordingPosition+Number(value));break;
+  case 'recording-mute':state.recordingMuted=!state.recordingMuted;render();root.querySelector('.recording-stage')?.focus();break;
+  case 'recording-fullscreen':
+   if(document.fullscreenElement)await document.exitFullscreen();
+   else if(root.requestFullscreen)await root.requestFullscreen();
+   break;
+  case 'student-slide-follow':
+   state.studentSlideFollow=!state.studentSlideFollow;
+   if(state.studentSlideFollow)state.studentSlideIndex=state.slideIndex;
+   render();break;
+  case 'student-slide':{
+   if(state.studentSlideFollow)break;
+   const index=value==='prev'?state.studentSlideIndex-1:value==='next'?state.studentSlideIndex+1:Number(value);
+   state.studentSlideIndex=Math.max(1,Math.min(slides.length,index));render();break;
+  }
+  case 'student-slide-zoom':state.studentSlideZoom=value==='reset'?100:Math.max(80,Math.min(150,state.studentSlideZoom+Number(value)));render();break;
+  case 'student-slide-thumbs':state.studentSlideThumbs=!state.studentSlideThumbs;render();break;
   // Nhiệm vụ nhóm (C02 · nằm trong sidebar phòng nhóm)
   case 'task-filter':state.taskFilter=value;render();break;
   case 'toggle-task-form':state.taskFormOpen=!state.taskFormOpen;render();if(state.taskFormOpen)root.querySelector('[name="task-title"]')?.focus();break;
@@ -325,6 +385,13 @@ root.addEventListener('submit',async e=>{
 
 root.addEventListener('input',e=>{
  const input=e.target;
+ if(input.name==='recording-position'){seekRecording(Number(input.value));return}
+ if(input.name==='recording-search'){
+  const query=input.value.trim().toLocaleLowerCase('vi-VN');
+  const cards=[...root.querySelectorAll('[data-recording-course]')];
+  cards.forEach(card=>{card.hidden=!card.textContent.toLocaleLowerCase('vi-VN').includes(query)});
+  root.querySelector('.recording-empty').hidden=cards.some(card=>!card.hidden);
+ }
  if(['global-search','roster-search','member-search','conversation-search'].includes(input.name)){
   const value=input.value.toLocaleLowerCase('vi-VN').trim();
   const candidates=input.name==='roster-search'?root.querySelectorAll('[data-search]'):input.name==='member-search'?root.querySelectorAll('.member-chip'):input.name==='conversation-search'?root.querySelectorAll('.conv'):root.querySelectorAll('.class-card,.group-card,.my-class,.todo-row,tbody tr,.conv');
@@ -344,6 +411,9 @@ root.addEventListener('input',e=>{
 
 root.addEventListener('change',async e=>{
  const input=e.target;
+ if(input.name==='avatar-glasses')state.glasses=input.checked;
+ if(input.name==='avatar-pose')state.avatarPose=input.value;
+ if(input.name==='recording-speed')state.recordingSpeed=Number(input.value);
  if(input.dataset.moveStudent)moveStudent(input.dataset.moveStudent,input.value);
  if(input.dataset.taskStatus){const task=state.tasks.find(t=>t.id===Number(input.dataset.taskStatus));if(task)task.status=input.value;render()}
  if(input.name==='task-owner'||input.name==='task-tag')state.taskDraft={...state.taskDraft,[input.name.slice(5)]:input.value};
@@ -384,6 +454,11 @@ document.addEventListener('keydown',e=>{
  if(e.target.closest('input,textarea,select,[contenteditable=true]')||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='/'){const search=root.querySelector('input[name="global-search"],input[name="conversation-search"]');if(search){e.preventDefault();search.focus();return}}
  if(route==='presenting'&&!state.screenStream&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();action('slide:'+(e.key==='ArrowLeft'?'prev':'next'));return}
+ if(route==='student-slides'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();action('student-slide:'+(e.key==='ArrowLeft'?'prev':'next'));return}
+ if(route==='recording-player'&&e.target.classList.contains('recording-stage')){
+  const command={' ':'recording-toggle',ArrowLeft:'recording-skip:-10',ArrowRight:'recording-skip:10',m:'recording-mute',f:'recording-fullscreen'}[e.key];
+  if(command){e.preventDefault();action(command).catch(()=>toast('Không mở được chế độ toàn màn hình.'));return}
+ }
  if(!root.querySelector('.room')||['quiz','recall','ended','forbidden','disconnected','reconnecting','webgl-error'].includes(route))return;
  if(e.key.toLowerCase()==='h'&&!teacher()){e.preventDefault();action('raise-hand')}
  if(['1','2','3','4'].includes(e.key)){e.preventDefault();camera(['2.5d','fpp',state.inGroup?'group-board':'board','group'][Number(e.key)-1])}
@@ -394,6 +469,10 @@ window.addEventListener('online',()=>{if(route==='disconnected')go('reconnecting
 window.addEventListener('offline',()=>{if(root.querySelector('.room'))go('disconnected')});
 tick=setInterval(()=>{
  root.querySelectorAll('[data-group-timer]').forEach(n=>n.textContent=timer());
+ if(route==='recording-player'&&state.recordingPlaying){
+  seekRecording(state.recordingPosition+state.recordingSpeed);
+  if(state.recordingPosition>=currentRecording(state.recordingId).duration){state.recordingPlaying=false;render()}
+ }
  if(route==='recall'&&state.recallSeconds!==null){state.recallSeconds--;if(state.recallSeconds<=0){state.recallSeconds=null;state.inGroup=false;state.groupEnd=null;state.camera='2.5d';go('controls');toast('Các nhóm đã quay về lớp chính trong demo.')}else render()}
  if(route==='quiz'&&!state.quizAnswered&&state.quizSeconds>0){state.quizSeconds--;const counter=root.querySelector('.quiz-timer');if(counter)counter.textContent=state.quizSeconds;if(state.quizSeconds===0){state.quizAnswered=true;document.getElementById('quiz-feedback').innerHTML='<div class="notice warning">Đã hết thời gian trả lời trong demo.</div>';root.querySelector('[data-form=quiz] button[type=submit]').textContent='Câu tiếp theo'}}
 },1000);
