@@ -2811,7 +2811,7 @@ class IntegrationTests(unittest.TestCase):
 
     def test_static_frontend(self):
         self.assertEqual(200, self.client.get("/frontend/login.html").status_code)
-        self.assertEqual(200, self.client.get("/frontend/app.js").status_code)
+        self.assertEqual(200, self.client.get("/frontend/academic/app.js").status_code)
 
 
 class MigrationTests(unittest.TestCase):
