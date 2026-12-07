@@ -1,12 +1,4 @@
-# Bàn giao frontend UIT Virtual Classroom
-
-## Phạm vi
-
-Triển khai giao diện và tương tác demo theo 40 frame A–G. Không nối backend nghiệp vụ, không sửa schema hoặc endpoint trong đợt frontend. Những thay đổi đổi tên schema/database đã có từ bước trước.
-
-Nguồn đối chiếu: file Figma `VMk65XhQFiwALyG4qmNJWh` và 40 màn hình PDF trong `Untitled.zip`. Đã lấy context trực tiếp cho 12 frame: đăng nhập, đăng ký, quên mật khẩu, vai trò, tổng quan sinh viên, chuẩn bị, hồ sơ, FPP, người học, chat, quiz và quản lý lớp. Công cụ Figma báo hết hạn mức Starter; các màn còn lại đối chiếu với PDF đã cung cấp. Chưa thể xác nhận mọi chi tiết pixel hoặc liên kết prototype hiện hành trên Figma.
-
-## Chạy không cần backend
+## BUILD
 
 Tại thư mục gốc:
 
@@ -18,7 +10,7 @@ Mở <http://127.0.0.1:8123/login.html>. Nhập email/MSSV và mật khẩu bấ
 
 Khi dùng FastAPI, các trang cũng được phục vụ dưới `/frontend/` và `/demo/frontend/`. Giao diện mới vẫn dùng fixture local, không gửi thông tin đăng nhập tới API. Bản Giáo Vụ cũ có tại `/frontend/academic/login.html`; bản này cần backend và dùng API/phiên cũ. Redirect sau đăng nhập đã được điều chỉnh để ở lại vùng `academic`.
 
-## Tổ chức mã
+## CẤU TRÚC
 
 - `frontend/login.html`, `student.html`, `teacher.html`: các điểm vào của demo mới.
 - `frontend/virtual-classroom/index.html`: điểm vào độc lập khác của cùng ứng dụng.
@@ -33,7 +25,7 @@ Khi dùng FastAPI, các trang cũng được phục vụ dưới `/frontend/` v�
 - `frontend/academic/`: giao diện Giáo Vụ được giữ lại trước khi cập nhật.
 - `scripts/verify-frontend.cjs`: kiểm thử trình duyệt có thể chạy lại.
 
-## Tính năng và giới hạn
+## FEATURES
 
 | Nhóm | Đã làm trong frontend | Chưa có tích hợp thật |
 |---|---|---|
@@ -49,23 +41,9 @@ Khi dùng FastAPI, các trang cũng được phục vụ dưới `/frontend/` v�
 Các trạng thái mẫu đều có nhãn **DEMO**. Ảnh đã có dùng đúng tài nguyên gốc; vị trí thiếu hình/GLB để trống theo yêu cầu, không sinh ảnh thay thế. Cảnh nền hiện là bitmap, không phải cảnh 3D tương tác. Màu áo/kiểu tóc được lưu như lựa chọn demo, chưa thay hình trên avatar. Các thống kê, số người và trạng thái thoại là dữ liệu mẫu.
 
 Dữ liệu demo lưu trong `sessionStorage`, độc lập với token của app Giáo Vụ. Đóng tab/xóa dữ liệu phiên hoặc chọn Đặt lại kịch bản để bắt đầu lại. Tệp nộp chỉ được hiển thị bằng metadata trong demo; chưa gửi file lên server.
+### TESTING
 
-## Kết quả kiểm tra ngày 15/11/2026
-
-- Chromium/Playwright: 40/40 frame render, ảnh không bị lỗi và không tràn ngang ở 1440×900.
-- 40/40 frame không tràn ngang ở cửa sổ 1100×800.
-- Đã xem ảnh render của toàn bộ 40 trạng thái và đối chiếu các nhóm màn với nguồn thiết kế được cung cấp.
-- Đạt luồng sinh viên: đăng nhập mẫu → chọn vai trò → chuẩn bị → vào lớp; giơ/hạ tay, chat, đổi FPP, mở bảng và Esc khôi phục góc nhìn.
-- Đạt nhập CSV lỗi/trùng/ngoài lớp, CSV hợp lệ và XLSX hợp lệ; preview, chuyển thành viên, tạo/vào nhóm, yêu cầu hỗ trợ, hủy gọi về và xác nhận đếm ngược về lớp.
-- Đạt cập nhật nhiệm vụ, hai trạng thái quyền nộp bài, nộp mẫu, vẽ bảng trắng và tải PNG.
-- Đạt trả lời quiz, chuyển sang chế độ 2D và gửi thông báo mẫu.
-- Không có lỗi JavaScript, asset 404 hoặc request tới API nghiệp vụ trong các kiểm tra trên.
-- Kiểm tra 9 đường dẫn static của FastAPI, gồm app chính, `/demo` và trang Giáo Vụ cũ: HTTP 200. Không gọi API xác thực/nghiệp vụ và không khởi tạo DB trong kiểm tra này.
-- Bộ 129 test SQL/API không chạy lại trong đợt frontend; kết quả 128/129 và lỗi ngày cố định ở README là kết quả từ bước đổi tên trước đó.
-
-### Chạy lại kiểm thử trình duyệt (tùy chọn)
-
-Chỉ phần kiểm thử này cần Node.js/Playwright. Frontend chạy bình thường bằng Python mà không cần Node.js.
+Chỉ phần kiểm thử này cần Node.js/Playwright.
 
 ```powershell
 npm install --no-save --package-lock=false playwright@1.64.0

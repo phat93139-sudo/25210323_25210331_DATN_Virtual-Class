@@ -1,7 +1,3 @@
-> Kết quả chạy ngày 15/11/2026: 128/129 đạt, 1 ERROR tại ca ngày học cố định. Ca này cũng lỗi trên bản trước đổi tên; chi tiết xem README và test-results.log.
-
-## Danh sách đủ 129 test
-
 ### SQL — 66 test
 
 | STT | Test | Vị trí khai báo | Kết quả |
