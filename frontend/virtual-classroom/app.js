@@ -3,7 +3,8 @@ import {esc,button as b,field} from './ui.js';
 import * as screens from './screens.js';
 import {avatarStudio,currentRecording,recordingClass,recordingLibrary,recordingList,recordingPlayer,recordingTime} from './student-tools.js';
 import {readGroupFile,groupTemplate} from './group-import.js';
-import {mountWhiteboard} from './whiteboard.js';
+import { mountWhiteboard } from './whiteboard.js';
+import { login, logout, isLoggedIn, getMyProfile } from './api.js'; 
 
 const root=document.getElementById('virtual-app');
 const STORE='uit-virtual-classroom-demo-v1';
@@ -96,7 +97,8 @@ function routeChanged(){
  const allowed=new Set([...frames.map(f=>f.route),...extraRoutes]);
  const requested=location.hash.replace(/^#\/?/,'').split('?')[0];
  const entry=document.body.dataset.entry||'login';
- const next=allowed.has(requested)?requested:entry;
+ let next = allowed.has(requested) ? requested : entry;
+ if (!isLoggedIn() && !['login', 'register', 'forgot'].includes(next)) next = 'login';
  previousRoute=route||next;
  route=next;
  if(route!=='recording-player')state.recordingPlaying=false;
@@ -157,7 +159,7 @@ async function action(command,element){
  const [key,...parts]=command.split(':');const value=parts.join(':');
  switch(key){
   case 'role':state.role=value==='teacher'?'teacher':'student';state.sessionEnded=false;go(value==='teacher'?'teacher':'student');break;
-  case 'logout':state.role='student';go('login');break;
+  case 'logout': await logout(); state.role='student';go('login');break;
   case 'sso':toast('Microsoft SSO chưa được kết nối. Bạn có thể dùng form để xem thử demo.');break;
   case 'notifications':dialog('Thông báo','<p>Slide bài 5 đã cập nhật.</p><p>Các nhóm chuẩn bị nộp kết quả trước 09:30.</p><p>Nhóm 1 gửi yêu cầu trình chiếu.</p><p class="muted" style="margin-top:14px">Nội dung mẫu trong demo giao diện.</p>');break;
   case 'reset-demo':stopShare();state=fresh();state.screenStream=null;sessionStorage.removeItem(STORE);go('login');toast('Đã đặt lại kịch bản demo.');break;
@@ -325,8 +327,13 @@ root.addEventListener('submit',async e=>{
   if(name==='login'){
    const username=String(data.get('username')).trim(),password=String(data.get('password'));
    if(!username)throw Error('Nhập MSSV hoặc email trường.');
-   if(password.length<8)throw Error('Mật khẩu cần ít nhất 8 ký tự để xem thử.');
-   state.email=username;go('roles');
+      const user = await login(username, password);
+      state.role = user.vai_tro === 'GIAO_VIEN' ? 'teacher' : 'student';
+      state.email = user.ten_dang_nhap;
+      const profile = await getMyProfile(state.role);
+      state.displayName = profile.ho_ten;
+      state.userCode = state.role === 'teacher' ? profile.ma_giao_vien : profile.ma_sinh_vien;
+      go(state.role);
   }else if(name==='register'){
    const password=String(data.get('password'));
    if(!/[a-zA-Z]/.test(password)||!/[0-9]/.test(password))throw Error('Mật khẩu cần có cả chữ và số.');

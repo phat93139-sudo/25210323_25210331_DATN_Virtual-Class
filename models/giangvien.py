@@ -9,9 +9,7 @@ class GiangVien(Base):
     ma_giao_vien = Column(String, primary_key=True)
     ma_nguoi_dung = Column(
         String,
-        ForeignKey(
-            "NGUOI_DUNG.ma_nguoi_dung", ondelete="RESTRICT", onupdate="RESTRICT"
-        ),
+        ForeignKey("NGUOI_DUNG.ma_nguoi_dung"),
         nullable=False,
         unique=True,
     )

@@ -14,7 +14,6 @@
 .table-wrap{max-height:calc(100vh - 230px)}.group-shared-preview{border:1px solid #ffffff17;border-radius:10px;overflow:hidden}.group-shared-preview .board-slide{padding:14px;font-size:10px}.group-shared-preview .slide-top{margin:-14px -14px 0}.group-shared-preview .board-slide h2{font-size:14px}.group-shared-preview .slide-layout{display:none}.group-shared-preview .board-slide{aspect-ratio:16/9}.room .fallback-list{position:absolute;inset:100px 380px 150px 35px;background:#111b30;z-index:1;padding:24px;overflow:auto;border-radius:14px}.fallback-list h1{font-size:22px}.fallback-list>div{margin-top:20px}
 @media(max-width:1000px){.room .fallback-list{right:310px;left:15px;padding:15px}.fallback-list h1{font-size:17px}}
 @media(max-width:700px){.room .fallback-list{right:15px;bottom:150px}}
-/* ==== Cập nhật theo Figma bàn giao 26/11/2026 (43 frame) và góp ý C01–C03 ==== */
 kbd{font:600 10px/1 'Be Vietnam Pro',sans-serif;border:1px solid #cdd5e1;border-radius:5px;padding:3px 6px;color:var(--muted);background:#fff;flex:none}
 svg.icon{width:18px;height:18px}.btn.icon-only{padding:9px;min-width:40px}.btn.small.icon-only{padding:6px;min-width:32px}
 .pill.red{background:#fde8e8;color:#c81e1e}.pill.live.solid{background:#ef4444;color:#fff;font-size:9px;padding:3px 7px}.pill.live.solid:before{background:#fff}

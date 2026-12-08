@@ -8,7 +8,6 @@ export const frames = [
  ['whiteboard','16:257','F','27 · Bảng trắng nhóm'],['group-chat','16:259','F','28 · Chat nhóm'],['tasks','16:267','F','29 · Bảng nhiệm vụ nhóm'],['submission','16:275','F','31 · Nộp bài nhóm'],
  ['loading','16:283','G','33 · Đang tải'],['empty','16:284','G','34 · Trạng thái trống'],['disconnected','16:292','G','35 · Mất kết nối'],['reconnecting','16:295','G','36 · Đang kết nối lại'],['forbidden','16:297','G','37 · Không có quyền'],['recall','16:299','G','38 · Hộp thoại xác nhận'],['webgl-error','16:309','G','39 · Lỗi'],['ended','16:310','G','40 · Buổi học kết thúc']
 ].map(([route,id,group,title])=>({route,id,group,title}));
-// Các trang phụ không có frame riêng trong Figma nhưng được menu điều hướng trỏ tới.
 export const extraRoutes=['schedule','student-quiz','recording-list','materials','grading'];
 export const teacherRoutes=['teacher','classes','presenting','monitor','attendance','quiz-editor','announcements','controls','teacher-messages','teacher-board','groups-setup','groups-preview','groups-manual','groups-open','groups-monitor','recall','materials','grading'];
 

@@ -4,6 +4,7 @@
 
 - Repo: https://github.com/phat93139-sudo/25210323_25210331_DATN_Virtual-Class
 - Figma: https://www.figma.com/design/VMk65XhQFiwALyG4qmNJWh/Untitled?node-id=0-1
+- Build: .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 
 ### Giao diện lớp học ảo
 
@@ -25,7 +26,7 @@ Cách nạp vào Three.js ghi trong `assets/3d/README.md`, còn thông tin từn
 
 Database được bổ sung cho lớp học ảo, từ 9 lên 15 bảng
 
-## Database
+### Database
 
 Schema nằm trong `core/virtual_classroom.sql`. Có 9 bảng giáo vụ giữ từ đồ án python:
 
@@ -53,26 +54,28 @@ Những thứ đổi liên tục như giơ tay, bật micro, animation hay góc 
 
 Python 3.10
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m core.setup_db --demo
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
+- Tạo môi trường ảo: ```python -m venv .venv```
 
-Sau đó mở http://127.0.0.1:8000/frontend/login.html. Tài liệu API ở http://127.0.0.1:8000/docs.
+- Tải các framework: ```.\.venv\Scripts\python.exe -m pip install -r requirements.txt```
+
+- Setup DB: ```.\.venv\Scripts\python.exe -m core.setup_db --demo```
+
+- Lệnh chạy server: ```.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000```
+
+- Trang đăng nhập (hash/login): http://127.0.0.1:8000/frontend/login.html. 
+
+- Tài liệu API: http://127.0.0.1:8000/docs.
 
 Tài khoản demo, mật khẩu chung là `DemoOnly2026!`:
 
 - giảng viên: `gv01`, `gv02`
 - sinh viên: `sv01`, `sv02`, `sv03`
 
+## Chạy thử frontend only
+
 ```powershell
 python -m http.server 8123 --bind 127.0.0.1 --directory frontend
 ```
-rồi mở http://127.0.0.1:8123/login.html.
-
-(Phần này đang tái sử dụng từ đồ án Python, hiện demo chưa cần tài khoản)
 
 ## Kiểm thử
 Đang lọc test từ đồ án môn Python và xây dựng thêm 1 vài test mới, chưa có test cho các bảng mới. Chạy thử:
