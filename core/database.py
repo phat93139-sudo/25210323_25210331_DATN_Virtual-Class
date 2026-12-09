@@ -23,7 +23,7 @@ def configure_connection(connection, _record):
 def validate_database(db_path=DB_PATH, db_engine=engine):
     if not db_path.is_file() or db_path.stat().st_size == 0:
         raise RuntimeError(
-            "Database chưa khởi tạo. Chạy python -m core.setup_db --demo hoặc --migrate."
+            "Database chưa khởi tạo. Chạy python -m core.setup_db --demo."
         )
     with db_engine.connect() as connection:
         tables = {

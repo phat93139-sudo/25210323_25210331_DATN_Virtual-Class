@@ -66,7 +66,7 @@ Python 3.10
 
 - Tài liệu API: http://127.0.0.1:8000/docs.
 
-Tài khoản demo, mật khẩu chung là `DemoOnly2026!`:
+Tài khoản demo, mật khẩu: `DemoOnly2026!`
 
 - giảng viên: `gv01`, `gv02`
 - sinh viên: `sv01`, `sv02`, `sv03`

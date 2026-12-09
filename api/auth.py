@@ -33,9 +33,8 @@ def login(payload: LoginRequest, db: DbSession, request: Request):
         raise HTTPException(401, "Tên đăng nhập hoặc mật khẩu không chính xác.")
     if user.trang_thai != "HOAT_DONG":
         raise HTTPException(401, "Tài khoản đã bị khóa.")
-    role = "ADMIN" if user.vai_tro == "QUAN_LY" else user.vai_tro
+    role = user.vai_tro
     target = {
-        "ADMIN": "admin.html",
         "GIAO_VIEN": "teacher.html",
         "SINH_VIEN": "student.html",
     }[role]

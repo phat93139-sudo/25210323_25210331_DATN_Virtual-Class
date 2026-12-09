@@ -92,15 +92,6 @@ def current_user(credentials: BearerCredentials, db: DbSession) -> NguoiDung:
 CurrentUser: TypeAlias = Annotated[NguoiDung, Depends(current_user)]
 
 
-def admin_user(user: CurrentUser) -> NguoiDung:
-    if user.vai_tro not in ("ADMIN", "QUAN_LY"):
-        raise HTTPException(403, "Chỉ giáo vụ được thực hiện thao tác này.")
-    return user
-
-
-AdminUser: TypeAlias = Annotated[NguoiDung, Depends(admin_user)]
-
-
 def commit_changes(db: Session, *, flush_only: bool = False):
     try:
         if flush_only:
