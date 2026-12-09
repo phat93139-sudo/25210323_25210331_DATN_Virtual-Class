@@ -6,7 +6,7 @@ from core.config import DATABASE_URL, DB_PATH
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
-EXPECTED_TRIGGERS = 44
+EXPECTED_TRIGGERS = 8
 
 
 @event.listens_for(engine, "connect")
@@ -42,19 +42,15 @@ def validate_database(db_path=DB_PATH, db_engine=engine):
             "NGUOI_DUNG",
             "SINH_VIEN",
             "GIAO_VIEN",
-            "MON_HOC",
-            "HOC_KY",
-            "LOP_HOC_PHAN",
-            "LICH_HOC",
-            "DANG_KY",
-            "DIEM",
+            "LOP",
+            "THANH_VIEN_LOP",
         }
         triggers = connection.exec_driver_sql(
             "SELECT count(*) FROM sqlite_master WHERE type='trigger'"
         ).scalar_one()
         if tables != expected or triggers != EXPECTED_TRIGGERS:
             raise RuntimeError(
-                "Schema database không khớp bản 15 bảng / 44 trigger. "
+                "Schema database không khớp bản 11 bảng / 8 trigger. "
                 "Tạo lại database bằng python -m core.setup_db."
             )
 

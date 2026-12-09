@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from api import auth, dangky, diem, giangvien, hocky, lichhoc, lop, monhoc, sinhvien
+from api import auth, dangky, diem, giangvien, hocky, lichhoc, lop, monhoc, sinhvien, avatar
 from api.taikhoan import router as taikhoan_router
 from core.config import BASE_DIR as PROJECT_DIR
 from core.database import get_db, validate_database
@@ -40,6 +40,7 @@ for application in (app, demo_app):
         sinhvien.router,
         giangvien.router,
         auth.router,
+        avatar.router,
         monhoc.router,
         lop.router,
         hocky.router,
