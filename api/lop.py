@@ -45,4 +45,9 @@ def tao_lop(payload: LopCreate, db: DbSession, user: CurrentUser):
     db.refresh(lop)
     return lop
 
-@router.get("/", response_model)
+@router.get("/ma-lop", response_model=LopResponse)
+def xem_lop(ma_lop: str, db: DbSession, user: CurrentUser):
+    lop = db.get(lop, ma_lop)
+    if lop is None:
+        raise HTTPException(404, "Không tìm thấy calớp")
+    
