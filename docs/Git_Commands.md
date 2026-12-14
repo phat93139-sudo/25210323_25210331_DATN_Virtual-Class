@@ -87,3 +87,68 @@ git show "b7db031:src/office/people/chibi-rig.js"
 
 `git show --name-status` liệt kê file **thay đổi trong commit**. `git ls-tree -r --name-only` 
 liệt kê **toàn bộ file tại commit**, kể cả các file được giữ nguyên từ commit trước.
+
+## Git Commit Convention
+
+### 1. Commit Message Structure
+
+Mỗi commit message phải tuân theo cấu trúc sau:
+
+```text
+<type>(<scope>): <description>
+
+[optional body]
+
+[optional footer]
+```
+
+| Component | Description | Example |
+| :--- | :--- | :--- |
+| `type` | Loại thay đổi được thực hiện | `feat` |
+| `scope` | Phân hệ hoặc thành phần bị tác động (không bắt buộc) | `frontend` |
+| `description` | Mô tả ngắn gọn nội dung thay đổi | `implement login page` |
+| `body` | Giải thích chi tiết nội dung và lý do thay đổi (không bắt buộc) | `Integrate authentication API` |
+| `footer` | Tham chiếu Issue, Breaking Change hoặc thông tin bổ sung (không bắt buộc) | `Closes #12` |
+
+### 2. Commit Types
+
+Các loại commit được thống nhất sử dụng trong dự án:
+
+| Type | Description | Example |
+| :--- | :--- | :--- |
+| `feat` | Phát triển tính năng mới | `feat(portal): add login page` |
+| `fix` | Sửa lỗi trong hệ thống | `fix(webrtc): resolve audio connection issue` |
+| `docs` | Bổ sung hoặc cập nhật tài liệu | `docs: update README` |
+| `style` | Điều chỉnh định dạng mã nguồn, không thay đổi logic | `style: format Python files` |
+| `refactor` | Tái cấu trúc mã nguồn, không bổ sung tính năng hoặc sửa lỗi | `refactor(backend): simplify API handlers` |
+| `test` | Bổ sung hoặc cập nhật kiểm thử | `test(api): add authentication tests` |
+| `build` | Thay đổi hệ thống build hoặc dependencies | `build: update dependencies` |
+| `revert` | Hoàn tác thay đổi trước đó | `revert: remove unused feature` |
+
+### 3. Project Scopes
+
+| Scope | Description |
+| :--- | :--- |
+| `frontend` | Giao diện người dùng (User Interface) |
+| `backend` | Xử lý nghiệp vụ phía máy chủ |
+| `portal` | Cổng quản lý lớp học |
+| `api` | REST API và tích hợp giữa Frontend và Backend |
+| `database` | Database Schema, Queries, Triggers và Migrations |
+| `auth` | Đăng nhập, xác thực và phân quyền người dùng |
+| `webrtc` | Hệ thống giao tiếp Audio/Video thời gian thực |
+| `signaling` | WebRTC Signaling Server |
+| `whiteboard` | Bảng trắng tương tác và đồng bộ thời gian thực |
+| `3d` | Môi trường lớp học 3D và Three.js Rendering |
+| `avatar` | Mô hình nhân vật và Animation |
+| `chat` | Hệ thống nhắn tin thời gian thực |
+| `config` | Cấu hình hệ thống và môi trường phát triển |
+| `deps` | Thư viện và Dependencies |
+
+### 5. Commit Message Examples
+
+```text
+feat(portal): implement classroom management interface
+fix(database): correct classroom foreign key constraints
+perf(webrtc): reduce media streaming latency
+docs: update project architecture documentation
+```

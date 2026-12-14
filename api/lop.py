@@ -45,9 +45,47 @@ def tao_lop(payload: LopCreate, db: DbSession, user: CurrentUser):
     db.refresh(lop)
     return lop
 
-@router.get("/ma-lop", response_model=LopResponse)
-def xem_lop(ma_lop: str, db: DbSession, user: CurrentUser):
-    lop = db.get(lop, ma_lop)
-    if lop is None:
-        raise HTTPException(404, "Không tìm thấy calớp")
+
+@router.get("/cua-toi",response_model=list[LopResponse])
+def lop_cua_toi(db: DbSession, user:CurrentUser):
+    if user.vai_tro == "GIAO_VIEN":
+        gv = lay_giang_vien(db, user)
+        return db.query(Lop).filter_by(ma_giao_vien=gv.ma_giao_vien).all()
     
+    else: 
+        sv = lay_sinh_vien(db, user)
+        return db.query(Lop).join(ThanhVienLop, ThanhVienLop.ma_lop == Lop.ma_lop).filter(ThanhVienLop.ma_sinh_vien == sv.ma_sinh_vien).all()
+
+@router.post("/tham-gia", response_model=LopResponse, status_code=201)
+def tham_gia_lop(payload: ThamGiaLop, db: DbSession, user: CurrentUser):
+    sv = lay_sinh_vien(db, user)
+    lop = db.query(Lop).filter_by(ma_moi = ThamGiaLop.ma_moi).first()
+    if lop is None:
+        raise HTTPException(404, "Mã mời không tồn tại hoặc đã hết hạn")
+    if db.get(ThanhVienLop, (lop.ma_lop, sv.ma_sinh_vien)) is not None:
+        raise HTTPException(409, "Bạn đã ở trong lớp này")
+
+    tvl = ThanhVienLop(ma_lop=lop.ma_lop, ma_sinh_vien=sv.ma_sinh_vien)
+    db.add(tvl)
+    commit_changes(db)
+    db.refresh(tvl)
+    return lop
+
+@router.get("/{ma_lop}", response_model=LopResponse)
+def xem_lop(ma_lop: str, db: DbSession, user: CurrentUser):
+    lop = db.get(Lop, ma_lop)
+
+    if lop is None:
+        raise HTTPException(404, "Không tìm thấy lớp")
+
+    if user.vai_tro == "GIAO_VIEN":
+        gv = lay_giang_vien(db, user)
+        if lop.ma_giao_vien == gv.ma_giao_vien:
+            return lop
+        else: raise HTTPException(403, "Thầy/Cô không giảng dạy lớp này")
+
+    if user.vai_tro == "SINH_VIEN":
+        sv = lay_sinh_vien(db, user)
+        if db.get(ThanhVienLop, (lop.ma_lop, sv.ma_sinh_vien)) is not None:
+            return lop
+        else: raise HTTPException(403, "Bạn không thuộc lớp này")    
