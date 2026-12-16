@@ -27,6 +27,18 @@ export async function login(username, password) {
     return data;
 }
 
+export async function register(mssv, hoten, email, matkhau) {
+    return await ApiRequest('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+            ten_dang_nhap: mssv,
+            mat_khau: matkhau,
+            ho_ten: hoten,
+            email: email,
+        })
+    })
+}
+
 export async function logout() {
     try {
         await ApiRequest('/auth/logout', { method: 'POST' });

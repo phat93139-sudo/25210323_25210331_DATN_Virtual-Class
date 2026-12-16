@@ -59,7 +59,7 @@ def lop_cua_toi(db: DbSession, user:CurrentUser):
 @router.post("/tham-gia", response_model=LopResponse, status_code=201)
 def tham_gia_lop(payload: ThamGiaLop, db: DbSession, user: CurrentUser):
     sv = lay_sinh_vien(db, user)
-    lop = db.query(Lop).filter_by(ma_moi = ThamGiaLop.ma_moi).first()
+    lop = db.query(Lop).filter_by(ma_moi = payload.ma_moi).first()
     if lop is None:
         raise HTTPException(404, "Mã mời không tồn tại hoặc đã hết hạn")
     if db.get(ThanhVienLop, (lop.ma_lop, sv.ma_sinh_vien)) is not None:
@@ -68,7 +68,6 @@ def tham_gia_lop(payload: ThamGiaLop, db: DbSession, user: CurrentUser):
     tvl = ThanhVienLop(ma_lop=lop.ma_lop, ma_sinh_vien=sv.ma_sinh_vien)
     db.add(tvl)
     commit_changes(db)
-    db.refresh(tvl)
     return lop
 
 @router.get("/{ma_lop}", response_model=LopResponse)

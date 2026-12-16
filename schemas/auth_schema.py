@@ -30,3 +30,10 @@ class PasswordChange(BaseModel):
     model_config = ConfigDict(extra="forbid")
     mat_khau_cu: str = Field(min_length=1, max_length=1024)
     mat_khau_moi: str = Field(min_length=8, max_length=1024)
+
+class YeuCauDangKy(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    ten_dang_nhap : Name
+    mat_khau : str = Field(min_length=8, max_length=1024)
+    ho_ten: Name
+    email: str | None = Field(default=None, min_length=3, max_length=254)

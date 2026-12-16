@@ -4,7 +4,7 @@ import * as screens from './screens.js';
 import {avatarStudio,currentRecording,recordingClass,recordingLibrary,recordingList,recordingPlayer,recordingTime} from './student-tools.js';
 import {readGroupFile,groupTemplate} from './group-import.js';
 import { mountWhiteboard } from './whiteboard.js';
-import { login, logout, isLoggedIn, getMyProfile } from './api.js'; 
+import { login, logout, isLoggedIn, getMyProfile, register } from './api.js'; 
 
 const root=document.getElementById('virtual-app');
 const STORE='uit-virtual-classroom-demo-v1';
@@ -338,7 +338,7 @@ root.addEventListener('submit',async e=>{
    const password=String(data.get('password'));
    if(!/[a-zA-Z]/.test(password)||!/[0-9]/.test(password))throw Error('Mật khẩu cần có cả chữ và số.');
    if(!String(data.get('email')).endsWith('@gm.uit.edu.vn'))throw Error('Dùng email trường @gm.uit.edu.vn.');
-   state.displayName=String(data.get('lastName'))+' '+String(data.get('firstName'));state.email=String(data.get('email'));go('roles');toast('Đã tạo hồ sơ xem thử. Chưa tạo tài khoản hay gửi email thật.');
+   state.displayName=String(data.get('lastName'))+' '+String(data.get('firstName'));state.email=String(data.get('email')); hoTen=
   }else if(name==='forgot'){
    const email=String(data.get('email'));state.email=email;document.getElementById('reset-notice').innerHTML=`<div class="notice success">✓ Demo: đã mô phỏng yêu cầu cho ${esc(email)}. Chưa gửi email thật.</div>`;
   }else if(name==='profile'){
