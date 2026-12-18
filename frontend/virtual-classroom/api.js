@@ -56,3 +56,23 @@ export async function getMyProfile(role) {
 export function isLoggedIn(){
     return localStorage.getItem('virtualClassUser') !== null;
 }
+
+export async function lopCuaToi() {
+    return await ApiRequest('/lop/cua-toi');
+}
+
+export async function taoLop(tenLop) {
+    return await ApiRequest('/lop/', {
+        method: 'POST',
+        body: JSON.stringify({
+            ten_lop: tenLop
+        })
+    });
+}
+
+export async function thamGiaLop(maMoi) {
+    return await ApiRequest('/lop/tham-gia', {
+        method: 'POST',
+        body: JSON.stringify({ ma_moi: maMoi }),
+    });
+}
