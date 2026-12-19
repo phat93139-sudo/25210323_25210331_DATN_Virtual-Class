@@ -68,6 +68,7 @@ function render() {
     else if (route === 'student-slides') html = screens.studentSlides(c);
     else if (route === 'teacher') html = screens.teacherDashboard(c);
     else if (route === 'classes') html = screens.classes(c);
+    else if (route === 'my-classes') html = screens.myClasses(c);
     else if (route === 'monitor') html = screens.monitor(c);
     else if (route === 'attendance') html = screens.attendance(c);
     else if (route === 'quiz-editor') html = screens.quizEditor(c);
@@ -119,7 +120,7 @@ function routeChanged() {
     }
     state.panel = state.nextPanel; state.nextPanel = null; state.panelForced = false; state.boardExpanded = false; state.panelOpen = true;
     if (teacherRoutes.includes(route)) state.role = 'teacher';
-    if (['student', 'prepare', 'profile', 'avatar-studio', 'tasks', 'submission', 'empty', 'messages', 'recordings', 'recording-list', 'recording-player', 'student-slides', 'schedule', 'student-quiz'].includes(route) && teacher()) state.role = 'student';
+    if (['student', 'prepare', 'profile', 'avatar-studio', 'tasks', 'submission', 'empty', 'messages', 'recordings', 'recording-list', 'recording-player', 'student-slides', 'schedule', 'student-quiz', 'my-classes'].includes(route) && teacher()) state.role = 'student';
     if (['group-room', 'group-chat', 'group-presenting', 'tasks', 'submission'].includes(route)) { state.inGroup = true; if (!['group', 'group-board'].includes(state.camera)) state.camera = 'group' }
     if (['classroom', 'fpp', 'board', 'participants', 'chat', 'quiz', 'presenting', 'controls', 'teacher-board'].includes(route)) state.inGroup = false;
     if (['classroom', 'participants', 'chat', 'quiz', 'controls', 'teacher-board'].includes(route)) state.camera = '2.5d';
@@ -137,6 +138,7 @@ function routeChanged() {
     if (route === 'recall') { state.recallSeconds = null; state.recallOrigin = previousRoute }
     if (route === 'ended') state.sessionEnded = true;
     if (route === 'classes') loadLop();
+    if (route === 'my-classes') loadLop();
     if (route === 'student') loadLop();
     if (route === 'teacher') loadLop();
     render(); window.scrollTo(0, 0);
