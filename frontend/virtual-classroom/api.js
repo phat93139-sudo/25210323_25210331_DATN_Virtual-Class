@@ -61,6 +61,10 @@ export async function lopCuaToi() {
     return await ApiRequest('/lop/cua-toi');
 }
 
+export async function xemLop(maLop) {
+    return await ApiRequest(`/lop/${maLop}`);
+}
+
 export async function taoLop(tenLop) {
     return await ApiRequest('/lop/', {
         method: 'POST',

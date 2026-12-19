@@ -4,7 +4,7 @@ import * as screens from './screens.js';
 import { avatarStudio, currentRecording, recordingClass, recordingLibrary, recordingList, recordingPlayer, recordingTime } from './student-tools.js';
 import { readGroupFile, groupTemplate } from './group-import.js';
 import { mountWhiteboard } from './whiteboard.js';
-import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, thamGiaLop } from './api.js';
+import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, thamGiaLop, xemLop } from './api.js';
 
 const root = document.getElementById('virtual-app');
 const STORE = 'uit-virtual-classroom-demo-v1';
@@ -27,6 +27,7 @@ const now = () => new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minu
 const teacherName = 'ThS. Nguyễn Ngọc Hân';
 function toast(message) { document.getElementById('demo-toast')?.remove(); const el = document.createElement('div'); el.id = 'demo-toast'; el.className = 'toast'; el.role = 'status'; el.textContent = message; document.body.append(el); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.remove(), 4500) }
 function go(target) { if (route === target) render(); else location.hash = '/' + target }
+
 async function loadLop() {
     try {
         state.classes = await lopCuaToi();
@@ -36,6 +37,18 @@ async function loadLop() {
     }
     render();
 }
+
+async function loadChiTiet(){
+    const ma = new URLSearchParams(location.hash.split('?')[1]).get('ma');
+    state.classDetail = null;
+    try{
+        state.classDetail = await xemLop(ma);
+    }catch(err){
+        toast(err.message);
+    }
+    render();
+}
+
 function download(name, content, type = 'text/plain;charset=utf-8') { const blob = content instanceof Blob ? content : new Blob([content], { type }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000) }
 function dialog(title, body, onSubmit = null) {
     const oldFocus = document.activeElement;
@@ -69,6 +82,7 @@ function render() {
     else if (route === 'teacher') html = screens.teacherDashboard(c);
     else if (route === 'classes') html = screens.classes(c);
     else if (route === 'my-classes') html = screens.myClasses(c);
+    else if(route === 'class-detail') html = screens.classDetail(c);
     else if (route === 'monitor') html = screens.monitor(c);
     else if (route === 'attendance') html = screens.attendance(c);
     else if (route === 'quiz-editor') html = screens.quizEditor(c);
@@ -139,6 +153,7 @@ function routeChanged() {
     if (route === 'ended') state.sessionEnded = true;
     if (route === 'classes') loadLop();
     if (route === 'my-classes') loadLop();
+    if(route === 'class-detail') loadChiTiet();
     if (route === 'student') loadLop();
     if (route === 'teacher') loadLop();
     render(); window.scrollTo(0, 0);

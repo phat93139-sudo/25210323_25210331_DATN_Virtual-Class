@@ -97,9 +97,10 @@ export function myClasses(ctx){
     const list = ds.length ===0 
     ? `<div class="notice">Bạn chưa có lớp nào.</div>`
     : `<div class="grid3">${ds.map(lop => `
-        <section class="card class-card" data-search="${esc(lop.ten_lop)}">
+        <a href='#/class-detail?ma=${esc(lop.ma_lop)}' 
+        class="card class-card" data-search="${esc(lop.ten_lop)}">
             <h2>${esc(lop.ten_lop)}</h2>
-        </section>`).join('')}</div>`;
+        </a>`).join('')}</div>`;
 
     const nut = b('Nhập mã mời', 'join-class', 'primary', 'plus')
 
@@ -107,6 +108,15 @@ export function myClasses(ctx){
 
 }
     
+export function classDetail(ctx){
+    const lop = ctx.state.classDetail;
+    if(!lop) return shell(ctx, 'Chi tiết lớp', '<div class ="notice">Đang tải</div>');
+    return shell(ctx, esc(lop.ten_lop), `
+        <section class="card">
+            <p>Mã lớp: <b>${esc(lop.ma_lop)}</b></p>
+            <p>Ngày tạo: ${esc(lop.tao_luc)}</p>
+            <a href="#/my-classes">Quay lại danh sách lớp</a></section>`);
+}
 
 export function monitor(ctx) { return shell(ctx, 'Theo dõi lớp học · IT003.P12', `<div class="grid4">${[['28/30', 'Có mặt', ''], ['2/30', 'Vắng', '#8b97ab'], ['3', 'Giơ tay', '#d99908'], ['1', 'Cần chú ý', '#e36348']].map(([v, l, c]) => card('', `<div class="stat-value" style="color:${c}">${v}</div><div class="stat-label">${l}</div>`)).join('')}</div><div class="dashboard-grid">${card('Sơ đồ chỗ ngồi', `<div class="board-label">Bảng · Màn hình</div><div class="seat-grid">${students.map((s, i) => `<button class="seat ${[3, 11].includes(i) ? 'raised' : i === 12 ? 'attention' : i >= 28 ? 'absent' : ''}" data-action="inspect-student:${s.id}" title="${esc(s.name)}">${avatar(s, 'small')}<span>${esc(s.short.split(' ').at(-1))}</span></button>`).join('')}</div>`, `<div class="row wrap">${pill('Đang nghe', 'blue')}${pill('Ghi chép', 'purple')}${pill('Giơ tay', 'amber')}${pill('Cần chú ý', 'red')}${pill('Vắng mặt')}</div>`)}${card('Tham gia theo thời gian', bars())}</div><div class="grid3">${card('Gợi ý', '<div class="notice warning"><strong>Huỳnh Hoàng Nam</strong><p style="font-size:12px">Không tương tác 12 phút. Có thể gửi câu hỏi nhẹ nhàng.</p></div><p class="muted" style="font-size:12px;margin-top:16px">3 bạn giơ tay</p>')}</div>`, 'Trạng thái là tín hiệu tương tác trên giao diện, không phải đánh giá học viên', `${link('Điểm danh buổi này', 'attendance', '', 'check')}${b('Xuất báo cáo', 'export-attendance', '', 'document')}`) }
 
