@@ -9,7 +9,7 @@ import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, t
 const root = document.getElementById('virtual-app');
 const STORE = 'uit-virtual-classroom-demo-v1';
 const fresh = () => ({
-    role: 'student', displayName: 'Thu Hà', email: '23520619@gm.uit.edu.vn', phone: '0912 345 678',
+    role: '', displayName: '', email: '', phone: '', userCode: '',
 
     avatarStyle: 'Kiểu C · Nữ', shirtColor: '#7ba487', hair: 'Bob', glasses: false,
     avatarCategory: 0, hairColor: '#242528', avatarPose: 'Lắng nghe',
@@ -107,6 +107,11 @@ async function loadProfile() {
     state.email = user.ten_dang_nhap;
     try {
         const profile = await getMyProfile(state.role);
+        if(profile.email) 
+            state.email = profile.email;
+        else state.email = user.ten_dang_nhap
+        state.phone = '';
+        if(profile.so_dien_thoai) state.phone = profile.so_dien_thoai;
         state.displayName = profile.ho_ten;
         state.userCode = state.role === 'teacher' ? profile.ma_giao_vien : profile.ma_sinh_vien;
     } catch (err) {
@@ -472,6 +477,9 @@ root.addEventListener('submit', async e => {
     const error = form.querySelector('.form-error'); if (error) error.textContent = '';
     try {
         if (name === 'login') {
+            const username = String(data.get('username')).trim();
+            if(!username) throw Error('Tên đăng nhập không được để trống !!!');
+            const password = String(data.get('password'));
             await login(username, password);
             await loadProfile();
             go(state.role);
