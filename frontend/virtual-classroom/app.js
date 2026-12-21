@@ -40,11 +40,11 @@ async function loadLop() {
 
 async function loadChiTiet(){
     const ma = new URLSearchParams(location.hash.split('?')[1]).get('ma');
-    state.classDetail = null;
+    state.classDetail = null; state.classDetailError = '';
     try{
         state.classDetail = await xemLop(ma);
     }catch(err){
-        toast(err.message);
+        state.classDetailError = err.message;
     }
     render();
 }

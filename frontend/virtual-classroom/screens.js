@@ -110,10 +110,16 @@ export function myClasses(ctx){
     
 export function classDetail(ctx){
     const lop = ctx.state.classDetail;
-    if(!lop) return shell(ctx, 'Chi tiết lớp', '<div class ="notice">Đang tải</div>');
+
+    if (ctx.state.classDetailError)
+        return shell(ctx, 'Chi tiết lớp', `<div class="notice">${esc(ctx.state.classDetailError)}</div>
+                                           <a href="#/my-classes">Quay lại danh sách lớp</a>`
+        );
+
+    if(!lop) return shell(ctx, 'Chi tiết lớp', '<div class="notice">Đang tải</div>');
     return shell(ctx, esc(lop.ten_lop), `
         <section class="card">
-            <p>Mã lớp: <b>${esc(lop.ma_lop)}</b></p>
+            <p>Mã mời: <b>${esc(lop.ma_moi)}</b></p>
             <p>Ngày tạo: ${esc(lop.tao_luc)}</p>
             <a href="#/my-classes">Quay lại danh sách lớp</a></section>`);
 }
