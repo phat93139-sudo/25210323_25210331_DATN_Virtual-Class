@@ -53,6 +53,14 @@ export async function getMyProfile(role) {
     return await ApiRequest(path);
 }
 
+export function getCurrentUser() {
+    try {
+        return JSON.parse(localStorage.getItem('virtualClassUser'));
+    } catch {
+        return null;
+    }
+}
+
 export function isLoggedIn(){
     return localStorage.getItem('virtualClassUser') !== null;
 }
@@ -78,5 +86,16 @@ export async function thamGiaLop(maMoi) {
     return await ApiRequest('/lop/tham-gia', {
         method: 'POST',
         body: JSON.stringify({ ma_moi: maMoi }),
+    });
+}
+
+export async function layAvatar() {
+    return await ApiRequest('/avatar/me')
+}
+
+export async function luuAvatar(avatar) {
+    return await ApiRequest('/avatar/me', {
+        method: 'PUT',
+        body: JSON.stringify(avatar)
     });
 }

@@ -35,15 +35,22 @@ export const recordingChapters=[
 
 export const avatarCategories=['Tất cả','Sinh viên UIT','Đồng phục & Phong cách','Giảng viên','Robot & Mascot UIT'];
 export const avatarPresets=[
- {name:'Kiểu A · Nam sinh viên C++',title:'Kiểu A · Nam sinh viên UIT',tag:'Nam sinh',categories:[1,2],position:58.9},
- {name:'Kiểu B · Nữ kính',title:'Kiểu B · Nữ sinh viên UIT',tag:'Nữ sinh',categories:[1,2],position:76.7},
- {name:'Kiểu C · Nữ',title:'Kiểu C · Nữ sinh viên UIT',tag:'Nữ sinh',categories:[1,2],position:94.6},
- {name:'Lớp trưởng',title:'Kiểu E · Lớp trưởng',tag:'Lớp trưởng',categories:[1,2],position:23.1},
- {name:'Nhóm trưởng',title:'Kiểu F · Nhóm trưởng',tag:'Nhóm trưởng',categories:[1,2],position:41},
- {name:'Giảng viên',title:'Giảng viên nữ UIT',tag:'Giảng viên',categories:[3],position:5.4},
- {name:'Kiểu D',title:'Kiểu D · Nữ sinh viên UIT',tag:'Nữ sinh',categories:[1,2]},
+    { name: 'Kiểu A · Nam sinh viên C++', title: 'Kiểu A · Nam sinh viên UIT', tag: 'Nam sinh', categories: [1, 2], position: 58.9, model:'student_base' },
+ {name:'Kiểu B · Nữ kính',title:'Kiểu B · Nữ sinh viên UIT',tag:'Nữ sinh',categories:[1,2],position:76.7,model:'student_female'},
+ {name:'Kiểu C · Nữ',title:'Kiểu C · Nữ sinh viên UIT',tag:'Nữ sinh',categories:[1,2],position:94.6,model:'student_female'},
+ {name:'Lớp trưởng',title:'Kiểu E · Lớp trưởng',tag:'Lớp trưởng',categories:[1,2],position:23.1,model:'student_base'},
+ {name:'Nhóm trưởng',title:'Kiểu F · Nhóm trưởng',tag:'Nhóm trưởng',categories:[1,2],position:41,model:'student_base'},
+ {name:'Giảng viên',title:'Giảng viên nữ UIT',tag:'Giảng viên',categories:[3],position:5.4,model:'teacher'},
+ {name:'Kiểu D',title:'Kiểu D · Nữ sinh viên UIT',tag:'Nữ sinh',categories:[1,2],model:'student_female'},
  {name:'Trợ lý lớp học',title:'Trợ lý lớp học UIT',tag:'Robot',categories:[4]}
 ];
+export const hairIds = {
+    'Tóc ngắn': 'hair_short', 'Bob': 'hair_bob', 'Ngang vai': 'hair_shoulder',
+    'Tóc dài': 'hair_long', 'Đuôi ngựa': 'hair_ponytail', 'Hai bên': 'hair_twintails',
+    'Mái bằng': 'hair_straightbangs', 'Mái lệch': 'hair_sidebangs', 'Nam ngắn': 'hair_maleshort',
+    'Layer': 'hair_layered', 'Xoăn': 'hair_curly', 'Hai mái': 'hair_curtaintwopart',
+    'Vuốt ngược': 'hair_slickback', 'Nam rẽ ngôi': 'hair_malesidepart'
+};
 export const avatarHair=['Tóc ngắn','Bob','Ngang vai','Tóc dài','Đuôi ngựa','Hai bên','Mái bằng','Mái lệch','Nam ngắn','Layer','Xoăn','Hai mái','Vuốt ngược','Nam rẽ ngôi'];
 export const hairColors=['#242528','#453024','#8b603e','#e6c15d','#e4eaf5','#c83e48','#9299a8','#ee749c','#3677ed','#ab7bec'];
 export const insertCode=`Node* insert(Node* root, int key) {

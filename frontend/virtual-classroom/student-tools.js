@@ -32,12 +32,13 @@ export function avatarStudio({state:s}){
     </section>
    </div>
    <aside class="studio-settings">
-    <h2>Tùy biến tóc & ngoại hình 3D Pixel</h2><p>Đồng phục sinh viên UIT · Phan Thu Hà (23520619)</p>
+    <h2>Tùy biến tóc & ngoại hình 3D Pixel</h2><p>Đồng phục sinh viên UIT · ${esc(s.displayName)}</p>
     <h3>Kiểu tóc</h3><div class="studio-hair">${avatarHair.map(h=>b(esc(h),'avatar-hair:'+h,s.hair===h?'small active':'small','',`aria-pressed="${s.hair===h}"`)).join('')}</div>
     <h3>Màu tóc</h3><div class="studio-colors">${hairColors.map((color,i)=>b('','hair-color:'+color,'color-choice '+(s.hairColor===color?'selected':''),'',`style="--choice:${color}" aria-label="Màu tóc ${i+1}" aria-pressed="${s.hairColor===color}"`)).join('')}</div>
     <h3>Phụ kiện kính mắt</h3>${toggle('avatar-glasses',s.glasses,'Kính cận sinh viên UIT')}
     <label class="field"><span>Tư thế ngồi học mặc định</span><select name="avatar-pose">${['Lắng nghe','Ghi chép','Thảo luận'].map(p=>`<option ${s.avatarPose===p?'selected':''}>${p}</option>`).join('')}</select></label>
-    <div class="studio-note">${icon('info')}<span>Tùy chọn được lưu trong phiên này. Ảnh xem trước giữ nguyên trang phục và kiểu tóc của mẫu.</span></div>
+    <div class="studio-note">${icon('info')}<span>Bấm "Lưu avatar" để cập nhật.</span></div>
+    ${b('Lưu avatar', 'save-avatar', 'primary wide')}
     ${link('Tiếp tục vào lớp học','prepare','ghost wide','enter')}
    </aside>
   </div>

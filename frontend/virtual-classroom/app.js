@@ -1,16 +1,67 @@
-import { frames, extraRoutes, teacherRoutes, students, defaultGroups, classMessages, groupMessages, initialTasks, topics, quickTemplates, avatarPresets, recordings, slides } from './data.js';
+import { frames, extraRoutes, teacherRoutes, students, defaultGroups, classMessages, groupMessages, initialTasks, topics, quickTemplates, avatarPresets, recordings, slides, hairIds } from './data.js';
 import { esc, button as b, field } from './ui.js';
 import * as screens from './screens.js';
 import { avatarStudio, currentRecording, recordingClass, recordingLibrary, recordingList, recordingPlayer, recordingTime } from './student-tools.js';
 import { readGroupFile, groupTemplate } from './group-import.js';
 import { mountWhiteboard } from './whiteboard.js';
-import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, thamGiaLop, xemLop } from './api.js';
+import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, thamGiaLop, xemLop, getCurrentUser, layAvatar, luuAvatar } from './api.js';
 
 const root = document.getElementById('virtual-app');
 const STORE = 'uit-virtual-classroom-demo-v1';
 const fresh = () => ({
-    role: 'student', displayName: 'Thu Hà', email: '23520619@gm.uit.edu.vn', phone: '0912 345 678', avatarStyle: 'Kiểu C · Nữ', shirtColor: '#7ba487', hair: 'Bob', glasses: false, reducedMotion: false, micro: false, camOn: false, follow: false, defaultCamera: 0, camera: '2.5d', zoom: 1, pan: 0, handRaised: false, panel: null, nextPanel: null, panelOpen: true, panelForced: false, boardExpanded: false, navCollapsed: false, classFilter: 0, attendanceFilter: 0, attendanceClass: 1, attendance: {}, attendanceConfirmed: false, recording: true, chatLocked: false, classMessages: structuredClone(classMessages), groupMessages: structuredClone(groupMessages), chatDraft: '', teacherNotes: 'Chứng minh tại sao duyệt LNR trên BST luôn thu được danh sách các khóa đã sắp xếp tăng dần. Nhấn mạnh: BST suy biến khi chèn dãy đã sắp xếp → dẫn sang AVL (bài 6).', groupNotes: '• BST dùng cho tra cứu từ điển, chỉ mục CSDL\n• Demo: chèn 10 phần tử, đo số bước tìm\n• Kết luận: cần cây cân bằng', announcementDraft: 'Các nhóm còn 5 phút. Các nhóm chuẩn bị nộp file PDF kết quả thảo luận nhé!', announcements: ['Nhớ mang laptop buổi sau (07/11)', 'Slide bài 5 đã cập nhật (04/11)'], groupMethod: 'random', groupCount: 6, groupMinutes: 15, groups: defaultGroups(), importErrors: [], imported: false, currentGroup: 1, inGroup: false, groupEnd: null, recallSeconds: null, recallOrigin: 'groups-monitor', helpRequested: false, tasks: structuredClone(initialTasks), taskFilter: 'all', taskFormOpen: false, taskDraft: {}, files: [{ name: 'BST_ung_dung.pdf', size: '1.2 MB', owner: 'Minh', time: '08:41', selected: true }, { name: 'demo_insert.cpp', size: '4 KB', owner: 'An', time: '08:47', selected: true }, { name: 'so_do_chen.png', size: '380 KB', owner: 'Lan', time: '08:52', selected: true }], uploadErrors: [], submissionNote: 'Nhóm em trình bày 3 ứng dụng và demo chèn 10 phần tử. Demo nằm trong demo_insert.cpp.', submitting: false, submitted: false, submittedAt: null, drawTool: 'pen', drawColor: '#2f6bff', drawSize: 3, drawHistory: [], quizMode: 'ai', quizDoc: { name: 'TaiLieu_CayNhiPhanTimKiem_BST.pdf', size: '2.4 MB', pages: 12, words: 1850 }, quizDocError: '', quizLevel: 1, quizGenerating: false, quizTitle: 'Kiểm tra nhanh · BST', quizQuestion: 'Duyệt trung thứ tự (LNR) cây BST chứa {50, 30, 70, 20, 40} cho kết quả nào?', quizOptions: ['50 30 20 40 70', '20 30 40 50 70', '20 40 30 70 50', '70 50 40 30 20'], quizCorrect: 1, quizDuration: 45, quizSeconds: 32, quizIndex: 0, quizAnswered: false, answer: null, loadingProgress: 64, fallback2D: false, sessionEnded: false, slideIndex: 7, presenterTab: 'slide', presenterPanel: true, hideThumbs: false, presentRequest: 'pending', activeConversation: null, convFilter: 'all', infoOpen: true, readConversations: [], threads: {}, dmDraft: '', graded: [],
+    role: 'student', displayName: 'Thu Hà', email: '23520619@gm.uit.edu.vn', phone: '0912 345 678',
+
+    avatarStyle: 'Kiểu C · Nữ', shirtColor: '#7ba487', hair: 'Bob', glasses: false,
     avatarCategory: 0, hairColor: '#242528', avatarPose: 'Lắng nghe',
+
+    reducedMotion: false,
+
+    micro: false,
+
+    camOn: false, follow: false, defaultCamera: 0, camera: '2.5d', zoom: 1, pan: 0,
+
+    handRaised: false,
+
+    panel: null, nextPanel: null, panelOpen: true, panelForced: false,
+
+    boardExpanded: false,
+
+    navCollapsed: false, classFilter: 0, attendanceFilter: 0, attendanceClass: 1, attendance: {}, attendanceConfirmed: false, recording: true,
+
+    chatLocked: false, classMessages: structuredClone(classMessages), groupMessages: structuredClone(groupMessages), chatDraft: '',
+
+    teacherNotes: 'Chứng minh tại sao duyệt LNR trên BST luôn thu được danh sách các khóa đã sắp xếp tăng dần. Nhấn mạnh: BST suy biến khi chèn dãy đã sắp xếp → dẫn sang AVL (bài 6).',
+    groupNotes: '• BST dùng cho tra cứu từ điển, chỉ mục CSDL\n• Demo: chèn 10 phần tử, đo số bước tìm\n• Kết luận: cần cây cân bằng',
+
+    announcementDraft: 'Các nhóm còn 5 phút. Các nhóm chuẩn bị nộp file PDF kết quả thảo luận nhé!',
+    announcements: ['Nhớ mang laptop buổi sau (07/11)', 'Slide bài 5 đã cập nhật (04/11)'],
+
+    groupMethod: 'random', groupCount: 6, groupMinutes: 15, groups: defaultGroups(),
+
+    importErrors: [], imported: false,
+
+    currentGroup: 1, inGroup: false, groupEnd: null,
+
+    recallSeconds: null, recallOrigin: 'groups-monitor',
+
+    helpRequested: false, tasks: structuredClone(initialTasks), taskFilter: 'all', taskFormOpen: false, taskDraft: {},
+
+    files: [{ name: 'BST_ung_dung.pdf', size: '1.2 MB', owner: 'Minh', time: '08:41', selected: true },
+        { name: 'demo_insert.cpp', size: '4 KB', owner: 'An', time: '08:47', selected: true }, {
+            name: 'so_do_chen.png', size: '380 KB', owner: 'Lan',
+            time: '08:52', selected: true
+        }], uploadErrors: [],
+
+    submissionNote: 'Nhóm em trình bày 3 ứng dụng và demo chèn 10 phần tử. Demo nằm trong demo_insert.cpp.', submitting: false, submitted: false, submittedAt: null,
+
+    drawTool: 'pen', drawColor: '#2f6bff', drawSize: 3, drawHistory: [], quizMode: 'ai',
+
+    quizDoc: { name: 'TaiLieu_CayNhiPhanTimKiem_BST.pdf', size: '2.4 MB', pages: 12, words: 1850 }, quizDocError: '', quizLevel: 1, quizGenerating: false,
+    quizTitle: 'Kiểm tra nhanh · BST', quizQuestion: 'Duyệt trung thứ tự (LNR) cây BST chứa {50, 30, 70, 20, 40} cho kết quả nào?',
+    quizOptions: ['50 30 20 40 70', '20 30 40 50 70', '20 40 30 70 50', '70 50 40 30 20'], quizCorrect: 1, quizDuration: 45, quizSeconds: 32, quizIndex: 0,
+    quizAnswered: false, answer: null, loadingProgress: 64, fallback2D: false, sessionEnded: false, slideIndex: 7, presenterTab: 'slide',
+    presenterPanel: true, hideThumbs: false, presentRequest: 'pending', activeConversation: null, convFilter: 'all', infoOpen: true, readConversations: [],
+    threads: {}, dmDraft: '', graded: [],
     recordingClass: 'IT003.P12', recordingId: 10, recordingPosition: 0, recordingPlaying: false, recordingSpeed: 1, recordingMuted: false,
     studentSlideIndex: 7, studentSlideFollow: true, studentSlideZoom: 100, studentSlideThumbs: true, studentSlideReturn: 'classroom'
 });
@@ -46,6 +97,34 @@ async function loadChiTiet(){
     }catch(err){
         state.classDetailError = err.message;
     }
+    render();
+}
+
+async function loadProfile() {
+    const user = getCurrentUser();
+    if (!user) return;
+    state.role = user.vai_tro === 'GIAO_VIEN' ? 'teacher' : 'student';
+    state.email = user.ten_dang_nhap;
+    try {
+        const profile = await getMyProfile(state.role);
+        state.displayName = profile.ho_ten;
+        state.userCode = state.role === 'teacher' ? profile.ma_giao_vien : profile.ma_sinh_vien;
+    } catch (err) {
+        toast(err.message);
+    }
+}
+
+async function loadAvatar() {
+    try {
+        const avt = await layAvatar();
+        const preset = avatarPresets.find(p => p.name === state.avatarStyle && p.model === avt.mau_nhan_vat) ||
+                       avatarPresets.find(p => p.model === avt.mau_nhan_vat);
+        if (preset) state.avatarStyle = preset.name;
+        const hairName = Object.keys(hairIds).find(name => hairIds[name] === avt.kieu_toc);
+        if (hairName) state.hair = hairName;
+        state.hairColor = avt.mau_toc;
+        state.glasses = avt.deo_kinh;
+    } catch (err) {}
     render();
 }
 
@@ -156,6 +235,7 @@ function routeChanged() {
     if(route === 'class-detail') loadChiTiet();
     if (route === 'student') loadLop();
     if (route === 'teacher') loadLop();
+    if (route === 'avatar-studio') loadAvatar();
     render(); window.scrollTo(0, 0);
 }
 
@@ -207,6 +287,21 @@ async function action(command, element) {
         case 'avatar-hair': state.hair = value; render(); break;
         case 'hair-color': state.hairColor = value; render(); break;
         case 'shirt': state.shirtColor = value; render(); break;
+        case 'save-avatar': {
+            const preset = avatarPresets.find(p => p.name === state.avatarStyle)
+            if (!preset?.model) { toast('Không thể lưu nhân vật.'); break; }
+            try {
+                await luuAvatar({
+                    mau_nhan_vat: preset.model,
+                    kieu_toc: hairIds[state.hair] ?? null,
+                    mau_toc: state.hairColor,
+                    deo_kinh: state.glasses,
+                });
+                toast('Đã lưu!');
+            } catch (err) {
+                toast(err.message);
+            }
+        } break;
         case 'enter-room': returnAfterLoading = state.defaultCamera === 1 ? 'fpp' : 'classroom'; state.loadingProgress = 64; state.inGroup = false; state.sessionEnded = false; go('loading'); break;
         case 'complete-loading': go(returnAfterLoading); break;
         case 'open-class': state.classCode = 'IT003.P' + value; state.sessionEnded = false; state.inGroup = false; go('controls'); toast(`Đã mở buổi IT003.P${value} trong demo.`); break;
@@ -377,14 +472,8 @@ root.addEventListener('submit', async e => {
     const error = form.querySelector('.form-error'); if (error) error.textContent = '';
     try {
         if (name === 'login') {
-            const username = String(data.get('username')).trim(), password = String(data.get('password'));
-            if (!username) throw Error('Nhập MSSV hoặc email trường.');
-            const user = await login(username, password);
-            state.role = user.vai_tro === 'GIAO_VIEN' ? 'teacher' : 'student';
-            state.email = user.ten_dang_nhap;
-            const profile = await getMyProfile(state.role);
-            state.displayName = profile.ho_ten;
-            state.userCode = state.role === 'teacher' ? profile.ma_giao_vien : profile.ma_sinh_vien;
+            await login(username, password);
+            await loadProfile();
             go(state.role);
         } else if (name === 'register') {
             const password = String(data.get('password'));
@@ -538,4 +627,10 @@ tick = setInterval(() => {
     if (route === 'recall' && state.recallSeconds !== null) { state.recallSeconds--; if (state.recallSeconds <= 0) { state.recallSeconds = null; state.inGroup = false; state.groupEnd = null; state.camera = '2.5d'; go('controls'); toast('Các nhóm đã quay về lớp chính trong demo.') } else render() }
     if (route === 'quiz' && !state.quizAnswered && state.quizSeconds > 0) { state.quizSeconds--; const counter = root.querySelector('.quiz-timer'); if (counter) counter.textContent = state.quizSeconds; if (state.quizSeconds === 0) { state.quizAnswered = true; document.getElementById('quiz-feedback').innerHTML = '<div class="notice warning">Đã hết thời gian trả lời trong demo.</div>'; root.querySelector('[data-form=quiz] button[type=submit]').textContent = 'Câu tiếp theo' } }
 }, 1000);
-routeChanged();
+
+async function khoiDong() {
+    await loadProfile();
+    routeChanged();
+}
+
+khoiDong();
