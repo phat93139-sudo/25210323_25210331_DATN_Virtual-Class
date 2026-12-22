@@ -12,6 +12,13 @@ class LopResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     ma_lop: str
     ten_lop: str
+    ten_giao_vien: str = ""
     ma_giao_vien: str
     ma_moi: str
     tao_luc: str
+
+class TVResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    ma_sinh_vien: str
+    ho_ten: str = ""
+    tham_gia_luc: str

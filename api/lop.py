@@ -4,8 +4,10 @@ import uuid
 
 from fastapi import APIRouter, HTTPException
 from api.dependencies import CurrentUser, DbSession, commit_changes, lay_giang_vien, lay_sinh_vien
+from models.giangvien import GiangVien
+from models.sinhvien import SinhVien
 from models.lop import Lop, ThanhVienLop
-from schemas.lop import LopCreate, LopResponse, ThamGiaLop
+from schemas.lop import LopCreate, LopResponse, TVResponse, ThamGiaLop
 
 router = APIRouter(prefix="/lop", tags=["Lớp học"])
 
@@ -25,23 +27,26 @@ def tao_lop(payload: LopCreate, db: DbSession, user: CurrentUser):
         ma_lop="LOP_" + uuid.uuid4().hex,
         ten_lop=payload.ten_lop,
         ma_giao_vien=gv.ma_giao_vien,
+        
         ma_moi=sinh_ma_moi(db)
     )
     db.add(lop)
     commit_changes(db)
     db.refresh(lop)
-    return lop
+    return lop_response(lop, db)
 
 
 @router.get("/cua-toi",response_model=list[LopResponse])
 def lop_cua_toi(db: DbSession, user:CurrentUser):
     if user.vai_tro == "GIAO_VIEN":
         gv = lay_giang_vien(db, user)
-        return db.query(Lop).filter_by(ma_giao_vien=gv.ma_giao_vien).all()
+        dsLop = db.query(Lop).filter_by(ma_giao_vien=gv.ma_giao_vien).all()
+        return [lop_response(l, db) for l in dsLop]
     
     else: 
         sv = lay_sinh_vien(db, user)
-        return db.query(Lop).join(ThanhVienLop, ThanhVienLop.ma_lop == Lop.ma_lop).filter(ThanhVienLop.ma_sinh_vien == sv.ma_sinh_vien).all()
+        dsLop = db.query(Lop).join(ThanhVienLop, ThanhVienLop.ma_lop == Lop.ma_lop).filter(ThanhVienLop.ma_sinh_vien == sv.ma_sinh_vien).all()
+        return [lop_response(l, db) for l in dsLop]
 
 @router.post("/tham-gia", response_model=LopResponse, status_code=201)
 def tham_gia_lop(payload: ThamGiaLop, db: DbSession, user: CurrentUser):
@@ -55,23 +60,84 @@ def tham_gia_lop(payload: ThamGiaLop, db: DbSession, user: CurrentUser):
     tvl = ThanhVienLop(ma_lop=lop.ma_lop, ma_sinh_vien=sv.ma_sinh_vien)
     db.add(tvl)
     commit_changes(db)
+    return lop_response(lop, db)
+
+def canView(ma_lop: str, db: DbSession, user: CurrentUser):
+    lop = db.get(Lop, ma_lop)
+
+    if lop is None: raise HTTPException(404, "Không tìm thấy lớp")
+
+    if user.vai_tro == "GIAO_VIEN":
+        gv = lay_giang_vien(db, user)
+        if lop.ma_giao_vien != gv.ma_giao_vien:
+            raise HTTPException(403, "Bạn không giảng dạy lớp này")
+    
+    if user.vai_tro == "SINH_VIEN":
+        sv = lay_sinh_vien(db, user)
+        if db.get(ThanhVienLop, (lop.ma_lop, sv.ma_sinh_vien)) is None:
+            raise HTTPException(403, "Bạn không thuộc lớp này")
+    return lop
+
+def teacherClass(ma_lop: str, db: DbSession, user: CurrentUser):
+    if user.vai_tro != "GIAO_VIEN": 
+        raise HTTPException(403, "Chỉ giảng viên mới thực hiện được thao tác này")
+    gv = lay_giang_vien(db ,user)
+    lop = db.get(Lop, ma_lop)
+    
+    if lop is None: 
+        raise HTTPException(404, "Không tìm thấy lớp")
+
+    if lop.ma_giao_vien != gv.ma_giao_vien:
+        raise HTTPException(403, "Bạn không giảng dạy lớp này")
     return lop
 
 @router.get("/{ma_lop}", response_model=LopResponse)
 def xem_lop(ma_lop: str, db: DbSession, user: CurrentUser):
-    lop = db.get(Lop, ma_lop)
+    lop = canView(ma_lop, db, user)
+    return lop_response(lop, db)
 
-    if lop is None:
-        raise HTTPException(404, "Không tìm thấy lớp")
+@router.get("/{ma_lop}/thanh-vien", response_model=list[TVResponse])
+def DsThanhVien(ma_lop: str, db: DbSession, user: CurrentUser):
+    lop = canView(ma_lop, db, user)
+    ds = db.query(ThanhVienLop).filter_by(ma_lop=lop.ma_lop).all()
+    return [TV_response(l, db) for l in ds]
 
-    if user.vai_tro == "GIAO_VIEN":
-        gv = lay_giang_vien(db, user)
-        if lop.ma_giao_vien == gv.ma_giao_vien:
-            return lop
-        else: raise HTTPException(403, "Thầy/Cô không giảng dạy lớp này")
+@router.delete("/{ma_lop}/thanh-vien/{ma_sinh_vien}")
+def xoaSVien(ma_lop: str, ma_sinh_vien: str, db: DbSession, user: CurrentUser):
+    lop = teacherClass(ma_lop, db, user)
+    sv = db.get(ThanhVienLop, (lop.ma_lop, ma_sinh_vien))
+    if sv is None:
+        raise HTTPException(404, "Sinh viên không thuộc lớp này")
+    db.delete(sv)
+    commit_changes(db)
+    return {"message": "Đã xóa sinh viên"}
 
-    if user.vai_tro == "SINH_VIEN":
-        sv = lay_sinh_vien(db, user)
-        if db.get(ThanhVienLop, (lop.ma_lop, sv.ma_sinh_vien)) is not None:
-            return lop
-        else: raise HTTPException(403, "Bạn không thuộc lớp này")    
+@router.delete("/{ma_lop}/roi-lop")
+def leaveRoom(ma_lop: str, db: DbSession, user: CurrentUser):
+    sv = lay_sinh_vien(db, user)
+    tv = db.get(ThanhVienLop, (ma_lop, sv.ma_sinh_vien))
+
+    if tv is None: raise HTTPException(404, "Bạn không thuộc lớp này")
+    db.delete(tv)
+    commit_changes(db)
+    return {"message": "Đã rời khỏi lớp"}
+
+@router.post("/{ma_lop}", response_model=LopResponse)
+def changeName(ma_lop: str, db: DbSession, user: CurrentUser)
+
+def lop_response(lop: Lop, db: DbSession) -> LopResponse:
+    gv = db.get(GiangVien, lop.ma_giao_vien)
+    response = LopResponse.model_validate(lop)
+    response.ten_giao_vien = ""
+    if gv: 
+        response.ten_giao_vien = gv.ho_ten
+    return response
+
+def TV_response(tv: ThanhVienLop, db: DbSession) -> TVResponse:
+    sv = db.get(SinhVien, tv.ma_sinh_vien)
+    response = TVResponse.model_validate(tv)
+    response.ho_ten = ""
+    if sv:
+        response.ho_ten = sv.ho_ten
+    return response
+ 

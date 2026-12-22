@@ -216,7 +216,7 @@ function routeChanged() {
     const user = getCurrentUser();
     if (user) {
         const isTeacher = user.vai_tro === 'GIAO_VIEN'
-        studentOnly = ['student', 'prepare', 'profile', 'avatar-studio', 'tasks',
+        const studentOnly = ['student', 'prepare', 'profile', 'avatar-studio', 'tasks',
             'submission', 'empty', 'messages', 'recordings', 'recording-list',
             'recording-player', 'student-slides', 'schedule', 'student-quiz', 'my-classes'];
         if (!isTeacher && teacherRoutes.includes(next)) next = 'student';
