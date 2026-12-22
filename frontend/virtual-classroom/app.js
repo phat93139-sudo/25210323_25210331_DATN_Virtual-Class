@@ -47,10 +47,10 @@ const fresh = () => ({
     helpRequested: false, tasks: structuredClone(initialTasks), taskFilter: 'all', taskFormOpen: false, taskDraft: {},
 
     files: [{ name: 'BST_ung_dung.pdf', size: '1.2 MB', owner: 'Minh', time: '08:41', selected: true },
-        { name: 'demo_insert.cpp', size: '4 KB', owner: 'An', time: '08:47', selected: true }, {
-            name: 'so_do_chen.png', size: '380 KB', owner: 'Lan',
-            time: '08:52', selected: true
-        }], uploadErrors: [],
+    { name: 'demo_insert.cpp', size: '4 KB', owner: 'An', time: '08:47', selected: true }, {
+        name: 'so_do_chen.png', size: '380 KB', owner: 'Lan',
+        time: '08:52', selected: true
+    }], uploadErrors: [],
 
     submissionNote: 'Nhóm em trình bày 3 ứng dụng và demo chèn 10 phần tử. Demo nằm trong demo_insert.cpp.', submitting: false, submitted: false, submittedAt: null,
 
@@ -89,12 +89,12 @@ async function loadLop() {
     render();
 }
 
-async function loadChiTiet(){
+async function loadChiTiet() {
     const ma = new URLSearchParams(location.hash.split('?')[1]).get('ma');
     state.classDetail = null; state.classDetailError = '';
-    try{
+    try {
         state.classDetail = await xemLop(ma);
-    }catch(err){
+    } catch (err) {
         state.classDetailError = err.message;
     }
     render();
@@ -107,11 +107,11 @@ async function loadProfile() {
     state.email = user.ten_dang_nhap;
     try {
         const profile = await getMyProfile(state.role);
-        if(profile.email) 
+        if (profile.email)
             state.email = profile.email;
         else state.email = user.ten_dang_nhap
         state.phone = '';
-        if(profile.so_dien_thoai) state.phone = profile.so_dien_thoai;
+        if (profile.so_dien_thoai) state.phone = profile.so_dien_thoai;
         state.displayName = profile.ho_ten;
         state.userCode = state.role === 'teacher' ? profile.ma_giao_vien : profile.ma_sinh_vien;
     } catch (err) {
@@ -123,13 +123,13 @@ async function loadAvatar() {
     try {
         const avt = await layAvatar();
         const preset = avatarPresets.find(p => p.name === state.avatarStyle && p.model === avt.mau_nhan_vat) ||
-                       avatarPresets.find(p => p.model === avt.mau_nhan_vat);
+            avatarPresets.find(p => p.model === avt.mau_nhan_vat);
         if (preset) state.avatarStyle = preset.name;
         const hairName = Object.keys(hairIds).find(name => hairIds[name] === avt.kieu_toc);
         if (hairName) state.hair = hairName;
         state.hairColor = avt.mau_toc;
         state.glasses = avt.deo_kinh;
-    } catch (err) {}
+    } catch (err) { }
     render();
 }
 
@@ -166,7 +166,7 @@ function render() {
     else if (route === 'teacher') html = screens.teacherDashboard(c);
     else if (route === 'classes') html = screens.classes(c);
     else if (route === 'my-classes') html = screens.myClasses(c);
-    else if(route === 'class-detail') html = screens.classDetail(c);
+    else if (route === 'class-detail') html = screens.classDetail(c);
     else if (route === 'monitor') html = screens.monitor(c);
     else if (route === 'attendance') html = screens.attendance(c);
     else if (route === 'quiz-editor') html = screens.quizEditor(c);
@@ -237,7 +237,7 @@ function routeChanged() {
     if (route === 'ended') state.sessionEnded = true;
     if (route === 'classes') loadLop();
     if (route === 'my-classes') loadLop();
-    if(route === 'class-detail') loadChiTiet();
+    if (route === 'class-detail') loadChiTiet();
     if (route === 'student') loadLop();
     if (route === 'teacher') loadLop();
     if (route === 'avatar-studio') loadAvatar();
@@ -478,7 +478,7 @@ root.addEventListener('submit', async e => {
     try {
         if (name === 'login') {
             const username = String(data.get('username')).trim();
-            if(!username) throw Error('Tên đăng nhập không được để trống !!!');
+            if (!username) throw Error('Tên đăng nhập không được để trống !!!');
             const password = String(data.get('password'));
             await login(username, password);
             await loadProfile();
