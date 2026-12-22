@@ -1,5 +1,4 @@
-const apiOrigin = 'http://127.0.0.1:8000';
-console.log('API Origin:', apiOrigin);
+const apiOrigin = location.protocol === 'file:' ? 'http://127.0.0.1:8000' : location.origin;
 
 export async function ApiRequest(path, options = {}) {
     const headers = { 'Content-Type': 'application/json' };
@@ -7,14 +6,25 @@ export async function ApiRequest(path, options = {}) {
     if (user) headers['Authorization'] = 'Bearer ' + user.access_token;
 
     const response = await fetch(apiOrigin + path, { ...options, headers });
-    const data = await response.json();
+
+    let data = null
+    try {
+        data = await response.json();
+    } catch (err) {}
+    
 
     if (response.status === 401) {
         localStorage.removeItem('virtualClassUser');
         location.hash = '/login';
     }
 
-    if (!response.ok) throw new Error(data.detail);
+    if (!response.ok) {
+        const message = Array.isArray(data?.detail) ? data.detail.map(e => e.msg).join(', ')
+            : typeof data?.detail === 'string' ? data.detail : `Lỗi máy chủ (${response.status})`;
+        const err = new Error(message);
+        err.status = response.status;
+        throw err;
+    }
     return data;
 }
 
@@ -70,7 +80,7 @@ export async function lopCuaToi() {
 }
 
 export async function xemLop(maLop) {
-    return await ApiRequest(`/lop/${maLop}`);
+    return await ApiRequest(`/lop/${encodeURIComponent(maLop)}`);
 }
 
 export async function taoLop(tenLop) {

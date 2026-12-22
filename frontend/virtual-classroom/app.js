@@ -129,7 +129,10 @@ async function loadAvatar() {
         if (hairName) state.hair = hairName;
         state.hairColor = avt.mau_toc;
         state.glasses = avt.deo_kinh;
-    } catch (err) { }
+    } catch (err) {
+        if (err.status !== 404)
+            toast(err.message);
+    }
     render();
 }
 
@@ -209,6 +212,17 @@ function routeChanged() {
     const entry = document.body.dataset.entry || 'login';
     let next = allowed.has(requested) ? requested : entry;
     if (!isLoggedIn() && !['login', 'register', 'forgot'].includes(next)) next = 'login';
+    
+    const user = getCurrentUser();
+    if (user) {
+        const isTeacher = user.vai_tro === 'GIAO_VIEN'
+        studentOnly = ['student', 'prepare', 'profile', 'avatar-studio', 'tasks',
+            'submission', 'empty', 'messages', 'recordings', 'recording-list',
+            'recording-player', 'student-slides', 'schedule', 'student-quiz', 'my-classes'];
+        if (!isTeacher && teacherRoutes.includes(next)) next = 'student';
+        if (isTeacher && studentOnly.includes(next)) next = 'teacher';
+    }
+        
     previousRoute = route || next;
     route = next;
     if (route !== 'recording-player') state.recordingPlaying = false;
@@ -217,8 +231,6 @@ function routeChanged() {
         if (state.studentSlideFollow) state.studentSlideIndex = state.slideIndex;
     }
     state.panel = state.nextPanel; state.nextPanel = null; state.panelForced = false; state.boardExpanded = false; state.panelOpen = true;
-    if (teacherRoutes.includes(route)) state.role = 'teacher';
-    if (['student', 'prepare', 'profile', 'avatar-studio', 'tasks', 'submission', 'empty', 'messages', 'recordings', 'recording-list', 'recording-player', 'student-slides', 'schedule', 'student-quiz', 'my-classes'].includes(route) && teacher()) state.role = 'student';
     if (['group-room', 'group-chat', 'group-presenting', 'tasks', 'submission'].includes(route)) { state.inGroup = true; if (!['group', 'group-board'].includes(state.camera)) state.camera = 'group' }
     if (['classroom', 'fpp', 'board', 'participants', 'chat', 'quiz', 'presenting', 'controls', 'teacher-board'].includes(route)) state.inGroup = false;
     if (['classroom', 'participants', 'chat', 'quiz', 'controls', 'teacher-board'].includes(route)) state.camera = '2.5d';
@@ -274,8 +286,17 @@ function seekRecording(seconds) {
 async function action(command, element) {
     const [key, ...parts] = command.split(':'); const value = parts.join(':');
     switch (key) {
-        case 'role': state.role = value === 'teacher' ? 'teacher' : 'student'; state.sessionEnded = false; go(value === 'teacher' ? 'teacher' : 'student'); break;
-        case 'logout': await logout(); state.role = 'student'; go('login'); break;
+        case 'role':
+            state.role = value === 'teacher' ? 'teacher' : 'student';
+            state.sessionEnded = false;
+            go(value === 'teacher' ? 'teacher' : 'student');
+            break;
+        case 'logout':
+            state = fresh();
+            await logout();
+            sessionStorage.removeItem(STORE);
+            state.role = 'student';
+            go('login'); break;
         case 'sso': toast('Microsoft SSO chưa được kết nối. Bạn có thể dùng form để xem thử demo.'); break;
         case 'notifications': dialog('Thông báo', '<p>Slide bài 5 đã cập nhật.</p><p>Các nhóm chuẩn bị nộp kết quả trước 09:30.</p><p>Nhóm 1 gửi yêu cầu trình chiếu.</p><p class="muted" style="margin-top:14px">Nội dung mẫu trong demo giao diện.</p>'); break;
         case 'reset-demo': stopShare(); state = fresh(); state.screenStream = null; sessionStorage.removeItem(STORE); go('login'); toast('Đã đặt lại kịch bản demo.'); break;
@@ -490,6 +511,7 @@ root.addEventListener('submit', async e => {
             const hoTen = String(data.get('lastName')).trim() + ' ' + String(data.get('firstName')).trim();
             await register(String(data.get('studentId')).trim(), hoTen, String(data.get('email')).trim(), password)
             toast('Đăng ký thành công !')
+            state.email = String(data.get('studentId')).trim();
             go('login');
         } else if (name === 'forgot') {
             const email = String(data.get('email')); state.email = email; document.getElementById('reset-notice').innerHTML = `<div class="notice success">✓ Demo: đã mô phỏng yêu cầu cho ${esc(email)}. Chưa gửi email thật.</div>`;
