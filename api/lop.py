@@ -3,10 +3,8 @@ import string
 import uuid
 
 from fastapi import APIRouter, HTTPException
-from api.dependencies import CurrentUser, DbSession, commit_changes
-from models.giangvien import GiangVien
+from api.dependencies import CurrentUser, DbSession, commit_changes, lay_giang_vien, lay_sinh_vien
 from models.lop import Lop, ThanhVienLop
-from models.sinhvien import SinhVien
 from schemas.lop import LopCreate, LopResponse, ThamGiaLop
 
 router = APIRouter(prefix="/lop", tags=["Lớp học"])
@@ -19,17 +17,6 @@ def sinh_ma_moi(db) -> str:
         if db.query(Lop).filter_by(ma_moi=ma).first() is None:
             return ma
 
-def lay_giang_vien(db, user) -> GiangVien:
-    gv = db.query(GiangVien).filter_by(ma_nguoi_dung=user.ma_nguoi_dung).first()
-    if gv is None:
-        raise HTTPException(403, "Chỉ giảng viên được thao tác.")
-    return gv
-
-def lay_sinh_vien(db, user) -> SinhVien:
-    sv = db.query(SinhVien).filter_by(ma_nguoi_dung=user.ma_nguoi_dung).first()
-    if sv is None:
-        raise HTTPException(403, "Chỉ sinh viên được thao tác.")
-    return sv
 
 @router.post("/", response_model=LopResponse, status_code=201)
 def tao_lop(payload: LopCreate, db: DbSession, user: CurrentUser):

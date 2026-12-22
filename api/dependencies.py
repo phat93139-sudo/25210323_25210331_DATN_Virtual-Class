@@ -5,6 +5,9 @@ from datetime import datetime, timedelta, timezone
 from threading import Lock
 from typing import Annotated, TypeAlias
 
+from models.giangvien import GiangVien
+from models.sinhvien import SinhVien
+
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.exc import IntegrityError, OperationalError
@@ -91,6 +94,18 @@ def current_user(credentials: BearerCredentials, db: DbSession) -> NguoiDung:
 
 CurrentUser: TypeAlias = Annotated[NguoiDung, Depends(current_user)]
 
+
+def lay_giang_vien(db, user) -> GiangVien:
+    gv = db.query(GiangVien).filter_by(ma_nguoi_dung=user.ma_nguoi_dung).first()
+    if gv is None:
+        raise HTTPException(403, "Chỉ giảng viên được thao tác.")
+    return gv
+
+def lay_sinh_vien(db, user) -> SinhVien:
+    sv = db.query(SinhVien).filter_by(ma_nguoi_dung=user.ma_nguoi_dung).first()
+    if sv is None:
+        raise HTTPException(403, "Chỉ sinh viên được thao tác.")
+    return sv
 
 def commit_changes(db: Session, *, flush_only: bool = False):
     try:
