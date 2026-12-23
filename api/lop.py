@@ -122,8 +122,29 @@ def leaveRoom(ma_lop: str, db: DbSession, user: CurrentUser):
     commit_changes(db)
     return {"message": "Đã rời khỏi lớp"}
 
-@router.post("/{ma_lop}", response_model=LopResponse)
-def changeName(ma_lop: str, db: DbSession, user: CurrentUser)
+@router.put("/{ma_lop}", response_model=LopResponse)
+def changeName(ma_lop: str, db: DbSession, user: CurrentUser, payload: LopCreate):
+    lop = teacherClass(ma_lop, db, user)
+    lop.ten_lop = payload.ten_lop
+    commit_changes(db)
+    db.refresh(lop)
+    return lop_response(lop, db)
+
+@router.post("/{ma_lop}/doi-ma-moi", response_model=LopResponse)
+def changeInviteCode(ma_lop: str, db: DbSession, user: CurrentUser):
+    lop = teacherClass(ma_lop, db, user)
+    lop.ma_moi = sinh_ma_moi(db)
+    commit_changes(db)
+    db.refresh(lop)
+    return lop_response(lop, db)
+
+@router.delete("/{ma_lop}")
+def deleteClass(ma_lop: str, db: DbSession, user: CurrentUser):
+    lop = teacherClass(ma_lop, db, user)
+    db.query(ThanhVienLop).filter_by(ma_lop=lop.ma_lop).delete()
+    db.delete(lop)
+    commit_changes(db)
+    return {"message": "Đã xóa lớp"}
 
 def lop_response(lop: Lop, db: DbSession) -> LopResponse:
     gv = db.get(GiangVien, lop.ma_giao_vien)
