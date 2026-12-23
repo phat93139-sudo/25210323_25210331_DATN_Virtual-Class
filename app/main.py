@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from api import auth, giangvien, sinhvien, avatar, lop
+from api import auth, giangvien, sinhvien, avatar, lop, buoihoc
 from core.config import BASE_DIR as PROJECT_DIR
 from core.database import get_db, validate_database
 from core.demo import demo_engine, get_demo_db, initialize_demo
@@ -40,7 +40,8 @@ for application in (app, demo_app):
         giangvien.router,
         auth.router,
         avatar.router,
-        lop.router
+        lop.router,
+        buoihoc.router,
     ):
         application.include_router(router)
     application.mount(
