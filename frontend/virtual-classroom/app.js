@@ -4,7 +4,7 @@ import * as screens from './screens.js';
 import { avatarStudio, currentRecording, recordingClass, recordingLibrary, recordingList, recordingPlayer, recordingTime } from './student-tools.js';
 import { readGroupFile, groupTemplate } from './group-import.js';
 import { mountWhiteboard } from './whiteboard.js';
-import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, thamGiaLop, xemLop, getCurrentUser, layAvatar, luuAvatar } from './api.js';
+import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, thamGiaLop, xemLop, getCurrentUser, layAvatar, luuAvatar, dsLop, xoaTVien, xoaLop, roiLop, doiMaMoi, doiTenLop } from './api.js';
 
 const root = document.getElementById('virtual-app');
 const STORE = 'uit-virtual-classroom-demo-v1';
@@ -91,9 +91,14 @@ async function loadLop() {
 
 async function loadChiTiet() {
     const ma = new URLSearchParams(location.hash.split('?')[1]).get('ma');
-    state.classDetail = null; state.classDetailError = '';
+    state.classDetail = null; 
+    state.classDetailError = '';
+    
+    state.classMembers = []; 
     try {
-        state.classDetail = await xemLop(ma);
+        const result = await Promise.all([xemLop(ma), dsLop(ma)]);
+        state.classDetail = result[0];
+        state.classMembers = result[1];
     } catch (err) {
         state.classDetailError = err.message;
     }
@@ -333,7 +338,7 @@ async function action(command, element) {
         case 'open-class': state.classCode = 'IT003.P' + value; state.sessionEnded = false; state.inGroup = false; go('controls'); toast(`Đã mở buổi IT003.P${value} trong demo.`); break;
         case 'class-filter': state.classFilter = Number(value); render(); break;
         case 'filter-classes': dialog('Lọc môn học', '<p>Ba lớp IT003.P11, IT003.P12 và IT003.P13 đều thuộc môn Cấu trúc dữ liệu và giải thuật trong học kỳ demo.</p>'); break;
-        case 'class-settings': toast('Đang xem cài đặt lớp IT003.P' + value + '. Thay đổi chỉ áp dụng cho demo.'); break;
+        case 'class-settings': toast('Đang xem cài đặt lớp IT003.P' + value); break;
         case 'create-class':
             dialog('Tạo lớp mới', field('Tên lớp', 'tenLop', '', 'text', 'required maxlength="100"'), async form => {
                 try {
@@ -356,6 +361,39 @@ async function action(command, element) {
                 }
             });
             break;
+        case 'rename-class':
+            if(!state.classDetail) break;
+            dialog('Đổi tên lớp', field('Tên lớp mới', 'tenLop', state.classDetail.ten_lop, 'text', 'required maxlength="100"'), async form => {
+                try{
+                    const lop = await doiTenLop(state.classDetail.ma_lop, String(form.get('tenLop')).trim());
+                    toast('Đổi tên thành công');
+                    state.classDetail = lop;
+                    render();
+                }catch (err) {
+                    toast(err.message)
+                }
+            });
+            break;
+        case 'regen-code':
+            if(!state.classDetail) break;
+            dialog('Reset mã mời', '<p>Bạn có chắc muốn đổi mã mời ? </p>', async form => {
+                try{
+                    const lop = await doiMaMoi(state.classDetail.ma_lop);
+                    toast('Reset mã mời thành công')
+                    state.classDetail = lop;
+                    render();
+                }catch(err){
+                    toast(err.message);
+                }
+            });
+            break;
+        case 'delete-class':
+            if(!state.classDetail) break;
+            dialog('Xóa lớp ' + state.classDetail.ten_lop + '?', '<p>Không thể hoàn tác sau khi đã xóa</p>', async => {
+                try{
+                    const lop = await 
+                }
+            })
         case 'inspect-student': { const s = students.find(s => s.id === value); dialog(s.name, `<p>MSSV ${s.id}</p><p>Mức tham gia demo: ${s.participation}%</p><p>Trạng thái tương tác không phải đánh giá học viên.</p>`); break }
         case 'attendance-filter': state.attendanceFilter = Number(value); render(); break;
         case 'attendance-class': state.attendanceClass = Number(value); render(); if (Number(value) !== 1) toast('Demo chỉ có danh sách mẫu của IT003.P12.'); break;

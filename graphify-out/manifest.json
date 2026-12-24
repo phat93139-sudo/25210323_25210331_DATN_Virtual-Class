@@ -1,0 +1,746 @@
+{
+  "api/auth.py": {
+    "mtime": 1797689040.2115388,
+    "seen": 1797861097.4332335,
+    "ast_hash": "117fe56682cbd9fb6845df2e6519af62",
+    "semantic_hash": "117fe56682cbd9fb6845df2e6519af62"
+  },
+  "api/avatar.py": {
+    "mtime": 1796817778.866738,
+    "seen": 1797861097.4332335,
+    "ast_hash": "d61cddfd51c09a7151570563115c0272",
+    "semantic_hash": "d61cddfd51c09a7151570563115c0272"
+  },
+  "api/dependencies.py": {
+    "mtime": 1796817778.8677385,
+    "seen": 1797861097.4332335,
+    "ast_hash": "927906caa96cbfcc4e3a175a24d206cd",
+    "semantic_hash": "927906caa96cbfcc4e3a175a24d206cd"
+  },
+  "api/giangvien.py": {
+    "mtime": 1796817778.8687384,
+    "seen": 1797861097.4332335,
+    "ast_hash": "f6b2c78306c0c29437bec84f6fdfd2bd",
+    "semantic_hash": "f6b2c78306c0c29437bec84f6fdfd2bd"
+  },
+  "api/lop.py": {
+    "mtime": 1797689040.2125695,
+    "seen": 1797861097.4332335,
+    "ast_hash": "068e525c026ae5fe81241a56cfc6a9c2",
+    "semantic_hash": "068e525c026ae5fe81241a56cfc6a9c2"
+  },
+  "api/sinhvien.py": {
+    "mtime": 1796817778.8697386,
+    "seen": 1797861097.4332335,
+    "ast_hash": "2b9b71958923878a2c29e3a7ee4c1326",
+    "semantic_hash": "2b9b71958923878a2c29e3a7ee4c1326"
+  },
+  "app/main.py": {
+    "mtime": 1796817778.8707385,
+    "seen": 1797861097.4332335,
+    "ast_hash": "636fda08b2ab4ba85be258ba1d688759",
+    "semantic_hash": "636fda08b2ab4ba85be258ba1d688759"
+  },
+  "assets/3d/manifest.json": {
+    "mtime": 1796222707.1068304,
+    "seen": 1797861097.4332335,
+    "ast_hash": "177163f9518049ae5eaabd87dd7cffd4",
+    "semantic_hash": "177163f9518049ae5eaabd87dd7cffd4"
+  },
+  "core/config.py": {
+    "mtime": 1796222707.1079059,
+    "seen": 1797861097.4332335,
+    "ast_hash": "35b0fa6dd767b8d9651330ea5411a3fb",
+    "semantic_hash": "35b0fa6dd767b8d9651330ea5411a3fb"
+  },
+  "core/database.py": {
+    "mtime": 1796817778.8707385,
+    "seen": 1797861097.4332335,
+    "ast_hash": "fad01b98fcb7695a0f66febaf1766227",
+    "semantic_hash": "fad01b98fcb7695a0f66febaf1766227"
+  },
+  "core/demo.py": {
+    "mtime": 1796741790.5687654,
+    "seen": 1797861097.4332335,
+    "ast_hash": "9b7e34783496edbd433abd355926471a",
+    "semantic_hash": "9b7e34783496edbd433abd355926471a"
+  },
+  "core/security.py": {
+    "mtime": 1796222707.109674,
+    "seen": 1797861097.4332335,
+    "ast_hash": "db832bd2ba0e2837152f97e16dd47f8c",
+    "semantic_hash": "db832bd2ba0e2837152f97e16dd47f8c"
+  },
+  "core/setup_db.py": {
+    "mtime": 1796817778.871739,
+    "seen": 1797861097.4332335,
+    "ast_hash": "528a855158a7c103e4ecd7f8df8beba5",
+    "semantic_hash": "528a855158a7c103e4ecd7f8df8beba5"
+  },
+  "core/test_db.py": {
+    "mtime": 1796222707.1103346,
+    "seen": 1797861097.4332335,
+    "ast_hash": "fd6fa960f05aa512400b7b92ca091ed7",
+    "semantic_hash": "fd6fa960f05aa512400b7b92ca091ed7"
+  },
+  "core/virtual_classroom.sql": {
+    "mtime": 1797689040.232296,
+    "seen": 1797861097.4332335,
+    "ast_hash": "cb16535700de8dc5c75766629677c2f4",
+    "semantic_hash": "cb16535700de8dc5c75766629677c2f4"
+  },
+  "frontend/virtual-classroom/api.js": {
+    "mtime": 1797853447.4615533,
+    "seen": 1797861097.4332335,
+    "ast_hash": "b4a9e073145eadd9d6f75973a9a549f5",
+    "semantic_hash": "b4a9e073145eadd9d6f75973a9a549f5"
+  },
+  "frontend/virtual-classroom/app.js": {
+    "mtime": 1797853447.4625258,
+    "seen": 1797861097.4332335,
+    "ast_hash": "585282963276bd54f35f91abe1b54c00",
+    "semantic_hash": "585282963276bd54f35f91abe1b54c00"
+  },
+  "frontend/virtual-classroom/assets/fonts/fonts.css": {
+    "mtime": 1796222707.1571562,
+    "seen": 1797861097.4332335,
+    "ast_hash": "8e8339658013b93015f9a0ee3ec91392",
+    "semantic_hash": "8e8339658013b93015f9a0ee3ec91392"
+  },
+  "frontend/virtual-classroom/assets/manifest.json": {
+    "mtime": 1796222707.158658,
+    "seen": 1797861097.4332335,
+    "ast_hash": "41be5c616dbcb3f326b87518c8bd8230",
+    "semantic_hash": "41be5c616dbcb3f326b87518c8bd8230"
+  },
+  "frontend/virtual-classroom/data.js": {
+    "mtime": 1797853447.4631557,
+    "seen": 1797861097.4332335,
+    "ast_hash": "16dfe30b1f5fa683e9423dfb1ba69eae",
+    "semantic_hash": "16dfe30b1f5fa683e9423dfb1ba69eae"
+  },
+  "frontend/virtual-classroom/group-import.js": {
+    "mtime": 1796222707.159814,
+    "seen": 1797861097.4332335,
+    "ast_hash": "24a74ee9bcd59906bd384a6909479f67",
+    "semantic_hash": "24a74ee9bcd59906bd384a6909479f67"
+  },
+  "frontend/virtual-classroom/screens.js": {
+    "mtime": 1797853447.4642427,
+    "seen": 1797861097.4332335,
+    "ast_hash": "cbd8f0573e4bbc693a58a4aedffdd757",
+    "semantic_hash": "cbd8f0573e4bbc693a58a4aedffdd757"
+  },
+  "frontend/virtual-classroom/student-tools.js": {
+    "mtime": 1797853447.4642427,
+    "seen": 1797861097.4332335,
+    "ast_hash": "552feb31f2eea376857b0f323ee568b0",
+    "semantic_hash": "552feb31f2eea376857b0f323ee568b0"
+  },
+  "frontend/virtual-classroom/styles.css": {
+    "mtime": 1796740625.5478573,
+    "seen": 1797861097.4332335,
+    "ast_hash": "29403b0a3d7b4d3044f1dc08745407d0",
+    "semantic_hash": "29403b0a3d7b4d3044f1dc08745407d0"
+  },
+  "frontend/virtual-classroom/ui.js": {
+    "mtime": 1797689040.2368066,
+    "seen": 1797861097.4332335,
+    "ast_hash": "6e4cef27b7c8c8f80853961056c86b4f",
+    "semantic_hash": "6e4cef27b7c8c8f80853961056c86b4f"
+  },
+  "frontend/virtual-classroom/vendor/xlsx.full.min.js": {
+    "mtime": 1796222707.1657653,
+    "seen": 1797861097.4332335,
+    "ast_hash": "afb474e60334d534345234f1e588cc76",
+    "semantic_hash": "afb474e60334d534345234f1e588cc76"
+  },
+  "frontend/virtual-classroom/whiteboard.js": {
+    "mtime": 1796222707.1657653,
+    "seen": 1797861097.4332335,
+    "ast_hash": "67a77bd3fbda7e891c629a2553ec63ab",
+    "semantic_hash": "67a77bd3fbda7e891c629a2553ec63ab"
+  },
+  "models/avatar.py": {
+    "mtime": 1796740625.5478573,
+    "seen": 1797861097.4332335,
+    "ast_hash": "7f3e0de4220e1e779abc49248cf7407d",
+    "semantic_hash": "7f3e0de4220e1e779abc49248cf7407d"
+  },
+  "models/buoihoc.py": {
+    "mtime": 1797689040.2368066,
+    "seen": 1797861097.4332335,
+    "ast_hash": "cb9de95cc1db053f4ade7738557254ac",
+    "semantic_hash": "cb9de95cc1db053f4ade7738557254ac"
+  },
+  "models/giangvien.py": {
+    "mtime": 1796740625.548866,
+    "seen": 1797861097.4332335,
+    "ast_hash": "a1d556a087e98cdb8d5a06f791113a91",
+    "semantic_hash": "a1d556a087e98cdb8d5a06f791113a91"
+  },
+  "models/lop.py": {
+    "mtime": 1797691598.1674898,
+    "seen": 1797861097.4332335,
+    "ast_hash": "b91184741dd640b647520d49552ef31c",
+    "semantic_hash": "b91184741dd640b647520d49552ef31c"
+  },
+  "models/nguoidung.py": {
+    "mtime": 1796222707.1686044,
+    "seen": 1797861097.4332335,
+    "ast_hash": "bec986bcd1b089625add147901bac367",
+    "semantic_hash": "bec986bcd1b089625add147901bac367"
+  },
+  "models/sinhvien.py": {
+    "mtime": 1796222707.1686044,
+    "seen": 1797861097.4332335,
+    "ast_hash": "87d354da4feaabf123a71d2b3e649280",
+    "semantic_hash": "87d354da4feaabf123a71d2b3e649280"
+  },
+  "schemas/auth_schema.py": {
+    "mtime": 1797689040.2378678,
+    "seen": 1797861097.4332335,
+    "ast_hash": "e5c9cd4107f9687ef144099f21b9d5b0",
+    "semantic_hash": "e5c9cd4107f9687ef144099f21b9d5b0"
+  },
+  "schemas/avatar.py": {
+    "mtime": 1796740625.5498674,
+    "seen": 1797861097.4332335,
+    "ast_hash": "44e4fe1633d9c028e5535a4fc58033ba",
+    "semantic_hash": "44e4fe1633d9c028e5535a4fc58033ba"
+  },
+  "schemas/buoihoc.py": {
+    "mtime": 1797689040.2378678,
+    "seen": 1797861097.4332335,
+    "ast_hash": "e8ef5ba99e698421b26ac120ce98f6a4",
+    "semantic_hash": "e8ef5ba99e698421b26ac120ce98f6a4"
+  },
+  "schemas/giang_vien_schema.py": {
+    "mtime": 1796222707.1695478,
+    "seen": 1797861097.4332335,
+    "ast_hash": "3fbb391d91104b1639bed8357af0dc72",
+    "semantic_hash": "3fbb391d91104b1639bed8357af0dc72"
+  },
+  "schemas/lop.py": {
+    "mtime": 1797769219.5647483,
+    "seen": 1797861097.4332335,
+    "ast_hash": "3156a88820870b4f98172267e1a417ad",
+    "semantic_hash": "3156a88820870b4f98172267e1a417ad"
+  },
+  "schemas/sinh_vien_schema.py": {
+    "mtime": 1796222707.1705458,
+    "seen": 1797861097.4332335,
+    "ast_hash": "de800844edaee41413e56f696ecf3854",
+    "semantic_hash": "de800844edaee41413e56f696ecf3854"
+  },
+  "scripts/verify-frontend.cjs": {
+    "mtime": 1796546319.0749981,
+    "seen": 1797861097.4332335,
+    "ast_hash": "192e8beec36c09e0427ab9a2c5ef9d7f",
+    "semantic_hash": "192e8beec36c09e0427ab9a2c5ef9d7f"
+  },
+  "Context.md": {
+    "mtime": 1797688563.217228,
+    "seen": 1797861097.4332335,
+    "ast_hash": "19c2a49115e6c2a5026b9135307ab87d",
+    "semantic_hash": "19c2a49115e6c2a5026b9135307ab87d"
+  },
+  "README.md": {
+    "mtime": 1796817778.8657384,
+    "seen": 1797861097.4332335,
+    "ast_hash": "7d79bb9a40e96ad9a7a081340087f7fc",
+    "semantic_hash": "7d79bb9a40e96ad9a7a081340087f7fc"
+  },
+  "docs/3D-assets-implementation.md": {
+    "mtime": 1796740625.5360162,
+    "seen": 1797861097.4332335,
+    "ast_hash": "39ccb17034ed7601232250a254ec3208",
+    "semantic_hash": "39ccb17034ed7601232250a254ec3208"
+  },
+  "docs/Git_Commands.md": {
+    "mtime": 1797689040.2328002,
+    "seen": 1797861097.4332335,
+    "ast_hash": "963a2b1f984b4d0035c7ef5206559d77",
+    "semantic_hash": "963a2b1f984b4d0035c7ef5206559d77"
+  },
+  "frontend/login.html": {
+    "mtime": 1796740625.5385308,
+    "seen": 1797861097.4332335,
+    "ast_hash": "d3a4e18765b8faa752b2970ffa8a2c9d",
+    "semantic_hash": "d3a4e18765b8faa752b2970ffa8a2c9d"
+  },
+  "frontend/student.html": {
+    "mtime": 1796740625.5395305,
+    "seen": 1797861097.4332335,
+    "ast_hash": "9eed117060f6f3ed7364c13d99a455ec",
+    "semantic_hash": "9eed117060f6f3ed7364c13d99a455ec"
+  },
+  "frontend/teacher.html": {
+    "mtime": 1796740625.54053,
+    "seen": 1797861097.4332335,
+    "ast_hash": "d3ffb4511d8a2071fc76440ddc7a4269",
+    "semantic_hash": "d3ffb4511d8a2071fc76440ddc7a4269"
+  },
+  "frontend/virtual-classroom/assets/fonts/OFL.txt": {
+    "mtime": 1796222707.1513982,
+    "seen": 1797861097.4332335,
+    "ast_hash": "ccef6809b94b5071bdeab07c11ccf57e",
+    "semantic_hash": "ccef6809b94b5071bdeab07c11ccf57e"
+  },
+  "frontend/virtual-classroom/index.html": {
+    "mtime": 1796740625.5450413,
+    "seen": 1797861097.4332335,
+    "ast_hash": "adc77887b1e1a546ce95e13e7d373e27",
+    "semantic_hash": "adc77887b1e1a546ce95e13e7d373e27"
+  },
+  "frontend/virtual-classroom/vendor/LICENSE-sheetjs.txt": {
+    "mtime": 1796222707.1617658,
+    "seen": 1797861097.4332335,
+    "ast_hash": "fb50deff8495fd8618f7e6a709df5fa7",
+    "semantic_hash": "fb50deff8495fd8618f7e6a709df5fa7"
+  },
+  "requirements.txt": {
+    "mtime": 1796222707.1686044,
+    "seen": 1797861097.4332335,
+    "ast_hash": "0a17d38911e34ee5282cc365c629b654",
+    "semantic_hash": "0a17d38911e34ee5282cc365c629b654"
+  },
+  "core/diagrams/ERD_CHEN_11_BANG_CHINH_THUC.png": {
+    "mtime": 1797689040.2207863,
+    "seen": 1797861097.4332335,
+    "ast_hash": "c01de38df289a128bfd9a1524194f5e7",
+    "semantic_hash": "c01de38df289a128bfd9a1524194f5e7"
+  },
+  "core/diagrams/RDM_PK_FK_11_BANG_CHINH_THUC.png": {
+    "mtime": 1797689040.2262967,
+    "seen": 1797861097.4332335,
+    "ast_hash": "aedfe09b0cf4e7c22a5a724a03bb7bff",
+    "semantic_hash": "aedfe09b0cf4e7c22a5a724a03bb7bff"
+  },
+  "core/diagrams/SO_DO_TU_DUY_28_TRIGGER.png": {
+    "mtime": 1797689040.231387,
+    "seen": 1797861097.4332335,
+    "ast_hash": "b142794a741385b487f78873b0bcac98",
+    "semantic_hash": "b142794a741385b487f78873b0bcac98"
+  },
+  "docs/screenshots/virtual-classroom/classroom.png": {
+    "mtime": 1796222707.1150231,
+    "seen": 1797861097.4332335,
+    "ast_hash": "80c5795227dab4a116086922fefc6d01",
+    "semantic_hash": "80c5795227dab4a116086922fefc6d01"
+  },
+  "docs/screenshots/virtual-classroom/groups-preview.png": {
+    "mtime": 1796222707.1160483,
+    "seen": 1797861097.4332335,
+    "ast_hash": "83300ad716d083c5e29687364cb32314",
+    "semantic_hash": "83300ad716d083c5e29687364cb32314"
+  },
+  "docs/screenshots/virtual-classroom/login.png": {
+    "mtime": 1796222707.1186678,
+    "seen": 1797861097.4332335,
+    "ast_hash": "b8aaf73a767aa025f25d1e7ea987a9e1",
+    "semantic_hash": "b8aaf73a767aa025f25d1e7ea987a9e1"
+  },
+  "docs/screenshots/virtual-classroom/student.png": {
+    "mtime": 1796222707.1207857,
+    "seen": 1797861097.4332335,
+    "ast_hash": "f2406e88f782447b595fd16cb6d039fd",
+    "semantic_hash": "f2406e88f782447b595fd16cb6d039fd"
+  },
+  "frontend/virtual-classroom/assets/05ca1.svg": {
+    "mtime": 1796222707.1295085,
+    "seen": 1797861097.4332335,
+    "ast_hash": "c4d818bc8d55d24601af74d28d44e7f6",
+    "semantic_hash": "c4d818bc8d55d24601af74d28d44e7f6"
+  },
+  "frontend/virtual-classroom/assets/0641f.svg": {
+    "mtime": 1796222707.1304936,
+    "seen": 1797861097.4332335,
+    "ast_hash": "32f488b6cd71c449bd967d74bf4e7031",
+    "semantic_hash": "32f488b6cd71c449bd967d74bf4e7031"
+  },
+  "frontend/virtual-classroom/assets/07f8a.svg": {
+    "mtime": 1796222707.1304936,
+    "seen": 1797861097.4332335,
+    "ast_hash": "ddcfedf66d92fa652d1932493bd83b3a",
+    "semantic_hash": "ddcfedf66d92fa652d1932493bd83b3a"
+  },
+  "frontend/virtual-classroom/assets/0b6e3.svg": {
+    "mtime": 1796222707.1304936,
+    "seen": 1797861097.4332335,
+    "ast_hash": "79cc05d11c9243c83e51b222cfa52842",
+    "semantic_hash": "79cc05d11c9243c83e51b222cfa52842"
+  },
+  "frontend/virtual-classroom/assets/0b7ca.png": {
+    "mtime": 1796222707.1314654,
+    "seen": 1797861097.4332335,
+    "ast_hash": "57afe7006e9877da7febc74fb77ceeb1",
+    "semantic_hash": "57afe7006e9877da7febc74fb77ceeb1"
+  },
+  "frontend/virtual-classroom/assets/13bfd.svg": {
+    "mtime": 1796222707.1314654,
+    "seen": 1797861097.4332335,
+    "ast_hash": "0b50b884f7f2b467f9197b33604b90a5",
+    "semantic_hash": "0b50b884f7f2b467f9197b33604b90a5"
+  },
+  "frontend/virtual-classroom/assets/17835.png": {
+    "mtime": 1796222707.1332507,
+    "seen": 1797861097.4332335,
+    "ast_hash": "885617848a0ceab530aacec0b73d3725",
+    "semantic_hash": "885617848a0ceab530aacec0b73d3725"
+  },
+  "frontend/virtual-classroom/assets/17d54.svg": {
+    "mtime": 1796222707.1332507,
+    "seen": 1797861097.4332335,
+    "ast_hash": "64c16b730ec970153156f0200002ef9a",
+    "semantic_hash": "64c16b730ec970153156f0200002ef9a"
+  },
+  "frontend/virtual-classroom/assets/1a4c3.svg": {
+    "mtime": 1796222707.1332507,
+    "seen": 1797861097.4332335,
+    "ast_hash": "e2f4ae2c04cf17ef03cbd544a992087e",
+    "semantic_hash": "e2f4ae2c04cf17ef03cbd544a992087e"
+  },
+  "frontend/virtual-classroom/assets/1e493.svg": {
+    "mtime": 1796222707.1342628,
+    "seen": 1797861097.4332335,
+    "ast_hash": "ef6533eeef8502cf3b4cba235b496669",
+    "semantic_hash": "ef6533eeef8502cf3b4cba235b496669"
+  },
+  "frontend/virtual-classroom/assets/1e543.svg": {
+    "mtime": 1796222707.1342628,
+    "seen": 1797861097.4332335,
+    "ast_hash": "327ee88e5ba25c00f0b13906d40b09bb",
+    "semantic_hash": "327ee88e5ba25c00f0b13906d40b09bb"
+  },
+  "frontend/virtual-classroom/assets/24b81.svg": {
+    "mtime": 1796222707.13527,
+    "seen": 1797861097.4332335,
+    "ast_hash": "f04072782dab146ba477d50655808520",
+    "semantic_hash": "f04072782dab146ba477d50655808520"
+  },
+  "frontend/virtual-classroom/assets/29fe5.svg": {
+    "mtime": 1796222707.13527,
+    "seen": 1797861097.4332335,
+    "ast_hash": "2e1e88b9f276b6a21fc212e0fe6a5802",
+    "semantic_hash": "2e1e88b9f276b6a21fc212e0fe6a5802"
+  },
+  "frontend/virtual-classroom/assets/2a89c.svg": {
+    "mtime": 1796222707.13527,
+    "seen": 1797861097.4332335,
+    "ast_hash": "4d2c847d6416599dc48403f4f9d5b06b",
+    "semantic_hash": "4d2c847d6416599dc48403f4f9d5b06b"
+  },
+  "frontend/virtual-classroom/assets/388cd.svg": {
+    "mtime": 1796222707.136243,
+    "seen": 1797861097.4332335,
+    "ast_hash": "adfe51bf5fd5f2815bd4a0c7e576430e",
+    "semantic_hash": "adfe51bf5fd5f2815bd4a0c7e576430e"
+  },
+  "frontend/virtual-classroom/assets/389a9.svg": {
+    "mtime": 1796222707.136243,
+    "seen": 1797861097.4332335,
+    "ast_hash": "dc3ec6eb91f67c7f843210e7c03f3cdb",
+    "semantic_hash": "dc3ec6eb91f67c7f843210e7c03f3cdb"
+  },
+  "frontend/virtual-classroom/assets/3d413.svg": {
+    "mtime": 1796222707.136243,
+    "seen": 1797861097.4332335,
+    "ast_hash": "dca16edd804b9773acf3cdd0c572bc4a",
+    "semantic_hash": "dca16edd804b9773acf3cdd0c572bc4a"
+  },
+  "frontend/virtual-classroom/assets/406c2.svg": {
+    "mtime": 1796222707.1372726,
+    "seen": 1797861097.4332335,
+    "ast_hash": "d6b44d76756197e173d3de82f4a18a63",
+    "semantic_hash": "d6b44d76756197e173d3de82f4a18a63"
+  },
+  "frontend/virtual-classroom/assets/417ee.svg": {
+    "mtime": 1796222707.1372726,
+    "seen": 1797861097.4332335,
+    "ast_hash": "96b331dc52aac55a3a0cd79194a08f3e",
+    "semantic_hash": "96b331dc52aac55a3a0cd79194a08f3e"
+  },
+  "frontend/virtual-classroom/assets/463cb.svg": {
+    "mtime": 1796222707.1372726,
+    "seen": 1797861097.4332335,
+    "ast_hash": "c3af191740a6336224fb0774541aea34",
+    "semantic_hash": "c3af191740a6336224fb0774541aea34"
+  },
+  "frontend/virtual-classroom/assets/4b385.svg": {
+    "mtime": 1796222707.1372726,
+    "seen": 1797861097.4332335,
+    "ast_hash": "c9d01370fa6d5c6d92a4c846234024c4",
+    "semantic_hash": "c9d01370fa6d5c6d92a4c846234024c4"
+  },
+  "frontend/virtual-classroom/assets/5474e.svg": {
+    "mtime": 1796222707.1382823,
+    "seen": 1797861097.4332335,
+    "ast_hash": "2a0526efce574e2ef5ca1dbf0e98ab2d",
+    "semantic_hash": "2a0526efce574e2ef5ca1dbf0e98ab2d"
+  },
+  "frontend/virtual-classroom/assets/5d0bf.svg": {
+    "mtime": 1796222707.1382823,
+    "seen": 1797861097.4332335,
+    "ast_hash": "013f9f4b5680a97b2cf9eb575a8a6828",
+    "semantic_hash": "013f9f4b5680a97b2cf9eb575a8a6828"
+  },
+  "frontend/virtual-classroom/assets/5d943.svg": {
+    "mtime": 1796222707.1382823,
+    "seen": 1797861097.4332335,
+    "ast_hash": "d898048b34a5f746810aa933a54691da",
+    "semantic_hash": "d898048b34a5f746810aa933a54691da"
+  },
+  "frontend/virtual-classroom/assets/5df2f.svg": {
+    "mtime": 1796222707.138941,
+    "seen": 1797861097.4332335,
+    "ast_hash": "82136fab159c4a0fdc0f6ad52d6b36c7",
+    "semantic_hash": "82136fab159c4a0fdc0f6ad52d6b36c7"
+  },
+  "frontend/virtual-classroom/assets/6af5b.svg": {
+    "mtime": 1796222707.138941,
+    "seen": 1797861097.4332335,
+    "ast_hash": "f8a21e7be47883676c7f26d5b22ffc11",
+    "semantic_hash": "f8a21e7be47883676c7f26d5b22ffc11"
+  },
+  "frontend/virtual-classroom/assets/6cfda.svg": {
+    "mtime": 1796222707.138941,
+    "seen": 1797861097.4332335,
+    "ast_hash": "c0c7bad9a9ed4b62c05fd24dec4eec2a",
+    "semantic_hash": "c0c7bad9a9ed4b62c05fd24dec4eec2a"
+  },
+  "frontend/virtual-classroom/assets/6e280.svg": {
+    "mtime": 1796222707.138941,
+    "seen": 1797861097.4332335,
+    "ast_hash": "02bb49dfcb3075427a4dc159c712b731",
+    "semantic_hash": "02bb49dfcb3075427a4dc159c712b731"
+  },
+  "frontend/virtual-classroom/assets/79a7a.png": {
+    "mtime": 1796222707.1409545,
+    "seen": 1797861097.4332335,
+    "ast_hash": "d1591da0061a2cea0a9dc71a51e51ecc",
+    "semantic_hash": "d1591da0061a2cea0a9dc71a51e51ecc"
+  },
+  "frontend/virtual-classroom/assets/811ed.svg": {
+    "mtime": 1796222707.1409545,
+    "seen": 1797861097.4332335,
+    "ast_hash": "a2ff5836ff6c082833624690589af9e2",
+    "semantic_hash": "a2ff5836ff6c082833624690589af9e2"
+  },
+  "frontend/virtual-classroom/assets/8196b.svg": {
+    "mtime": 1796222707.1420176,
+    "seen": 1797861097.4332335,
+    "ast_hash": "6d1d8685f631114d936809e3b90dd90d",
+    "semantic_hash": "6d1d8685f631114d936809e3b90dd90d"
+  },
+  "frontend/virtual-classroom/assets/82c23.svg": {
+    "mtime": 1796222707.1420176,
+    "seen": 1797861097.4332335,
+    "ast_hash": "db042d206013dc112721c65ff9f171d6",
+    "semantic_hash": "db042d206013dc112721c65ff9f171d6"
+  },
+  "frontend/virtual-classroom/assets/93662.svg": {
+    "mtime": 1796222707.1420176,
+    "seen": 1797861097.4332335,
+    "ast_hash": "d3aecc34c4c80e824efc18e27434dace",
+    "semantic_hash": "d3aecc34c4c80e824efc18e27434dace"
+  },
+  "frontend/virtual-classroom/assets/93c65.svg": {
+    "mtime": 1796222707.1420176,
+    "seen": 1797861097.4332335,
+    "ast_hash": "68ad5a3725a1b5ed1675e6149765d0bd",
+    "semantic_hash": "68ad5a3725a1b5ed1675e6149765d0bd"
+  },
+  "frontend/virtual-classroom/assets/93da6.svg": {
+    "mtime": 1796222707.143042,
+    "seen": 1797861097.4332335,
+    "ast_hash": "ac226abcecc94a07d074557ea3e0298a",
+    "semantic_hash": "ac226abcecc94a07d074557ea3e0298a"
+  },
+  "frontend/virtual-classroom/assets/94a4e.svg": {
+    "mtime": 1796222707.143042,
+    "seen": 1797861097.4332335,
+    "ast_hash": "2d9143299879bf7f3c404eb5ecc22894",
+    "semantic_hash": "2d9143299879bf7f3c404eb5ecc22894"
+  },
+  "frontend/virtual-classroom/assets/98c24.svg": {
+    "mtime": 1796222707.143042,
+    "seen": 1797861097.4332335,
+    "ast_hash": "320a712506794072c35d9a353e632fce",
+    "semantic_hash": "320a712506794072c35d9a353e632fce"
+  },
+  "frontend/virtual-classroom/assets/9fdc6.svg": {
+    "mtime": 1796222707.143042,
+    "seen": 1797861097.4332335,
+    "ast_hash": "0155e23db45acb7e1752fd40402fe2cb",
+    "semantic_hash": "0155e23db45acb7e1752fd40402fe2cb"
+  },
+  "frontend/virtual-classroom/assets/a273b.svg": {
+    "mtime": 1796222707.144027,
+    "seen": 1797861097.4332335,
+    "ast_hash": "9a8c2503cc7512b695ddef59dfe3c2c7",
+    "semantic_hash": "9a8c2503cc7512b695ddef59dfe3c2c7"
+  },
+  "frontend/virtual-classroom/assets/a2a0e.svg": {
+    "mtime": 1796222707.144027,
+    "seen": 1797861097.4332335,
+    "ast_hash": "29897a5689a318836a4d97491ac5e972",
+    "semantic_hash": "29897a5689a318836a4d97491ac5e972"
+  },
+  "frontend/virtual-classroom/assets/a34d9.svg": {
+    "mtime": 1796222707.144027,
+    "seen": 1797861097.4332335,
+    "ast_hash": "bc61c2229d49778686a41e63f2534632",
+    "semantic_hash": "bc61c2229d49778686a41e63f2534632"
+  },
+  "frontend/virtual-classroom/assets/a3c60.svg": {
+    "mtime": 1796222707.144027,
+    "seen": 1797861097.4332335,
+    "ast_hash": "8f28fc494a07d24b073b58818972e95c",
+    "semantic_hash": "8f28fc494a07d24b073b58818972e95c"
+  },
+  "frontend/virtual-classroom/assets/a40fc.svg": {
+    "mtime": 1796222707.144027,
+    "seen": 1797861097.4332335,
+    "ast_hash": "167cbdd5bf4ab5c98ec5511093ab216d",
+    "semantic_hash": "167cbdd5bf4ab5c98ec5511093ab216d"
+  },
+  "frontend/virtual-classroom/assets/ab7fb.svg": {
+    "mtime": 1796222707.1450443,
+    "seen": 1797861097.4332335,
+    "ast_hash": "dcf25e7500b828094c8eb748b4ea322c",
+    "semantic_hash": "dcf25e7500b828094c8eb748b4ea322c"
+  },
+  "frontend/virtual-classroom/assets/af0a9.svg": {
+    "mtime": 1796222707.1450443,
+    "seen": 1797861097.4332335,
+    "ast_hash": "6d224df315c96831990fe28a0ad3f860",
+    "semantic_hash": "6d224df315c96831990fe28a0ad3f860"
+  },
+  "frontend/virtual-classroom/assets/b17c6.svg": {
+    "mtime": 1796222707.1450443,
+    "seen": 1797861097.4332335,
+    "ast_hash": "ce806ce0b55691079856ea5a75846b44",
+    "semantic_hash": "ce806ce0b55691079856ea5a75846b44"
+  },
+  "frontend/virtual-classroom/assets/b66ac.svg": {
+    "mtime": 1796222707.1450443,
+    "seen": 1797861097.4332335,
+    "ast_hash": "2f5dfb9ebdff1021c8ec157f96f25317",
+    "semantic_hash": "2f5dfb9ebdff1021c8ec157f96f25317"
+  },
+  "frontend/virtual-classroom/assets/ba4df.svg": {
+    "mtime": 1796222707.1460466,
+    "seen": 1797861097.4332335,
+    "ast_hash": "28ec604f452086a82d4cb9d4a3768a15",
+    "semantic_hash": "28ec604f452086a82d4cb9d4a3768a15"
+  },
+  "frontend/virtual-classroom/assets/bbd40.svg": {
+    "mtime": 1796222707.1460466,
+    "seen": 1797861097.4332335,
+    "ast_hash": "5f097a7d684d2d633deff400eeeb5465",
+    "semantic_hash": "5f097a7d684d2d633deff400eeeb5465"
+  },
+  "frontend/virtual-classroom/assets/board-scene.jpeg": {
+    "mtime": 1796222707.1470234,
+    "seen": 1797861097.4332335,
+    "ast_hash": "3fb0b8902d3d8c222b7a7e48c791aeb8",
+    "semantic_hash": "3fb0b8902d3d8c222b7a7e48c791aeb8"
+  },
+  "frontend/virtual-classroom/assets/c2d2f.svg": {
+    "mtime": 1796222707.1470234,
+    "seen": 1797861097.4332335,
+    "ast_hash": "bbf64ec4cebb6e978674a18b5f8d3021",
+    "semantic_hash": "bbf64ec4cebb6e978674a18b5f8d3021"
+  },
+  "frontend/virtual-classroom/assets/cc9e0.svg": {
+    "mtime": 1796222707.1470234,
+    "seen": 1797861097.4332335,
+    "ast_hash": "6f83f14fb4e185d8bc133cee72e0fe57",
+    "semantic_hash": "6f83f14fb4e185d8bc133cee72e0fe57"
+  },
+  "frontend/virtual-classroom/assets/ce585.svg": {
+    "mtime": 1796222707.1470234,
+    "seen": 1797861097.4332335,
+    "ast_hash": "bb96dec2fffbd789f356830c306e62cf",
+    "semantic_hash": "bb96dec2fffbd789f356830c306e62cf"
+  },
+  "frontend/virtual-classroom/assets/d3eb4.svg": {
+    "mtime": 1796222707.148025,
+    "seen": 1797861097.4332335,
+    "ast_hash": "397c03fdb50aa12ddc45efb93e8fe6eb",
+    "semantic_hash": "397c03fdb50aa12ddc45efb93e8fe6eb"
+  },
+  "frontend/virtual-classroom/assets/d7d34.svg": {
+    "mtime": 1796222707.148025,
+    "seen": 1797861097.4332335,
+    "ast_hash": "f55ec3c5fceb750a1106aeeb42281d25",
+    "semantic_hash": "f55ec3c5fceb750a1106aeeb42281d25"
+  },
+  "frontend/virtual-classroom/assets/dac77.svg": {
+    "mtime": 1796222707.148025,
+    "seen": 1797861097.4332335,
+    "ast_hash": "1ed6908499914671bbd9ec0857dd3a47",
+    "semantic_hash": "1ed6908499914671bbd9ec0857dd3a47"
+  },
+  "frontend/virtual-classroom/assets/df311.png": {
+    "mtime": 1796222707.1486197,
+    "seen": 1797861097.4332335,
+    "ast_hash": "ce974e870e0f0cb5b4a2ef0a7a29333c",
+    "semantic_hash": "ce974e870e0f0cb5b4a2ef0a7a29333c"
+  },
+  "frontend/virtual-classroom/assets/e557b.svg": {
+    "mtime": 1796222707.1497612,
+    "seen": 1797861097.4332335,
+    "ast_hash": "c9324bec28e734e10e697647464e1eab",
+    "semantic_hash": "c9324bec28e734e10e697647464e1eab"
+  },
+  "frontend/virtual-classroom/assets/ec4e4.svg": {
+    "mtime": 1796222707.1497612,
+    "seen": 1797861097.4332335,
+    "ast_hash": "cc12e57870b352c97393529a7371f417",
+    "semantic_hash": "cc12e57870b352c97393529a7371f417"
+  },
+  "frontend/virtual-classroom/assets/f485a.svg": {
+    "mtime": 1796222707.1497612,
+    "seen": 1797861097.4332335,
+    "ast_hash": "6aed3ff826333471ea7add83d8e68d25",
+    "semantic_hash": "6aed3ff826333471ea7add83d8e68d25"
+  },
+  "frontend/virtual-classroom/assets/fa57d.svg": {
+    "mtime": 1796222707.1497612,
+    "seen": 1797861097.4332335,
+    "ast_hash": "3922041e614eeae2db064bd0b926f4c4",
+    "semantic_hash": "3922041e614eeae2db064bd0b926f4c4"
+  },
+  "frontend/virtual-classroom/assets/fd245.svg": {
+    "mtime": 1796222707.1513982,
+    "seen": 1797861097.4332335,
+    "ast_hash": "d92ef705c6ff195735bd03f4d7afd9c5",
+    "semantic_hash": "d92ef705c6ff195735bd03f4d7afd9c5"
+  },
+  "frontend/virtual-classroom/assets/fd895.svg": {
+    "mtime": 1796222707.1513982,
+    "seen": 1797861097.4332335,
+    "ast_hash": "d1ea72e7b1b16780320a0bdb8ac5edfe",
+    "semantic_hash": "d1ea72e7b1b16780320a0bdb8ac5edfe"
+  },
+  "frontend/virtual-classroom/assets/ff30b.svg": {
+    "mtime": 1796222707.1513982,
+    "seen": 1797861097.4332335,
+    "ast_hash": "d93790fc3a10d9590a5eaa3e79b3006b",
+    "semantic_hash": "d93790fc3a10d9590a5eaa3e79b3006b"
+  },
+  "frontend/virtual-classroom/assets/group-board-scene.jpeg": {
+    "mtime": 1796222707.158152,
+    "seen": 1797861097.4332335,
+    "ast_hash": "b20e94b942e9ba94cf4aace8235a0bcf",
+    "semantic_hash": "b20e94b942e9ba94cf4aace8235a0bcf"
+  },
+  "frontend/virtual-classroom/assets/group-scene.jpeg": {
+    "mtime": 1796222707.158658,
+    "seen": 1797861097.4332335,
+    "ast_hash": "11ebeceeb7e8813a65ce650dc43e3af1",
+    "semantic_hash": "11ebeceeb7e8813a65ce650dc43e3af1"
+  }
+}
