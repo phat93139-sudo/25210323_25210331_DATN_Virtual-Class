@@ -109,3 +109,41 @@ export async function luuAvatar(avatar) {
         body: JSON.stringify(avatar)
     });
 }
+
+export async function dsLop(maLop) {
+    return await ApiRequest(`/lop/${encodeURIComponent(maLop)}/thanh-vien`)
+}
+
+export async function xoaTVien(maLop, mssv) {
+    return await ApiRequest(`/lop/${encodeURIComponent(maLop)}/thanh-vien/${encodeURIComponent(mssv)}`, {
+        method: 'DELETE',
+    });
+}
+
+export async function roiLop(maLop){
+    return await ApiRequest(`/lop/${encodeURIComponent(maLop)}/roi-lop`, {
+        method: 'DELETE',
+    });
+}
+
+export async function doiTenLop(maLop, tenLop) {
+    return await ApiRequest(`/lop/${encodeURIComponent(maLop)}`, {
+        method: 'PUT',
+        body: JSON.stringify({ ten_lop: tenLop })
+    });
+}
+
+export async function doiMaMoi(maLop) {
+    return await ApiRequest(`/lop/${encodeURIComponent(maLop)}/doi-ma-moi`, {
+        method: 'POST',
+    });
+}
+
+export async function xoaLop(maLop) {
+    return await ApiRequest(`/lop/${encodeURIComponent(maLop)}`, {
+        method: 'DELETE',
+    });
+}
+
+
+
