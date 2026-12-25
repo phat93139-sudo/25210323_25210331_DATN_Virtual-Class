@@ -830,7 +830,7 @@ export function classes(ctx) {
       : `<div class="grid3">${ds
           .map(
             (lop) => `
-              <section class="card class-card" data-search="${esc(lop.ten_lop)}">                
+              < class="card class-card" data-search="${esc(lop.ten_lop)}">                
                 <h2>${esc(lop.ten_lop)}</h2>                
                 <p>Mã mời: <b>${esc(lop.ma_moi)}</b>
                 </p>
