@@ -830,12 +830,12 @@ export function classes(ctx) {
       : `<div class="grid3">${ds
           .map(
             (lop) => `
-              < class="card class-card" data-search="${esc(lop.ten_lop)}">                
+              <a href='#/class-detail?ma=${encodeURIComponent(lop.ma_lop)}' class="card class-card" data-search="${esc(lop.ten_lop)}">                
                 <h2>${esc(lop.ten_lop)}</h2>                
                 <p>Mã mời: <b>${esc(lop.ma_moi)}</b>
                 </p>
                 <small class="muted">Tạo lúc ${esc(lop.tao_luc)}</small>            
-              </section>`,
+              </a>`,
           )
           .join("")}</div>`;
 
@@ -959,17 +959,43 @@ export function myClasses(ctx) {
 
 export function classDetail(ctx) {
   const lop = ctx.state.classDetail;
+  const members = ctx.state.classMembers || []
+  const back = ctx.teacher ? '#/classes' : '#/my-classes'; 
 
   if (ctx.state.classDetailError)
     return shell(
       ctx,
       "Chi tiết lớp",
       `<div class="notice">${esc(ctx.state.classDetailError)}</div>
-        <a href="#/my-classes">Quay lại danh sách lớp</a>`,
+        <a href="${back}">Quay lại danh sách lớp</a>`,
     );
 
   if (!lop)
     return shell(ctx, "Chi tiết lớp", '<div class="notice">Đang tải</div>');
+
+  const memberTable = card('Danh sách thành viên', members.length === 0 ? '<p class="muted">Lớp chưa có sinh viên</p>' 
+                                                                        : `<div class="table-wrap"><table>
+                                                                                                    <thead>
+                                                                                                      <tr>
+                                                                                                        <th>STT</th>
+                                                                                                        <th>Họ tên</th>
+                                                                                                        <th>MSSV</th>
+                                                                                                        <th>Tham gia lúc</th>
+                                                                                                        ${ctx.teacher ? '<th>Xóa sinh viên</th>' : ''}
+                                                                                                      </tr>
+                                                                                                    </thead>
+                                                                                                    <tbody>${members.map((sv, i) => `
+                                                                                                      <tr>
+                                                                                                        <td>${i+1}</td>
+                                                                                                        <td>${esc(sv.ho_ten)}</td>
+                                                                                                        <td>${esc(sv.ma_sinh_vien)}</td>
+                                                                                                        <td>${esc(sv.tham_gia_luc)}</td>
+                                                                                                        ${ctx.teacher ? `<td>${b('Xóa', 'kick-member:' + esc(sv.ma_sinh_vien), 'small danger')}</td>` : ''}
+                                                                                                      </tr> `).join('')}
+                                                                                                    </tbody>
+                                                                                                  </table>
+                                                                                                </div>`)                    
+  const action = ctx.teacher ? `<div class="row wrap">${b('Đổi tên lớp', 'rename-class')} ${b('Đổi mã mời', 'regen-code')} ${b('Xóa lớp', 'delete-class', 'danger')}</div>` : `<div class="row wrap">${b('Rời lớp', 'leave-class', 'danger')}</div>`;
   return shell(
     ctx,
     esc(lop.ten_lop),
@@ -978,8 +1004,12 @@ export function classDetail(ctx) {
         <p>Mã mời: <b>${esc(lop.ma_moi)}</b>
         </p>            
         <p>Ngày tạo: ${esc(lop.tao_luc)}</p>
-        <a href="#/my-classes">Quay lại danh sách lớp</a>
-      </section>`,
+        <p>Tên giáo viên: ${esc(lop.ten_giao_vien)}</p>
+        ${action}
+        <a href="${back}">Quay lại danh sách lớp</a>
+      </section>
+      ${memberTable}
+      `,
   );
 }
 
