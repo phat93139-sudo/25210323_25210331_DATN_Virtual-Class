@@ -388,12 +388,22 @@ async function action(command, element) {
             });
             break;
         case 'delete-class':
-            if(!state.classDetail) break;
-            dialog('Xóa lớp ' + state.classDetail.ten_lop + '?', '<p>Không thể hoàn tác sau khi đã xóa</p>', async => {
-                try{
-                    const lop = await 
+            if (!state.classDetail) break;
+            dialog('Xóa lớp ' + state.classDetail.ten_lop + '?', '<p>Không thể hoàn tác sau khi đã xóa</p>', async () => {
+                try {
+                    const lop = await xoaLop(state.classDetail.ma_lop);
+                    toast('Đã xóa lớp');
+                    state.classDetail = null;
+                    go('classes');
+                } catch(err){
+                    toast(err.message);
                 }
-            })
+            });
+            break;
+        case 'kick-member':
+            if (!state.classDetail) break;
+            diaglog()
+
         case 'inspect-student': { const s = students.find(s => s.id === value); dialog(s.name, `<p>MSSV ${s.id}</p><p>Mức tham gia demo: ${s.participation}%</p><p>Trạng thái tương tác không phải đánh giá học viên.</p>`); break }
         case 'attendance-filter': state.attendanceFilter = Number(value); render(); break;
         case 'attendance-class': state.attendanceClass = Number(value); render(); if (Number(value) !== 1) toast('Demo chỉ có danh sách mẫu của IT003.P12.'); break;

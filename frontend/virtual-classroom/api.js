@@ -11,7 +11,6 @@ export async function ApiRequest(path, options = {}) {
     try {
         data = await response.json();
     } catch (err) {}
-    
 
     if (response.status === 401) {
         localStorage.removeItem('virtualClassUser');
