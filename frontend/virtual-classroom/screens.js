@@ -26,8 +26,8 @@ import {
 } from "./ui.js";
 
 const description = "Bài 5 · Cây nhị phân tìm kiếm (BST)";
-const classTitle = (ctx) => ctx.state.classCode || "";
-const teacherName = "Giảng viên A";
+const classTitle = (ctx) => esc(ctx.state.lopHienTai?.ten_lop) || "";
+const teacherName = (ctx) => esc(ctx.state.lopHienTai?.ten_giao_vien) || "";
 const my = () => students.find((s) => s.id === "23520619");
 const studentById = (id) => students.find((s) => s.id === id);
 const schedule = () =>
@@ -408,7 +408,7 @@ export function studentDashboard(ctx) {
     `<div>
         <div>${pill("Đang diễn ra · bắt đầu 07:30", "live")}</div>
         <h2>${classTitle(ctx)}</h2>
-        <p>${description} · ${teacherName} · Phòng ảo B4.02
+        <p>${description} · ${teacherName(ctx)} · Phòng ảo B4.02
         </p>
         <div class="row wrap">
           ${link("Vào lớp ngay", "prepare", "primary", "enter")}${b(
@@ -504,7 +504,7 @@ export function prepare(ctx) {
           đang chọn: <b>${esc(s.avatarStyle)}</b></span>
       </div>
       <section class="card">${pill("Lớp đang diễn ra", "live")}<h1>${classTitle(ctx)}</h1>
-        <p class="muted">${description}<br>${teacherName} · Phòng ảo B4.02
+        <p class="muted">${description}<br>${teacherName(ctx)} · Phòng ảo B4.02
         </p>
         <div class="row between wrap">
           <span>Avatar</span><span class="muted">${esc(s.displayName)} · ${esc(s.avatarStyle)} ${link(
@@ -782,7 +782,7 @@ export function teacherDashboard(ctx) {
         </p>`
       : `<div class="grid3 compact">${ds
           .map(
-            (lop) => ` <a class="class-mini" href="#/classes">
+            (lop) => ` <a class="class-mini" href="#/class-detail?ma=${encodeURIComponent(lop.ma_lop)}">
                 <strong>${esc(lop.ten_lop)}</strong><small>Mã mời: ${esc(lop.ma_moi)}</small></a>`,
           )
           .join("")}</div>`,
@@ -2189,7 +2189,7 @@ export function extras(ctx) {
     "Tin nhắn",
     card(
       "Tin nhắn lớp",
-      `<p>IT003.P12 · ${teacherName}</p>${link("Mở tin nhắn", "messages", "primary", "chat")}`,
+      `<p>IT003.P12 · ${teacherName(ctx)}</p>${link("Mở tin nhắn", "messages", "primary", "chat")}`,
     ),
   );
 }
@@ -2206,7 +2206,7 @@ const dmThread = (c) => [
     text: "Dạ thưa cô, em đã tổng hợp danh sách điểm danh buổi 11 và gửi bản nháp ạ.",
   },
   {
-    name: teacherName,
+    name: "Giảng viên",
     initial: "H",
     color: "#10265a",
     role: "Giảng viên",
@@ -2403,7 +2403,7 @@ export function messages(ctx) {
             </p>
             <div class="info-person">
               ${avatar({ initial: "H", color: "#10265a" })}<span
-              class="grow"><strong>${teacherName}</strong><small>Giảng viên phụ trách
+              class="grow"><strong>${teacherName(ctx)}</strong><small>Giảng viên phụ trách
                   môn</small></span><i class="online"></i>
             </div>
             <p class="nav-section">Tài liệu đã chia sẻ (${sharedFiles.length})
@@ -2529,7 +2529,7 @@ export function studentSlides(ctx) {
       <header class="studio-header">
         ${logoMark()}<div class="grow">
           <h1>${classTitle(ctx)}</h1>
-          <p>${description} · ${teacherName}</p>
+          <p>${description} · ${teacherName(ctx)}</p>
         </div>   
         <div class="slide-status row wrap">${pill("Slide " + index + " / " + slides.length)}
           ${b(
@@ -2602,7 +2602,7 @@ export function studentSlides(ctx) {
                 : lectureSlide(slide)
             }     
             <div class="student-slide-credit row between">
-              <span>Trường Đại học Công nghệ Thông tin · ĐHQG-HCM</span><span>${teacherName} · Lớp
+              <span>Trường Đại học Công nghệ Thông tin · ĐHQG-HCM</span><span>${teacherName(ctx)} · Lớp
                 IT003.P12</span>
             </div>    
           </div>   
@@ -3722,7 +3722,7 @@ export function room(ctx) {
           )}Dashboard</a><span class="v-sep"></span>
           <div>
             <strong>${classTitle(ctx)} ${pill("Buổi 11", "blue")}</strong><small>${description} ·
-              ${teacherName} · Phòng ảo B4.02</small>
+              ${teacherName(ctx)} · Phòng ảo B4.02</small>
           </div>${groupLive}</div>
         <div class="room-info glass" aria-label="Trạng thái lớp">
           ${pill("LIVE", "live")}${

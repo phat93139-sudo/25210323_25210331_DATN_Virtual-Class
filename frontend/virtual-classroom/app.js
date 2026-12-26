@@ -9,7 +9,7 @@ import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, t
 const root = document.getElementById('virtual-app');
 const STORE = 'uit-virtual-classroom-demo-v1';
 const fresh = () => ({
-    role: '', displayName: '', email: '', phone: '', userCode: '',
+    role: '', displayName: '', email: '', phone: '', userCode: '', lopHienTai: null,
 
     avatarStyle: 'Kiểu C · Nữ', shirtColor: '#7ba487', hair: 'Bob', glasses: false,
     avatarCategory: 0, hairColor: '#242528', avatarPose: 'Lắng nghe',
@@ -82,6 +82,7 @@ function go(target) { if (route === target) render(); else location.hash = '/' +
 async function loadLop() {
     try {
         state.classes = await lopCuaToi();
+        if(!state.lopHienTai) state.lopHienTai = state.classes[0];
     }
     catch (err) {
         toast(err.message);
@@ -99,6 +100,7 @@ async function loadChiTiet() {
         const result = await Promise.all([xemLop(ma), dsLop(ma)]);
         state.classDetail = result[0];
         state.classMembers = result[1];
+        state.lopHienTai = result[0];
     } catch (err) {
         state.classDetailError = err.message;
     }
@@ -368,6 +370,7 @@ async function action(command, element) {
                     const lop = await doiTenLop(state.classDetail.ma_lop, String(form.get('tenLop')).trim());
                     toast('Đổi tên thành công');
                     state.classDetail = lop;
+                    state.lopHienTai = lop;
                     render();
                 }catch (err) {
                     toast(err.message)
@@ -381,6 +384,7 @@ async function action(command, element) {
                     const lop = await doiMaMoi(state.classDetail.ma_lop);
                     toast('Reset mã mời thành công')
                     state.classDetail = lop;
+                    state.lopHienTai = lop;
                     render();
                 }catch(err){
                     toast(err.message);
@@ -394,6 +398,7 @@ async function action(command, element) {
                     await xoaLop(state.classDetail.ma_lop);
                     toast('Đã xóa lớp.');
                     state.classDetail = null;
+                    state.lopHienTai = null;
                     go('classes');          
                 } catch (err) {
                     toast(err.message);
@@ -419,6 +424,7 @@ async function action(command, element) {
                     await roiLop(state.classDetail.ma_lop);
                     toast('Đã rời khỏi lớp.');
                     state.classDetail = null;
+                    state.lopHienTai = null;
                     go('my-classes');      
                 } catch (err) {
                     toast(err.message);
