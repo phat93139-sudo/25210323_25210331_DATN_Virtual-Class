@@ -4,7 +4,7 @@ import * as screens from './screens.js';
 import { avatarStudio, currentRecording, recordingClass, recordingLibrary, recordingList, recordingPlayer, recordingTime } from './student-tools.js';
 import { readGroupFile, groupTemplate } from './group-import.js';
 import { mountWhiteboard } from './whiteboard.js';
-import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, thamGiaLop, xemLop, getCurrentUser, layAvatar, luuAvatar, dsLop, xoaTVien, xoaLop, roiLop, doiMaMoi, doiTenLop } from './api.js';
+import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, thamGiaLop, xemLop, getCurrentUser, layAvatar, luuAvatar, dsLop, xoaTVien, xoaLop, roiLop, doiMaMoi, doiTenLop, capNhatHS, doiMK } from './api.js';
 
 const root = document.getElementById('virtual-app');
 const STORE = 'uit-virtual-classroom-demo-v1';
@@ -121,6 +121,9 @@ async function loadProfile() {
         if (profile.so_dien_thoai) state.phone = profile.so_dien_thoai;
         state.displayName = profile.ho_ten;
         state.userCode = state.role === 'teacher' ? profile.ma_giao_vien : profile.ma_sinh_vien;
+        state.chuyenMon = profile.chuyen_mon || "";
+        state.ngaySinh = profile.ngay_sinh || "";
+        state.diaChi = profile.dia_chi || "";
     } catch (err) {
         toast(err.message);
     }
@@ -223,7 +226,7 @@ function routeChanged() {
     const user = getCurrentUser();
     if (user) {
         const isTeacher = user.vai_tro === 'GIAO_VIEN'
-        const studentOnly = ['student', 'prepare', 'profile', 'avatar-studio', 'tasks',
+        const studentOnly = ['student', 'prepare', 'avatar-studio', 'tasks',
             'submission', 'empty', 'messages', 'recordings', 'recording-list',
             'recording-player', 'student-slides', 'schedule', 'student-quiz', 'my-classes'];
         if (!isTeacher && teacherRoutes.includes(next)) next = 'student';
@@ -304,7 +307,19 @@ async function action(command, element) {
             sessionStorage.removeItem(STORE);
             state.role = 'student';
             go('login'); break;
-        case 'sso': toast('Microsoft SSO chưa được kết nối. Bạn có thể dùng form để xem thử demo.'); break;
+        case 'change-password':
+            dialog('Đổi mật khẩu', field('Mật khẩu cũ', 'mkCu', '', 'password', 'required') + field('Mật khẩu mới', 'mkMoi', '', 'password', 'required minlength="8"'), async form =>{
+                try{
+                    await doiMK(String(form.get('mkCu')), String(form.get('mkMoi')));
+                    localStorage.removeItem('virtualClassUser');
+                    toast('Đổi mật khẩu thành công');
+                    go('login')
+                }catch(err){
+                    toast(err.message);
+                }
+            });
+            break;
+        case 'sso': toast('Microsoft SSO chưa được kết nối.'); break;
         case 'notifications': dialog('Thông báo', '<p>Slide bài 5 đã cập nhật.</p><p>Các nhóm chuẩn bị nộp kết quả trước 09:30.</p><p>Nhóm 1 gửi yêu cầu trình chiếu.</p><p class="muted" style="margin-top:14px">Nội dung mẫu trong demo giao diện.</p>'); break;
         case 'reset-demo': stopShare(); state = fresh(); state.screenStream = null; sessionStorage.removeItem(STORE); go('login'); toast('Đã đặt lại kịch bản demo.'); break;
         case 'toggle-nav': state.navCollapsed = !state.navCollapsed; render(); break;
@@ -591,8 +606,20 @@ root.addEventListener('submit', async e => {
         } else if (name === 'forgot') {
             const email = String(data.get('email')); state.email = email; document.getElementById('reset-notice').innerHTML = `<div class="notice success">✓ Demo: đã mô phỏng yêu cầu cho ${esc(email)}. Chưa gửi email thật.</div>`;
         } else if (name === 'profile') {
-            const phone = String(data.get('phone') || '').trim(); if (phone && !/^[0-9 +]{9,15}$/.test(phone)) throw Error('Số điện thoại chỉ gồm chữ số, dấu cách hoặc dấu +.');
-            state.displayName = String(data.get('displayName')).trim(); state.phone = phone; state.hair = String(data.get('hair')); state.glasses = data.has('glasses'); state.reducedMotion = data.has('reducedMotion'); save(); toast('Đã lưu hồ sơ demo trên trình duyệt này.'); render();
+            const phone = String(data.get('so_dien_thoai') || '').trim(); 
+            if (phone && !/^[0-9 +]{9,15}$/.test(phone))
+                 throw Error('Số điện thoại chỉ gồm chữ số, dấu cách hoặc dấu +.');
+            const hoTen = String(data.get('ho_ten') || '').trim()
+            const payload = state.role === 'teacher' ? {ho_ten: hoTen, email: String(data.get('email') || '').trim() || null, so_dien_thoai: phone || null, chuyen_mon: String(data.get('chuyen_mon')|| '').trim() || null}
+                                                     : {ho_ten: hoTen, so_dien_thoai: phone, ngay_sinh: String(data.get('ngay_sinh') || '').trim() || null, dia_chi: String(data.get('dia_chi') || '').trim() || null};
+            await capNhatHS(state.role, payload);
+            state.hair = String(data.get('hair')); 
+            state.glasses = data.has('glasses'); 
+            state.reducedMotion = data.has('reducedMotion'); 
+            save(); 
+            await loadProfile()
+            toast('Đã lưu hồ sơ'); 
+            render();
         } else if (name === 'quiz-editor') { captureQuiz(data); save(); openQuiz() }
         else if (name === 'announcement') {
             if (data.has('email')) throw Error('Gửi email chưa được kết nối. Bỏ lựa chọn này để mô phỏng thông báo trong lớp.');
