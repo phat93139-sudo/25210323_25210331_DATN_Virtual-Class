@@ -29,24 +29,20 @@ class GiangVienCreate(BaseModel):
     trang_thai: Literal["DANG_CONG_TAC", "TAM_NGHI", "NGHI_VIEC"] = "DANG_CONG_TAC"
 
 
-class GiangVienUpdate(BaseModel):
+class GVProfileUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     ho_ten: Name | None = None
     email: str | None = None
     so_dien_thoai: str | None = None
     chuyen_mon: str | None = None
-    trang_thai: Literal["DANG_CONG_TAC", "TAM_NGHI", "NGHI_VIEC"] | None = None
 
     @model_validator(mode="after")
     def validate_update(self):
         if not self.model_fields_set:
-            raise ValueError("Phải cung cấp ít nhất một trường để cập nhật.")
+            raise ValueError("Phải cung cấp ít nhất 1 trường để cập nhật.")
 
         if "ho_ten" in self.model_fields_set and self.ho_ten is None:
-            raise ValueError("ho_ten không được null.")
-
-        if "trang_thai" in self.model_fields_set and self.trang_thai is None:
-            raise ValueError("trang_thai không được null.")
-
+            raise ValueError("Họ tên không hợp lệ")
+        
         return self

@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from schemas.auth_schema import Name
 
@@ -28,3 +28,21 @@ class SinhVienResponse(SinhVienBase):
     ma_sinh_vien: str
     ma_nguoi_dung: str
     email: str | None = None
+
+
+class SVProfileUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    ho_ten: Name | None = None
+    so_dien_thoai: str | None = None
+    dia_chi: str | None = None
+    ngay_sinh: date | None = None
+
+    @model_validator(mode="after")
+    def validate_update(self):
+        if not self.model_fields_set:
+            raise ValueError("Phải cung cấp ít nhất 1 trường để cập nhật")
+
+        if "ho_ten" in self.model_fields_set and self.ho_ten is None:
+            raise ValueError("Họ tên không hợp lệ")
+        
+        return self

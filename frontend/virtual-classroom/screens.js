@@ -559,6 +559,7 @@ export function prepare(ctx) {
 
 export function profile(ctx) {
     const s = ctx.state;
+    const isTeacher = ctx.teacher;
   return shell(
     ctx,
     "Hồ sơ & Thông tin tài khoản",
@@ -567,7 +568,7 @@ export function profile(ctx) {
           <div class="profile-avatar"><img src="${asset("0b7ca.png")}" alt="Avatar 3D đang chọn">
           </div>
           <div class="row wrap" style="justify-content:center">
-            ${pill("Sinh viên · " + esc(s.avatarStyle.split(" ·")[0]), "blue")}${pill(
+            ${pill((isTeacher ? "Giảng viên · " : "Sinh viên · ") + esc(s.avatarStyle.split(" ·")[0]), "blue")}${pill(
               "Đang hoạt động",
               "green",
             )}
@@ -583,16 +584,15 @@ export function profile(ctx) {
         <section class="card">
           <div class="card-heading">
             <div>
-              <h2>Thông tin sinh viên
-              </h2>
+              <h2>${isTeacher ? "Thông tin giảng viên" : "Thông tin sinh viên"}</h2>
               <p class="muted small-text">
                 Dữ liệu hồ sơ đồng bộ từ Cổng Đào tạo ĐH Công nghệ Thông tin (SSO UIT)
               </p>
-            </div>${pill("MSSV " + esc(s.userCode || ""), "blue")}</div>
+            </div>${pill((isTeacher ? "Mã GV " : "MSSV ") + esc(s.userCode || ""), "blue")}</div>
           <div class="grid2">
-            ${field("Họ và tên sinh viên", "fullName", s.displayName, "text", "readonly")}
-            ${field("Mã số sinh viên (MSSV)", "studentId", s.userCode, "text", "readonly")}
-            ${field("Email trường (@gm.uit.edu.vn)", "email", s.email, "email", "readonly")}
+            ${field("Họ và tên sinh viên", "fullName", s.displayName, "text", "required")}
+            ${field("Mã số sinh viên (MSSV)", "studentId", s.userCode, "text", "required")}
+            ${field("Email trường (@gm.uit.edu.vn)", "email", s.email, "email", "required")}
             ${field(
               "Số điện thoại liên lạc",
               "phone",
@@ -662,7 +662,7 @@ export function profile(ctx) {
             ${toggle("captions", true, "Phụ đề tự động")}
           </div>
           <div class="row between wrap" style="margin-top:22px">
-            ${link("Quay lại Tổng quan", "student", "", "back")}<button type="submit"
+            ${link("Quay lại Tổng quan", (isTeacher ? "teacher" : "student"), "", "back")}<button type="submit"
             class="btn primary">${icon("check")}Lưu thay đổi hồ sơ</button>
           </div>
         </section>

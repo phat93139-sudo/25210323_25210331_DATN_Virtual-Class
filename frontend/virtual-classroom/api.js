@@ -144,5 +144,16 @@ export async function xoaLop(maLop) {
     });
 }
 
+export async function capNhatHS(role, data) {
+    return await ApiRequest(role === "teacher" ? `/giang-vien/me` : `/sinh-vien/me`, {
+        method: 'PUT',
+        body: JSON.stringify(data)
+    });
+}
 
-
+export async function doiMK(mkCu, mkMoi) {
+    return await ApiRequest(`/auth/doi-mat-khau`, {
+        method: 'PUT',
+        body: JSON.stringify({ mat_khau_cu: mkCu, mat_khau_moi: mkMoi })
+    });
+}
