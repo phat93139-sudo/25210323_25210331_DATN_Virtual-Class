@@ -2,10 +2,12 @@ import secrets
 import string
 import uuid
 
+from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, HTTPException
 from api.dependencies import CurrentUser, DbSession, commit_changes, lay_giang_vien, lay_sinh_vien
 from models.giangvien import GiangVien
 from models.sinhvien import SinhVien
+from models.buoihoc import BuoiHocTrucTuyen, ThamGiaBuoi
 from models.lop import Lop, ThanhVienLop
 from schemas.lop import LopCreate, LopResponse, TVResponse, ThamGiaLop
 
@@ -19,6 +21,18 @@ def sinh_ma_moi(db) -> str:
         if db.query(Lop).filter_by(ma_moi=ma).first() is None:
             return ma
 
+def closeAttendance(ma_lop: str, db: DbSession, ma_nguoi_dung: str):
+    now = datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M:%S")
+    ds = (db.query(ThamGiaBuoi).join(BuoiHocTrucTuyen, BuoiHocTrucTuyen.ma_buoi == ThamGiaBuoi.ma_buoi)
+                          .filter(BuoiHocTrucTuyen.ma_lop == ma_lop,
+                                  ThamGiaBuoi.ma_nguoi_dung == ma_nguoi_dung,
+                                  ThamGiaBuoi.roi_luc.is_(None))).all()
+    for tg in ds:
+        tg.roi_luc = now
+
+def haveClass(ma_lop: str, db: DbSession) -> bool:
+    ds = db.query(BuoiHocTrucTuyen).filter(BuoiHocTrucTuyen.ma_lop == ma_lop).first()
+    return ds is not None
 
 @router.post("/", response_model=LopResponse, status_code=201)
 def tao_lop(payload: LopCreate, db: DbSession, user: CurrentUser):
@@ -108,6 +122,8 @@ def xoaSVien(ma_lop: str, ma_sinh_vien: str, db: DbSession, user: CurrentUser):
     sv = db.get(ThanhVienLop, (lop.ma_lop, ma_sinh_vien))
     if sv is None:
         raise HTTPException(404, "Sinh viên không thuộc lớp này")
+    user_code = db.get(SinhVien, ma_sinh_vien)
+    closeAttendance(ma_lop, db, user_code.ma_nguoi_dung)
     db.delete(sv)
     commit_changes(db)
     return {"message": "Đã xóa sinh viên"}
@@ -118,6 +134,7 @@ def leaveRoom(ma_lop: str, db: DbSession, user: CurrentUser):
     tv = db.get(ThanhVienLop, (ma_lop, sv.ma_sinh_vien))
 
     if tv is None: raise HTTPException(404, "Bạn không thuộc lớp này")
+    closeAttendance(ma_lop, db, sv.ma_nguoi_dung)
     db.delete(tv)
     commit_changes(db)
     return {"message": "Đã rời khỏi lớp"}
@@ -141,6 +158,8 @@ def changeInviteCode(ma_lop: str, db: DbSession, user: CurrentUser):
 @router.delete("/{ma_lop}")
 def deleteClass(ma_lop: str, db: DbSession, user: CurrentUser):
     lop = teacherClass(ma_lop, db, user)
+    if haveClass(ma_lop, db):
+        raise HTTPException(409, "Không thể xóa lớp đã có buổi học !")
     db.query(ThanhVienLop).filter_by(ma_lop=lop.ma_lop).delete()
     db.delete(lop)
     commit_changes(db)
