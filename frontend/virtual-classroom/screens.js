@@ -590,23 +590,19 @@ export function profile(ctx) {
               </p>
             </div>${pill((isTeacher ? "Mã GV " : "MSSV ") + esc(s.userCode || ""), "blue")}</div>
           <div class="grid2">
-            ${field("Họ và tên sinh viên", "fullName", s.displayName, "text", "required")}
-            ${field("Mã số sinh viên (MSSV)", "studentId", s.userCode, "text", "required")}
-            ${field("Email trường (@gm.uit.edu.vn)", "email", s.email, "email", "required")}
+            ${field("Họ và tên", "ho_ten", s.displayName || "", "text", "required")}
+            ${field(isTeacher ? "Mã giảng viên" : "Mã số sinh viên", "userCode", s.userCode || "", "text", "readonly")}
+            ${field("Email trường (@gm.uit.edu.vn)", "email", s.email || "", "email", isTeacher ? "" : "readonly")}
             ${field(
               "Số điện thoại liên lạc",
-              "phone",
+              "so_dien_thoai",
               s.phone || "",
               "tel",
               'inputmode="tel" pattern="[0-9 +]{9,15}" maxlength="15"',
             )}
-            ${field("Khoa & Ngành đào tạo", "faculty", "", "text", "readonly")}
-            <label class="field">
-              <span>Vai trò phân công trong lớp</span>
-              <div class="role-line">
-                ${pill("Sinh viên", "blue")}${pill("Thành viên Nhóm 1", "teal")}<small>IT003.P12 ·
-                  Cấu trúc dữ liệu & GT</small>
-              </div></label>
+            ${isTeacher ? field("Chuyên môn", "chuyen_mon", s.chuyenMon || "", "text") : ""}
+            ${!isTeacher ? field("Ngày sinh", "ngay_sinh", s.ngaySinh || "", "date") : ""}
+            ${!isTeacher ? field("Địa chỉ", "dia_chi", s.diaChi || "", "text") : ""}
           </div>
           <div class="notice" style="margin-top:16px">
             ✓ Tài khoản đã xác thực liên kết Single Sign-On UIT. Thông tin MSSV, Email và Ngành học
@@ -615,13 +611,6 @@ export function profile(ctx) {
           <h3 class="profile-sub">Tùy chỉnh avatar & trợ năng
           </h3>
           <div class="grid2">
-            ${field(
-              "Tên hiển thị trong lớp",
-              "displayName",
-              s.displayName || "",
-              "text",
-              'required maxlength="40"',
-            )}
             <label class="field">
               <span>Kiểu tóc</span>
               <select name="hair">
@@ -661,9 +650,11 @@ export function profile(ctx) {
             ${toggle("reducedMotion", s.reducedMotion, "Giảm chuyển động camera")}
             ${toggle("captions", true, "Phụ đề tự động")}
           </div>
+          <div class="form-error" aria-live="polite"></div>
           <div class="row between wrap" style="margin-top:22px">
             ${link("Quay lại Tổng quan", (isTeacher ? "teacher" : "student"), "", "back")}<button type="submit"
             class="btn primary">${icon("check")}Lưu thay đổi hồ sơ</button>
+            <button type="button" class="btn" data-action="change-password">Đổi mật khẩu</button>
           </div>
         </section>
       </form>`,
