@@ -10,21 +10,8 @@ import {
   avatarPresets,
 } from "./data.js";
 import {
-  asset,
-  esc,
-  icon,
-  button as b,
-  link,
-  pill,
-  avatar,
-  toggle,
-  field,
-  brand,
-  card,
-  kbd,
-  logoMark,
+  asset, esc, icon, button as b, link, pill, avatar, toggle, field, brand, card, kbd, logoMark,
 } from "./ui.js";
-
 const description = "Bài 5 · Cây nhị phân tìm kiếm (BST)";
 const classTitle = (ctx) => esc(ctx.state.lopHienTai?.ten_lop) || "";
 const teacherName = (ctx) => esc(ctx.state.lopHienTai?.ten_giao_vien) || "";
@@ -118,8 +105,13 @@ const studentNav = [
   ],
 ];
 const teacherNav = [
-  ["Chung", [["teacher", "home", "Tổng quan"]]],
-  [
+    [
+        "Chung", [
+            ["teacher", "home", "Tổng quan"],
+            ["profile", "profile", "Hồ sơ & Tài khoản"],
+        ],
+    ],
+    [
     "Giảng dạy",
     [
       ["controls", "monitor", "Lớp học đang diễn ra", "", "LIVE"],
@@ -469,8 +461,7 @@ export function studentDashboard(ctx) {
   const myClasses = card(
     "Lớp của tôi",
     ds.length === 0
-      ? `<p class="muted">Bạn chưa tham gia lớp nào.
-        </p>`
+      ? `<p class="muted">Bạn chưa tham gia lớp nào</p>`
       : ds
           .map(
             (lop) =>
@@ -949,6 +940,50 @@ export function myClasses(ctx) {
 }
 
 export function classDetail(ctx) {
+    const sessions = ctx.state.classSessions || [];
+    const statusPill = (st) =>
+        st === 'DANG_DIEN_RA' ? pill('Đang diễn ra', 'live')
+            : st === 'CHO' ? pill('Đang chờ', 'amber')
+                : pill('Đã kết thúc');
+    const sessionActions = (buoi) => {
+        const id = esc(buoi.ma_buoi)
+        if (buoi.trang_thai === 'KET_THUC') return '<span class="muted">Đã kết thúc</span>';
+        if (buoi.trang_thai === 'CHO') {
+            return ctx.teacher ?
+                `${b('Bắt đầu', 'start-session:' + id, 'small primary')}
+             ${b('Vào buổi', 'join-session:' + id, 'small')}
+             ${b('Kết thúc', 'end-session:' + id, 'small danger')}`
+                : b('Vào phòng chờ', 'join-session:' + id, 'small primary');
+        }
+        return ctx.teacher ?
+            `${b('Vào lớp', 'join-session:' + id, 'small primary')}
+         ${b('Kết thúc', 'end-session:' + id, 'small danger')}`
+            : b('Tham gia', 'join-session:' + id, 'small primary');
+    }
+    const sessionCard = card(
+        'Buổi học trực tuyến', sessions.length === 0 ? '<p class="muted">Lớp chưa có buổi học nào</p>'
+        : `<div class ="table-wrap"><table>
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Trạng thái</th>
+                <th>Tạo lúc</th>
+                <th>Bắt đầu</th>
+                <th>Kết thúc</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>${sessions.map((buoi, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td>${statusPill(buoi.trang_thai)}</td>
+                <td>${esc(buoi.tao_luc)}</td>
+                <td>${esc(buoi.bat_dau || '')}</td>
+                <td>${esc(buoi.ket_thuc || '')}</td>
+                <td><div class="row wrap">${sessionActions(buoi)}</div></td>
+            </tr>`).join('')}
+        </tbody></table></div>`, ctx.teacher ? b('Mở buổi học mới', 'create-session', 'primary small') : '',
+    );
   const lop = ctx.state.classDetail;
   const members = ctx.state.classMembers || []
   const back = ctx.teacher ? '#/classes' : '#/my-classes'; 
@@ -999,6 +1034,7 @@ export function classDetail(ctx) {
         ${action}
         <a href="${back}">Quay lại danh sách lớp</a>
       </section>
+      ${sessionCard}
       ${memberTable}
       `,
   );

@@ -4,7 +4,7 @@ import * as screens from './screens.js';
 import { avatarStudio, currentRecording, recordingClass, recordingLibrary, recordingList, recordingPlayer, recordingTime } from './student-tools.js';
 import { readGroupFile, groupTemplate } from './group-import.js';
 import { mountWhiteboard } from './whiteboard.js';
-import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, thamGiaLop, xemLop, getCurrentUser, layAvatar, luuAvatar, dsLop, xoaTVien, xoaLop, roiLop, doiMaMoi, doiTenLop, capNhatHS, doiMK } from './api.js';
+import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, thamGiaLop, xemLop, getCurrentUser, layAvatar, luuAvatar, dsLop, xoaTVien, xoaLop, roiLop, doiMaMoi, doiTenLop, capNhatHS, doiMK, dsBuoiHoc, taoBuoiHoc, batDau, ketThuc, thamGia, dsThamGia, doiGhe, roiBuoi } from './api.js';
 
 const root = document.getElementById('virtual-app');
 const STORE = 'uit-virtual-classroom-demo-v1';
@@ -94,13 +94,14 @@ async function loadChiTiet() {
     const ma = new URLSearchParams(location.hash.split('?')[1]).get('ma');
     state.classDetail = null; 
     state.classDetailError = '';
-    
+    state.classSessions = [];
     state.classMembers = []; 
     try {
-        const result = await Promise.all([xemLop(ma), dsLop(ma)]);
+        const result = await Promise.all([xemLop(ma), dsLop(ma), dsBuoiHoc(ma)]);
         state.classDetail = result[0];
         state.classMembers = result[1];
         state.lopHienTai = result[0];
+        state.classSessions = result[2];
     } catch (err) {
         state.classDetailError = err.message;
     }
@@ -308,10 +309,14 @@ async function action(command, element) {
             state.role = 'student';
             go('login'); break;
         case 'change-password':
-            dialog('Đổi mật khẩu', field('Mật khẩu cũ', 'mkCu', '', 'password', 'required') + field('Mật khẩu mới', 'mkMoi', '', 'password', 'required minlength="8"'), async form =>{
+            dialog('Đổi mật khẩu', field('Mật khẩu cũ', 'mkCu', '', 'password', 'required') +
+                field('Mật khẩu mới', 'mkMoi', '', 'password', 'required minlength="8"'),
+                async form => {
                 try{
                     await doiMK(String(form.get('mkCu')), String(form.get('mkMoi')));
                     localStorage.removeItem('virtualClassUser');
+                    state = fresh();
+                    sessionStorage.removeItem(STORE);
                     toast('Đổi mật khẩu thành công');
                     go('login')
                 }catch(err){
@@ -446,6 +451,60 @@ async function action(command, element) {
                 }
             });
             break;
+        case 'create-session':
+            if (!state.classDetail) break;
+            try {
+                await taoBuoiHoc(state.classDetail.ma_lop, false);
+                toast('Đã mở buổi học mới');
+                await loadChiTiet();
+            } catch (err) {
+                toast(err.message);
+            }
+            break;
+        case 'start-session':
+            if (!value) break;
+            try {
+                await batDau(value);
+                toast('Buổi học đã bắt đầu');
+                await loadChiTiet();
+            } catch (err) {
+                toast(err.message);
+            }
+            break;
+        case 'end-session':
+            const maBuoi = value || state.activeSessionId;
+            if (!maBuoi) break;
+            dialog('Kết thúc buổi học', 'Bạn có chắc muốn kết thúc buổi học ?', async () => {
+                try {
+                    await ketThuc(maBuoi);
+                    toast('Đã kết thúc buổi học');
+                    if (state.activeSessionId === maBuoi) state.activeSessionId = null;
+                    if (route === 'class-detail') await loadChiTiet();
+                    else {
+                        stopShare();
+                        state.sessionEnded = true;
+                        go('ended');
+                    }
+                } catch (err) {
+                    toast(err.message);
+                }
+            })
+            break;
+        case 'join-session':
+            if (!value) break;
+            try {
+                await thamGia(value, null);
+                state.activeSessionId = value;
+                go(teacher() ? 'controls' : 'classroom');
+            } catch (err) {
+                if (err.status === 409 && err.message.includes('đang ở trong buổi')) {
+                    state.activeSessionId = value;
+                    go(teacher() ? 'controls' : 'classroom');
+                } else {
+                    toast(err.message);
+                }
+            }
+            break;
         case 'inspect-student': { const s = students.find(s => s.id === value); dialog(s.name, `<p>MSSV ${s.id}</p><p>Mức tham gia demo: ${s.participation}%</p><p>Trạng thái tương tác không phải đánh giá học viên.</p>`); break }
         case 'attendance-filter': state.attendanceFilter = Number(value); render(); break;
         case 'attendance-class': state.attendanceClass = Number(value); render(); if (Number(value) !== 1) toast('Demo chỉ có danh sách mẫu của IT003.P12.'); break;
@@ -563,12 +622,25 @@ async function action(command, element) {
         case 'more-tools': case 'search-thread': toast('Tính năng sẽ có khi kết nối máy chủ tin nhắn (Demo).'); break;
         case 'pin-message': case 'unpin': toast('Chỉ giảng viên được ghim tin nhắn (Demo).'); break;
         case 'return-class': state.inGroup = false; state.camera = '2.5d'; go(teacher() ? 'controls' : 'classroom'); break;
-        case 'leave-room': dialog(teacher() ? 'Rời phòng học?' : 'Rời lớp học?', '<p>Bạn có thể quay lại lớp từ trang tổng quan. Buổi học vẫn tiếp tục.</p>', () => { stopShare(); state.inGroup = false; go(teacher() ? 'teacher' : 'student') }); break;
+        case 'leave-room':
+            dialog(teacher() ? 'Rời phòng học?' : 'Rời lớp học?', '<p>Bạn có thể quay lại lớp từ trang tổng quan. Buổi học vẫn tiếp tục.</p>', async () => {
+                if (state.activeSessionId) {
+                    try {
+                        await roiBuoi(state.activeSessionId);
+                        state.activeSessionId = null;
+
+                    } catch (err) {
+                        toast(err.message);
+                    }
+                }
+                stopShare();
+                state.inGroup = false;
+                go(teacher() ? 'teacher' : 'student');
+            }); break;
         case 'cancel-recall': state.recallSeconds = null; go(['groups-monitor', 'groups-open', 'group-room', 'group-chat'].includes(state.recallOrigin) ? state.recallOrigin : 'groups-monitor'); break;
         case 'confirm-recall': if (state.recallSeconds === null) { state.recallSeconds = 10; render() } break;
         case 'recover-room': if (state.sessionEnded) go('ended'); else go(state.inGroup ? 'group-room' : teacher() ? 'controls' : 'classroom'); break;
         case 'fallback-2d': state.fallback2D = true; go(state.inGroup ? 'group-room' : 'classroom'); break;
-        case 'end-session': dialog('Kết thúc buổi học?', '<p>Người học sẽ nhìn thấy trạng thái buổi học đã kết thúc trong kịch bản demo.</p>', () => { state.sessionEnded = true; stopShare(); go('ended') }); break;
         case 'overview': go(teacher() ? 'teacher' : 'student'); break;
         case 'rate-session': dialog('Đánh giá buổi học', `<label class="field"><span>Mức hài lòng</span><select name="rating"><option>5 · Rất tốt</option><option>4 · Tốt</option><option>3 · Bình thường</option><option>2 · Cần cải thiện</option><option>1 · Chưa hài lòng</option></select></label><label class="field" style="margin-top:16px"><span>Góp ý</span><textarea name="comment"></textarea></label>`, () => toast('Cảm ơn bạn! Đã lưu đánh giá trong demo.')); break;
     }
@@ -611,7 +683,7 @@ root.addEventListener('submit', async e => {
                  throw Error('Số điện thoại chỉ gồm chữ số, dấu cách hoặc dấu +.');
             const hoTen = String(data.get('ho_ten') || '').trim()
             const payload = state.role === 'teacher' ? {ho_ten: hoTen, email: String(data.get('email') || '').trim() || null, so_dien_thoai: phone || null, chuyen_mon: String(data.get('chuyen_mon')|| '').trim() || null}
-                                                     : {ho_ten: hoTen, so_dien_thoai: phone, ngay_sinh: String(data.get('ngay_sinh') || '').trim() || null, dia_chi: String(data.get('dia_chi') || '').trim() || null};
+                                                     : {ho_ten: hoTen, so_dien_thoai: phone || null, ngay_sinh: String(data.get('ngay_sinh') || '').trim() || null, dia_chi: String(data.get('dia_chi') || '').trim() || null};
             await capNhatHS(state.role, payload);
             state.hair = String(data.get('hair')); 
             state.glasses = data.has('glasses'); 

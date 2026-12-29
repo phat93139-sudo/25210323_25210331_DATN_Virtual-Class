@@ -157,3 +157,54 @@ export async function doiMK(mkCu, mkMoi) {
         body: JSON.stringify({ mat_khau_cu: mkCu, mat_khau_moi: mkMoi })
     });
 }
+
+export async function taoBuoiHoc(maLop, startNow = false) {
+    return await ApiRequest(`/buoi-hoc/`, {
+        method: 'POST',
+        body: JSON.stringify({ma_lop: maLop, bat_dau_ngay: startNow})
+    });
+}
+
+export async function dsBuoiHoc(maLop) {
+    return await ApiRequest(`/buoi-hoc/lop/${encodeURIComponent(maLop)}`, {
+        method: 'GET'
+    });
+}
+
+export async function batDau(maBuoi) {
+    return await ApiRequest(`/buoi-hoc/${encodeURIComponent(maBuoi)}/bat-dau`, {
+        method: 'PATCH'
+    });
+}
+
+export async function ketThuc(maBuoi) {
+    return await ApiRequest(`/buoi-hoc/${encodeURIComponent(maBuoi)}/ket-thuc`, {
+        method: 'PATCH'
+    });
+}
+
+export async function thamGia(maBuoi, soGhe) {
+    return await ApiRequest(`/buoi-hoc/${encodeURIComponent(maBuoi)}/tham-gia`, {
+        method: 'POST',
+        body: JSON.stringify({ so_ghe: soGhe })
+    });
+}
+
+export async function dsThamGia(maBuoi) {
+    return await ApiRequest(`/buoi-hoc/${encodeURIComponent(maBuoi)}/thanh-vien`, {
+        method: 'GET',
+    });
+}
+
+export async function doiGhe(maBuoi, soGhe) {
+    return await ApiRequest(`/buoi-hoc/${encodeURIComponent(maBuoi)}/doi-ghe`, {
+        method: 'PATCH',
+        body: JSON.stringify({ so_ghe: soGhe })
+    });
+}
+
+export async function roiBuoi(maBuoi) {
+    return await ApiRequest(`/buoi-hoc/${encodeURIComponent(maBuoi)}/roi`, {
+        method: 'POST',
+    });
+}
