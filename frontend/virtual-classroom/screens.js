@@ -940,7 +940,21 @@ export function myClasses(ctx) {
 }
 
 export function classDetail(ctx) {
-    const sessions = ctx.state.classSessions || [];
+  const lop = ctx.state.classDetail;
+  const members = ctx.state.classMembers || []
+  const back = ctx.teacher ? '#/classes' : '#/my-classes'; 
+
+  if (ctx.state.classDetailError)
+    return shell(
+      ctx,
+      "Chi tiết lớp",
+      `<div class="notice">${esc(ctx.state.classDetailError)}</div>
+        <a href="${back}">Quay lại danh sách lớp</a>`,
+    );
+
+  if (!lop)
+    return shell(ctx, "Chi tiết lớp", '<div class="notice">Đang tải</div>');
+  const sessions = ctx.state.classSessions || [];
     const statusPill = (st) =>
         st === 'DANG_DIEN_RA' ? pill('Đang diễn ra', 'live')
             : st === 'CHO' ? pill('Đang chờ', 'amber')
@@ -962,7 +976,7 @@ export function classDetail(ctx) {
     }
     const sessionCard = card(
         'Buổi học trực tuyến', sessions.length === 0 ? '<p class="muted">Lớp chưa có buổi học nào</p>'
-        : `<div class ="table-wrap"><table>
+        : `<div class="table-wrap"><table>
         <thead>
             <tr>
                 <th>STT</th>
@@ -984,21 +998,6 @@ export function classDetail(ctx) {
             </tr>`).join('')}
         </tbody></table></div>`, ctx.teacher ? b('Mở buổi học mới', 'create-session', 'primary small') : '',
     );
-  const lop = ctx.state.classDetail;
-  const members = ctx.state.classMembers || []
-  const back = ctx.teacher ? '#/classes' : '#/my-classes'; 
-
-  if (ctx.state.classDetailError)
-    return shell(
-      ctx,
-      "Chi tiết lớp",
-      `<div class="notice">${esc(ctx.state.classDetailError)}</div>
-        <a href="${back}">Quay lại danh sách lớp</a>`,
-    );
-
-  if (!lop)
-    return shell(ctx, "Chi tiết lớp", '<div class="notice">Đang tải</div>');
-
   const memberTable = card('Danh sách thành viên', members.length === 0 ? '<p class="muted">Lớp chưa có sinh viên</p>' 
                                                                         : `<div class="table-wrap"><table>
                                                                                                     <thead>

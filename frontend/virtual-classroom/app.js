@@ -108,6 +108,15 @@ async function loadChiTiet() {
     render();
 }
 
+async function loadSessionParticipants(maBuoi){
+    try{
+        state.sessionParticipants = await dsThamGia(maBuoi);
+        render();
+    }catch(err){
+        toast(err.message);
+    }
+}
+
 async function loadProfile() {
     const user = getCurrentUser();
     if (!user) return;
@@ -355,7 +364,22 @@ async function action(command, element) {
                 toast(err.message);
             }
         } break;
-        case 'enter-room': returnAfterLoading = state.defaultCamera === 1 ? 'fpp' : 'classroom'; state.loadingProgress = 64; state.inGroup = false; state.sessionEnded = false; go('loading'); break;
+        case 'enter-room': 
+            if(state.pendingSessionId != null){
+                try{
+                    await thamGia(state.pendingSessionId, state.selectedSeat ?? null);
+                    state.activeSessionId = state.pendingSessionId;
+                    state.pendingSessionId = null;
+                }catch(err) {
+                    if(err.status === 409 && err.message.includes('đang ở trong buổi')){
+                        state.activeSessionId = state.pendingSessionId;
+                        state.pendingSessionId = null;
+                    }
+                    toast(err.message);
+                }
+                go('loading');
+            }
+            break;
         case 'complete-loading': go(returnAfterLoading); break;
         case 'open-class': state.classCode = 'IT003.P' + value; state.sessionEnded = false; state.inGroup = false; go('controls'); toast(`Đã mở buổi IT003.P${value} trong demo.`); break;
         case 'class-filter': state.classFilter = Number(value); render(); break;
@@ -472,9 +496,9 @@ async function action(command, element) {
             }
             break;
         case 'end-session':
-            const maBuoi = value || state.activeSessionId;
+            {const maBuoi = value || state.activeSessionId;
             if (!maBuoi) break;
-            dialog('Kết thúc buổi học', 'Bạn có chắc muốn kết thúc buổi học ?', async () => {
+            dialog('Kết thúc buổi học', '<p>Bạn có chắc muốn kết thúc buổi học ?</p>', async () => {
                 try {
                     await ketThuc(maBuoi);
                     toast('Đã kết thúc buổi học');
@@ -488,10 +512,18 @@ async function action(command, element) {
                 } catch (err) {
                     toast(err.message);
                 }
-            })
+            })}
             break;
         case 'join-session':
             if (!value) break;
+            if(!teacher()){
+                state.pendingSessionId = value;
+                state.selectedSeat = null;
+                state.sessionParticipants = [];
+                go('prepare');
+                await loadSessionParticipants(value);
+                break;
+            }
             try {
                 await thamGia(value, null);
                 state.activeSessionId = value;
@@ -504,6 +536,12 @@ async function action(command, element) {
                     toast(err.message);
                 }
             }
+            break;
+        case 'pick-seat':
+            if(!value) break;
+            const seat = Number(value);
+            if(seat === Number(value)) state.selectedSeat = null;
+            render();
             break;
         case 'inspect-student': { const s = students.find(s => s.id === value); dialog(s.name, `<p>MSSV ${s.id}</p><p>Mức tham gia demo: ${s.participation}%</p><p>Trạng thái tương tác không phải đánh giá học viên.</p>`); break }
         case 'attendance-filter': state.attendanceFilter = Number(value); render(); break;
