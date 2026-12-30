@@ -16,3 +16,6 @@ core/backups/
 # Optional frontend browser verification
 node_modules/
 .frontend-artifacts/
+
+# Graphify output (local only)
+graphify-out/
