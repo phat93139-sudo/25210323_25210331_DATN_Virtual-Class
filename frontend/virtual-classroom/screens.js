@@ -486,12 +486,13 @@ export function studentDashboard(ctx) {
 
 const avatarStyles = avatarPresets.filter((p) => p.categories.includes(1));
 export function prepare(ctx) {
-  const s = ctx.state;
-  return `<main class="prepare">
+    const s = ctx.state;
+    const taken = new Set((s.sessionParticipants || []).map((p) => p.so_ghe).filter(Boolean));
+    return `<main class="prepare">
       <div class="prepare-scene">
         <img class="avatar-preview" src="${asset(
-          "0b7ca.png",
-        )}" alt="Các mẫu avatar của lớp học"><span class="avatar-chip">● Avatar
+        "0b7ca.png",
+    )}" alt="Các mẫu avatar của lớp học"><span class="avatar-chip">● Avatar
           đang chọn: <b>${esc(s.avatarStyle)}</b></span>
       </div>
       <section class="card">${pill("Lớp đang diễn ra", "live")}<h1>${classTitle(ctx)}</h1>
@@ -499,21 +500,21 @@ export function prepare(ctx) {
         </p>
         <div class="row between wrap">
           <span>Avatar</span><span class="muted">${esc(s.displayName)} · ${esc(s.avatarStyle)} ${link(
-            "Tùy biến",
-            "avatar-studio",
-            "ghost small",
-          )}</span>
+        "Tùy biến",
+        "avatar-studio",
+        "ghost small",
+    )}</span>
         </div>
         <div class="avatar-choices" role="radiogroup" aria-label="Chọn avatar">
           ${avatarStyles
             .map((p) =>
-              b(
-                esc(p.title.split(" · ")[0]),
-                "avatar:" + p.name,
-                "small " + (s.avatarStyle === p.name ? "primary" : ""),
-                "",
-                `role="radio" aria-label="${esc(p.title)}" aria-checked="${s.avatarStyle === p.name}"`,
-              ),
+                b(
+                    esc(p.title.split(" · ")[0]),
+                    "avatar:" + p.name,
+                    "small " + (s.avatarStyle === p.name ? "primary" : ""),
+                    "",
+                    `role="radio" aria-label="${esc(p.title)}" aria-checked="${s.avatarStyle === p.name}"`,
+                ),
             )
             .join("")}
         </div>
@@ -522,20 +523,30 @@ export function prepare(ctx) {
           <span>Góc nhìn mặc định</span>
           <div class="segments">
             ${["2.5D", "Thứ nhất"]
-              .map(
+            .map(
                 (c, i) => `<button data-action="prepare-camera:${i}"
-                  class="${s.defaultCamera === i ? "selected" : ""}" aria-pressed="${
-                    s.defaultCamera === i
-                  }">${c}</button>`,
-              )
-              .join("")}
+                  class="${s.defaultCamera === i ? "selected" : ""}" aria-pressed="${s.defaultCamera === i
+                    }">${c}</button>`,
+            )
+            .join("")}
           </div>
         </div>
-        ${toggle("follow", s.follow, "Theo giảng viên tự động")}
         <div class="row between">
-          <span>Chỗ ngồi</span><strong style="font-size:13px">Dãy 2 · Ghế 3
-            (Student_Spawn_09)</strong>
+            <span>Chỗ ngồi</span>
+            <strong style="font-size:13px">${s.selectedSeat ? 'Ghế ' + s.selectedSeat : 'Chưa chọn (tự do)' }</strong>
         </div>
+        <div class="row wrap" style="gap:6px;margin-top:8px">
+            ${Array.from({ length: 30 }, (_, idx) => {
+                const n = idx + 1;
+                const busy = taken.has(n);
+                const picked = s.selectedSeat === n;
+                return b(
+                    String(n), "pick-seat:" + n, "small " + (picked ? "primary" : ""), "",
+                    busy ? 'disabled title="Đã có người ngồi"' : "",
+                );
+            }).join("")}
+        </div>
+        ${toggle("follow", s.follow, "Theo giảng viên tự động")}
         <div class="notice">
           ✓ Kiểm tra kết nối: 42 ms · WebGL 2 · Chất lượng đồ họa: Tự động <small>(Demo)</small>
         </div>

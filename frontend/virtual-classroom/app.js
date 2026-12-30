@@ -273,6 +273,7 @@ function routeChanged() {
     if (route === 'student') loadLop();
     if (route === 'teacher') loadLop();
     if (route === 'avatar-studio') loadAvatar();
+    if (['classroom', 'fpp', 'controls'].includes(route) && state.activeSessionId) loadSessionParticipants(state.activeSessionId);
     render(); window.scrollTo(0, 0);
 }
 
@@ -371,12 +372,21 @@ async function action(command, element) {
                     state.activeSessionId = state.pendingSessionId;
                     state.pendingSessionId = null;
                 }catch(err) {
-                    if(err.status === 409 && err.message.includes('đang ở trong buổi')){
+                    if (err.status === 409 && err.message.includes('đang ở trong buổi')) {
                         state.activeSessionId = state.pendingSessionId;
                         state.pendingSessionId = null;
                     }
-                    toast(err.message);
+                    else {
+                        toast(err.message);
+                        await loadSessionParticipants(state.pendingSessionId);
+                        break;
+                    }
                 }
+                returnAfterLoading = state.defaultCamera === 1 ? 'fpp' : 'classroom';
+                state.loadingProgress = 64;
+                state.inGroup = false;
+                state.sessionEnded = false;
+                state.sessionEnded = false;
                 go('loading');
             }
             break;
@@ -540,9 +550,12 @@ async function action(command, element) {
         case 'pick-seat':
             if(!value) break;
             const seat = Number(value);
-            if(seat === Number(value)) state.selectedSeat = null;
+            state.selectedSeat = state.selectedSeat === seat ? null : seat;
             render();
             break;
+        case 'change-seat':
+            if (!state.activeSessionId) break;
+
         case 'inspect-student': { const s = students.find(s => s.id === value); dialog(s.name, `<p>MSSV ${s.id}</p><p>Mức tham gia demo: ${s.participation}%</p><p>Trạng thái tương tác không phải đánh giá học viên.</p>`); break }
         case 'attendance-filter': state.attendanceFilter = Number(value); render(); break;
         case 'attendance-class': state.attendanceClass = Number(value); render(); if (Number(value) !== 1) toast('Demo chỉ có danh sách mẫu của IT003.P12.'); break;
