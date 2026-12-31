@@ -31,7 +31,7 @@ def login(payload: LoginRequest, db: DbSession, request: Request):
         .first()
     )
     if user is None or not verify_password(payload.mat_khau, user.mat_khau_ma_hoa):
-        raise HTTPException(401, "Tên đăng nhập hoặc mật khẩu không chính xác.")
+        raise HTTPException(400, "Tên đăng nhập hoặc mật khẩu không chính xác.")
     if user.trang_thai != "HOAT_DONG":
         raise HTTPException(401, "Tài khoản đã bị khóa.")
     role = user.vai_tro

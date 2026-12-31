@@ -9,7 +9,7 @@ import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, t
 const root = document.getElementById('virtual-app');
 const STORE = 'uit-virtual-classroom-demo-v1';
 const fresh = () => ({
-    sessionParticipants: [], activeSessionId: null, selectedSeat: null,
+    sessionParticipants: [], activeSessionId: null, selectedSeat: null, pendingSessionId: null,
     role: '', displayName: '', email: '', phone: '', userCode: '', lopHienTai: null,
 
     avatarStyle: 'Kiểu C · Nữ', shirtColor: '#7ba487', hair: 'Bob', glasses: false,
@@ -114,7 +114,7 @@ async function loadSessionParticipants(maBuoi){
         state.sessionParticipants = await dsThamGia(maBuoi);
         if (state.activeSessionId === maBuoi) {
             const me = getCurrentUser()?.ma_nguoi_dung;
-            const mine = state.sessionParticipants.find(p => p.ma_nguoi_dung = me);
+            const mine = state.sessionParticipants.find(p => p.ma_nguoi_dung === me);
             if (mine) state.selectedSeat = mine.so_ghe ?? null;
         }
         render();
@@ -248,6 +248,14 @@ function routeChanged() {
             'recording-player', 'student-slides', 'schedule', 'student-quiz', 'my-classes'];
         if (!isTeacher && teacherRoutes.includes(next)) next = 'student';
         if (isTeacher && studentOnly.includes(next)) next = 'teacher';
+        if (next === 'prepare' && !state.pendingSessionId) {
+            next = 'my-classes';
+            toast('Vui lòng chọn buổi học')
+        }
+        if (next === 'controls' && !state.activeSessionId) {
+            next = 'classes';
+            toast('Vui lòng chọn buổi học')
+        }
     }
         
     previousRoute = route || next;
@@ -381,10 +389,19 @@ async function action(command, element) {
                 } catch (err) {
                     if (err.status === 409 && err.message.includes('đang ở trong buổi')) {
                         state.activeSessionId = state.pendingSessionId;
+                        if (state.selectedSeat !== null) {
+                            try {
+                                await doiGhe(state.activeSessionId, state.selectedSeat);
+                            } catch(err) {
+                                toast(err.message);
+                                state.selectedSeat = null;
+                            }
+                        }
                         state.pendingSessionId = null;
                     }
                     else {
                         toast(err.message);
+                        state.selectedSeat = null;
                         await loadSessionParticipants(state.pendingSessionId);
                         break;
                     }
@@ -567,9 +584,9 @@ async function action(command, element) {
         case 'change-seat':
             {
                 if (!state.activeSessionId || teacher()) break;
-                state.sessionParticipants = await loadSessionParticipants(state.activeSessionId);
+                await loadSessionParticipants(state.activeSessionId);
                 const me = getCurrentUser()?.ma_nguoi_dung;
-                const taken = new Set((state.sessionParticipants).filter(p.ma_nguoi_dung != me && p.so_ghe != null).map((p) => p.so_ghe).filter(Boolean));
+                const taken = new Set((state.sessionParticipants).filter(p => p.ma_nguoi_dung !== me && p.so_ghe !== null).map((p) => p.so_ghe));
                 const option = [
                     `<option value="" ${state.selectedSeat === null ? 'selected' : ''}>Chưa chọn</option>`
                 ]
@@ -586,18 +603,18 @@ async function action(command, element) {
                 dialog('Đổi chỗ ngồi',
                     `<label class="field"><span>Chọn ghế (1-30)</span>
                         <select name="so_ghe">${option.join('')}</select>
-                    </label`), async form => {
-                        const a = form.get('so_ghe') === "" ? null : Number(form.get('so_ghe'));
-                        try {
-                            await doiGhe(state.activeSessionId, a);
-                            state.selectedSeat = a;
-                            await loadSessionParticipants(state.activeSessionId);
-                            toast('Đã đổi ghế');
-                        } catch (err) {
-                            toast(err.message);
-                            await loadSessionParticipants(state.activeSessionId);
-                        }
+                    </label>`, async form => {
+                    const a = form.get('so_ghe') === "" ? null : Number(form.get('so_ghe'));
+                    try {
+                        await doiGhe(state.activeSessionId, a);
+                        state.selectedSeat = a;
+                        await loadSessionParticipants(state.activeSessionId);
+                        toast('Đã đổi ghế');
+                    } catch (err) {
+                        toast(err.message);
+                        await loadSessionParticipants(state.activeSessionId);
                     }
+                })
             } break;
         case 'inspect-student':
             {

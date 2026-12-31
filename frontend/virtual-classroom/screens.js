@@ -403,7 +403,7 @@ export function studentDashboard(ctx) {
         <p>${description} · ${teacherName(ctx)} · Phòng ảo B4.02
         </p>
         <div class="row wrap">
-          ${link("Vào lớp ngay", "prepare", "primary", "enter")}${b(
+          ${link("Vào lớp ngay", `${ctx.state.lopHienTai?.ma_lop ? `class-detail?ma=${encodeURIComponent(ctx.state.lopHienTai.ma_lop)}` : 'my-classes'}`, "primary", "enter")}${b(
             "Slide bài 5",
             "preview-slide",
             "",
@@ -692,7 +692,7 @@ export function teacherDashboard(ctx) {
             "check",
           )}${link("Bản ghi", "recordings", "small", "video")}${link(
             "Bảng điều khiển 3D",
-            "controls",
+            `${ctx.state.activeSessionId ? "controls" : ctx.state.lopHienTai?.ma_lop ? `class-detail?ma=${encodeURIComponent(ctx.state.lopHienTai.ma_lop)}` : "classes"}`,
             "primary small",
             "cube",
           )}
@@ -799,7 +799,7 @@ export function teacherDashboard(ctx) {
       <div class="dashboard-grid">${live}${week}</div>
       <div class="dashboard-grid reverse">${grading}${classList}</div>`,
     `${ds.length} lớp phụ trách · 1 lớp đang diễn ra`,
-    `${link("Chấm bài", "grading", "", "task")}${link("Vào lớp học", "controls", "primary", "monitor")}`,
+      `${link("Chấm bài", "grading", "", "task")}${link("Vào lớp học", `${ctx.state.activeSessionId ? "controls" : ctx.state.lopHienTai?.ma_lop ? `class-detail?ma=${encodeURIComponent(ctx.state.lopHienTai.ma_lop)}` : "classes"}`, "primary", "monitor")}`,
   );
 }
 
@@ -3819,8 +3819,10 @@ export function room(ctx) {
         group ? "Về lớp chính" : T ? "Rời phòng" : "Rời lớp",
         group ? "return-class" : "leave-room",
         "danger exit-label",
-        "exit",
-      )}
+        "exit", 
+      )}${
+          !group && !T && s.activeSessionId ? b(s.selectedSeat ? 'Ghế ' + s.selectedSeat : 'Đổi ghế', 'change-seat', 'small', 'swap') : ""
+      }
     </nav>`;
   return `
     <main class="room ${hasPanel ? "" : "no-panel"} ${
