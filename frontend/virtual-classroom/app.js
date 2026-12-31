@@ -9,6 +9,7 @@ import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, t
 const root = document.getElementById('virtual-app');
 const STORE = 'uit-virtual-classroom-demo-v1';
 const fresh = () => ({
+    sessionParticipants: [], activeSessionId: null, selectedSeat: null,
     role: '', displayName: '', email: '', phone: '', userCode: '', lopHienTai: null,
 
     avatarStyle: 'Kiểu C · Nữ', shirtColor: '#7ba487', hair: 'Bob', glasses: false,
@@ -63,7 +64,7 @@ const fresh = () => ({
     presenterPanel: true, hideThumbs: false, presentRequest: 'pending', activeConversation: null, convFilter: 'all', infoOpen: true, readConversations: [],
     threads: {}, dmDraft: '', graded: [],
     recordingClass: 'IT003.P12', recordingId: 10, recordingPosition: 0, recordingPlaying: false, recordingSpeed: 1, recordingMuted: false,
-    studentSlideIndex: 7, studentSlideFollow: true, studentSlideZoom: 100, studentSlideThumbs: true, studentSlideReturn: 'classroom'
+    studentSlideIndex: 7, studentSlideFollow: true, studentSlideZoom: 100, studentSlideThumbs: true, studentSlideReturn: 'classroom',
 });
 let state = fresh();
 try { const stored = JSON.parse(sessionStorage.getItem(STORE) || 'null'); if (stored && stored.version === 2) state = { ...state, ...stored.state } } catch { sessionStorage.removeItem(STORE) }
@@ -111,8 +112,14 @@ async function loadChiTiet() {
 async function loadSessionParticipants(maBuoi){
     try{
         state.sessionParticipants = await dsThamGia(maBuoi);
+        if (state.activeSessionId === maBuoi) {
+            const me = getCurrentUser()?.ma_nguoi_dung;
+            const mine = state.sessionParticipants.find(p => p.ma_nguoi_dung = me);
+            if (mine) state.selectedSeat = mine.so_ghe ?? null;
+        }
         render();
-    }catch(err){
+    }
+    catch (err) {
         toast(err.message);
     }
 }
@@ -366,12 +373,12 @@ async function action(command, element) {
             }
         } break;
         case 'enter-room': 
-            if(state.pendingSessionId != null){
-                try{
+            if (state.pendingSessionId != null) {
+                try {
                     await thamGia(state.pendingSessionId, state.selectedSeat ?? null);
                     state.activeSessionId = state.pendingSessionId;
                     state.pendingSessionId = null;
-                }catch(err) {
+                } catch (err) {
                     if (err.status === 409 && err.message.includes('đang ở trong buổi')) {
                         state.activeSessionId = state.pendingSessionId;
                         state.pendingSessionId = null;
@@ -386,8 +393,10 @@ async function action(command, element) {
                 state.loadingProgress = 64;
                 state.inGroup = false;
                 state.sessionEnded = false;
-                state.sessionEnded = false;
                 go('loading');
+            } else {
+                toast('Bạn chưa chọn buổi học');
+                go('my-classes');
             }
             break;
         case 'complete-loading': go(returnAfterLoading); break;
@@ -548,15 +557,54 @@ async function action(command, element) {
             }
             break;
         case 'pick-seat':
-            if(!value) break;
-            const seat = Number(value);
-            state.selectedSeat = state.selectedSeat === seat ? null : seat;
-            render();
-            break;
+            {
+                if (!value) break;
+                const seat = Number(value);
+                state.selectedSeat = state.selectedSeat === seat ? null : seat;
+                render();
+                break;
+            }
         case 'change-seat':
-            if (!state.activeSessionId) break;
-
-        case 'inspect-student': { const s = students.find(s => s.id === value); dialog(s.name, `<p>MSSV ${s.id}</p><p>Mức tham gia demo: ${s.participation}%</p><p>Trạng thái tương tác không phải đánh giá học viên.</p>`); break }
+            {
+                if (!state.activeSessionId || teacher()) break;
+                state.sessionParticipants = await loadSessionParticipants(state.activeSessionId);
+                const me = getCurrentUser()?.ma_nguoi_dung;
+                const taken = new Set((state.sessionParticipants).filter(p.ma_nguoi_dung != me && p.so_ghe != null).map((p) => p.so_ghe).filter(Boolean));
+                const option = [
+                    `<option value="" ${state.selectedSeat === null ? 'selected' : ''}>Chưa chọn</option>`
+                ]
+                for (let i = 1; i <= 30; i++) {
+                    const busy = taken.has(i);
+                    const mine = state.selectedSeat === i;
+                    option.push(
+                        `<option value="${i}" ${busy ? 'disabled' : ''} 
+                            ${mine ? 'selected' : ''}>Ghế 
+                            ${i}${busy ? ' (đã có người ngồi)' : mine ? ' (hiện tại)' : ''}
+                        </option>`
+                    )
+                }
+                dialog('Đổi chỗ ngồi',
+                    `<label class="field"><span>Chọn ghế (1-30)</span>
+                        <select name="so_ghe">${option.join('')}</select>
+                    </label`), async form => {
+                        const a = form.get('so_ghe') === "" ? null : Number(form.get('so_ghe'));
+                        try {
+                            await doiGhe(state.activeSessionId, a);
+                            state.selectedSeat = a;
+                            await loadSessionParticipants(state.activeSessionId);
+                            toast('Đã đổi ghế');
+                        } catch (err) {
+                            toast(err.message);
+                            await loadSessionParticipants(state.activeSessionId);
+                        }
+                    }
+            } break;
+        case 'inspect-student':
+            {
+                const s = students.find(s => s.id === value);
+                dialog(s.name, `<p>MSSV ${s.id}</p><p>Mức tham gia demo: ${s.participation}%</p><p>Trạng thái tương tác không phải đánh giá học viên.</p>`);
+                break
+            }
         case 'attendance-filter': state.attendanceFilter = Number(value); render(); break;
         case 'attendance-class': state.attendanceClass = Number(value); render(); if (Number(value) !== 1) toast('Demo chỉ có danh sách mẫu của IT003.P12.'); break;
         case 'mark': state.attendance[parts[0]] = Number(parts[1]); state.attendanceConfirmed = false; render(); break;
@@ -618,7 +666,6 @@ async function action(command, element) {
         }
         case 'student-slide-zoom': state.studentSlideZoom = value === 'reset' ? 100 : Math.max(80, Math.min(150, state.studentSlideZoom + Number(value))); render(); break;
         case 'student-slide-thumbs': state.studentSlideThumbs = !state.studentSlideThumbs; render(); break;
-        // Nhiệm vụ nhóm (C02 · nằm trong sidebar phòng nhóm)
         case 'task-filter': state.taskFilter = value; render(); break;
         case 'toggle-task-form': state.taskFormOpen = !state.taskFormOpen; render(); if (state.taskFormOpen) root.querySelector('[name="task-title"]')?.focus(); break;
         case 'assign-task': state.panel = 'tasks'; state.taskFormOpen = true; state.panelOpen = true; render(); root.querySelector('[name="task-title"]')?.focus(); break;
@@ -679,7 +726,8 @@ async function action(command, element) {
                     try {
                         await roiBuoi(state.activeSessionId);
                         state.activeSessionId = null;
-
+                        state.selectedSeat = null;
+                        state.sessionParticipants = [];
                     } catch (err) {
                         toast(err.message);
                     }
@@ -693,7 +741,9 @@ async function action(command, element) {
         case 'recover-room': if (state.sessionEnded) go('ended'); else go(state.inGroup ? 'group-room' : teacher() ? 'controls' : 'classroom'); break;
         case 'fallback-2d': state.fallback2D = true; go(state.inGroup ? 'group-room' : 'classroom'); break;
         case 'overview': go(teacher() ? 'teacher' : 'student'); break;
-        case 'rate-session': dialog('Đánh giá buổi học', `<label class="field"><span>Mức hài lòng</span><select name="rating"><option>5 · Rất tốt</option><option>4 · Tốt</option><option>3 · Bình thường</option><option>2 · Cần cải thiện</option><option>1 · Chưa hài lòng</option></select></label><label class="field" style="margin-top:16px"><span>Góp ý</span><textarea name="comment"></textarea></label>`, () => toast('Cảm ơn bạn! Đã lưu đánh giá trong demo.')); break;
+        case 'rate-session':
+            dialog('Đánh giá buổi học',
+                `<label class="field"><span>Mức hài lòng</span><select name="rating"><option>5 · Rất tốt</option><option>4 · Tốt</option><option>3 · Bình thường</option><option>2 · Cần cải thiện</option><option>1 · Chưa hài lòng</option></select></label><label class="field" style="margin-top:16px"><span>Góp ý</span><textarea name="comment"></textarea></label>`, () => toast('Cảm ơn bạn! Đã lưu đánh giá trong demo.')); break;
     }
     save();
 }

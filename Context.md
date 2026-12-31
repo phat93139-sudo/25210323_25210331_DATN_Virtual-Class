@@ -1,7 +1,7 @@
 # PROJ: UIT Virtual Classroom | STACK: FastAPI, SQLAlchemy, SQLite, vanilla JS (ES modules), Three.js(planned), WebRTC(planned), WebSocket(planned) | STATE: BE done for auth/register/avatar/lop/buoi-hoc/profile; FE wired for auth, class CRUD+members, avatar, profile save, change-password, buoi-hoc (list/create/start/end/join/leave + seat picker in prepare); room content (people, chat, slides, attendance) still mock
 GOAL: Teacher creates class + sessions; students self-register, join by invite code, join session with seat, attend in 3D room.
-GLOSSARY: GV=giao_vien; SV=sinh_vien; lop=class; buoi=session; ma_moi=invite code; tham_gia_buoi=attendance row; roi=leave; graph=graphify-out/GRAPH_REPORT.md
-UPDATED=2026-12-30 | HEAD=01d3008 (2026-12-29 "Test") + UNCOMMITTED app.js, screens.js (seat picker, enter-room fix, load participants, change-seat stub). NOTE: old "Mini Meeting" content of this file -> `git show 4d35ec8:Context.md`
+GLOSSARY: GV=giao_vien; SV=sinh_vien; lop=class; buoi=session; ma_moi=invite code; tham_gia_buoi=attendance row; roi=leave; graph=graphify-out/GRAPH_REPORT.md (local only, may be absent)
+UPDATED=2026-12-30 | CODE_AT=ad437a0 "feat(frontend): add seat selection" (pushed, main = origin/main). NOTE: old "Mini Meeting" content of this file -> `git show 4d35ec8:Context.md`
 
 ## DECISIONS
 - scope=only GIAO_VIEN+SINH_VIEN; no admin, no academic mgmt (MON_HOC/HOC_KY/LOP_HOC_PHAN/LICH_HOC/DANG_KY/DIEM dropped); tag `ban-day-du-giao-vu`=old checkpoint
@@ -25,7 +25,7 @@ UPDATED=2026-12-30 | HEAD=01d3008 (2026-12-29 "Test") + UNCOMMITTED app.js, scre
 - core/virtual_classroom.sql, core/{setup_db,database,demo,security,config}.py
 - frontend/{login,student,teacher}.html — all load virtual-classroom/app.js
 - frontend/virtual-classroom/{app,screens,api,ui,data,student-tools,whiteboard,group-import}.js (data.js = mock data)
-- docs/Git_Commands.md, graphify-out/, tests/ (empty)
+- docs/Git_Commands.md, tests/ (empty); graphify-out/ = gitignored, local only since c1e978f
 
 ## CONTRACTS
 - /auth: POST /login, POST /register(201), POST /logout, PUT /doi-mat-khau {mat_khau_cu,mat_khau_moi}
@@ -75,8 +75,7 @@ UPDATED=2026-12-30 | HEAD=01d3008 (2026-12-29 "Test") + UNCOMMITTED app.js, scre
 - FE-15: logout does not call roiBuoi -> attendance stays open; state not reset on 401, next user in same tab inherits lopHienTai/activeSessionId | next: roiBuoi before logout, state=fresh() on login
 - FE-16: prepare pill always "Lớp đang diễn ra", even when buoi is CHO
 - DOC-1: README says 15 tables, assets/3d/README.md missing (moved to docs/3D-assets-implementation.md); core/test_db.py prints "15 bảng / 44 trigger"
-- QA-1: scripts/verify-frontend.cjs expects login without backend + roles page -> outdated
-- TEAM-1: commit author alternates "Phat"/"Nguyễn Thành Phát MC005930"; 01d3008 "Test" breaks convention; indentation noise in prepare() diff
+- TEAM-1: commit author alternates "Phat"/"Nguyễn Thành Phát MC005930" (git user.name not set on the work PC) | next: set user.name + user.email
 - Q1: SV may join buoi in CHO (FE shows "Vào phòng chờ", BE allows) -> attendance counted before start. Intended?
 
 ## CLOSED (2026-12-30)
@@ -84,13 +83,16 @@ UPDATED=2026-12-30 | HEAD=01d3008 (2026-12-29 "Test") + UNCOMMITTED app.js, scre
 - BE-9: doi-mat-khau invalidates all tokens of the user; FE goes to login
 - FE-1: profile readonly/fields per role + submit + change-password wired (de66399, 9dc7eb7)
 - FE-3: loadChiTiet renders by itself
+- QA-1: outdated scripts/verify-frontend.cjs removed; no automated test left until G
+- seat picker in prepare + enter-room flow committed (ad437a0); change-seat still a stub (FE-6)
 
 ## NEXT_TASKS (do in order)
-A. Finish current uncommitted work
+A. Finish seat flow
+- [x] seat picker in prepare, enter-room -> thamGia with seat (ad437a0)
 - [ ] A1 change-seat (FE-6): SV button "Đổi ghế" in room; dialog with select of free seats (1–30 minus sessionParticipants); doiGhe(activeSessionId, seat) -> loadSessionParticipants; `break` at end of case
 - [ ] A2 enter-room: FE-8, FE-9; delete duplicate `state.sessionEnded = false`
 - [ ] A3 FE-7 dead entry points
-- [ ] A4 commit `feat(frontend): add seat picker and seat change` (without the re-indentation of prepare())
+- [ ] A4 commit `feat(frontend): add seat change`
 - [ ] A5 BE-10 -> 400, commit `fix(auth): ...`
 B. Real room data
 - [ ] B1 BE-3 (names, role in participants) — agree with Nekotine
@@ -107,8 +109,8 @@ E. Realtime, groups & chat
 - [ ] WebSocket /ws/buoi/{id}?token= (replaces B3 polling); TIN_NHAN persistence; group-room endpoints; FE screens
 F. 3D
 - [ ] Three.js scene replaces room-scene image: main_classroom.glb, avatars from AVATAR, seat = so_ghe (see docs/3D-assets-implementation.md)
-G. Quality
-- [ ] tests/ (pytest): auth, lop, buoihoc permissions + seat conflicts; delete stale core/test_db.py; QA-1
+G. Quality (tests deferred by user, do later)
+- [ ] tests/ (pytest): auth, lop, buoihoc permissions + seat conflicts; delete stale core/test_db.py
 - [ ] CLI `python -m core.add_teacher` (BE-13); forgot-password decision; session persistence; login rate-limit
 - [ ] DOC-1; docs/Git_Commands.md (section 4 missing, add `perf`)
 - [ ] FE-2, FE-4 remaining mock literals
