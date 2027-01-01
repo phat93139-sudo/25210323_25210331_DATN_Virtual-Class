@@ -71,26 +71,30 @@ def invalidate_sessions(user_id: str, database: str):
             if session.user_id == user_id and session.database == database:
                 del sessions[token]
 
+def user_from_token(token: str, db: Session) -> NguoiDung | None:
+    with session_lock:
+        session = sessions.get(token)
+    if (
+        session is None
+        or session.expires_at <= datetime.now(timezone.utc)
+        or session.database != database_scope(db)
+    ):
+        return None
+    user = db.get(NguoiDung, session.user_id)
+    if user is None or user.trang_thai != "HOAT_DONG":
+        invalidate_sessions(session.user_id, session.database)
+        return None
+    return user
 
 def current_user(credentials: BearerCredentials, db: DbSession) -> NguoiDung:
     if credentials is None:
         raise HTTPException(
             401, "Cần đăng nhập.", headers={"WWW-Authenticate": "Bearer"}
         )
-    with session_lock:
-        session = sessions.get(credentials.credentials)
-    if (
-        session is None
-        or session.expires_at <= datetime.now(timezone.utc)
-        or session.database != database_scope(db)
-    ):
-        raise HTTPException(401, "Phiên đăng nhập hết hạn hoặc không hợp lệ.")
-    user = db.get(NguoiDung, session.user_id)
-    if user is None or user.trang_thai != "HOAT_DONG":
-        invalidate_sessions(session.user_id, session.database)
-        raise HTTPException(401, "Tài khoản không hoạt động.")
+    user = user_from_token(credentials.credentials, db)
+    if user is None:
+        raise HTTPException(401, "Phiên đăng nhập đã hết hạn")
     return user
-
 
 CurrentUser: TypeAlias = Annotated[NguoiDung, Depends(current_user)]
 

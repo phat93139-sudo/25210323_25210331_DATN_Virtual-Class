@@ -81,7 +81,6 @@ def tim_tham_gia_hien_tai(db, ma_buoi: str, ma_nguoi_dung: str) -> ThamGiaBuoi |
         .first()
     )
 
-
 def lay_tham_gia_hien_tai(db, ma_buoi: str, ma_nguoi_dung: str) -> ThamGiaBuoi:
     tg = tim_tham_gia_hien_tai(db, ma_buoi, ma_nguoi_dung)
     if tg is None:

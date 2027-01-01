@@ -5,6 +5,7 @@ import { avatarStudio, currentRecording, recordingClass, recordingLibrary, recor
 import { readGroupFile, groupTemplate } from './group-import.js';
 import { mountWhiteboard } from './whiteboard.js';
 import { login, logout, isLoggedIn, getMyProfile, register, lopCuaToi, taoLop, thamGiaLop, xemLop, getCurrentUser, layAvatar, luuAvatar, dsLop, xoaTVien, xoaLop, roiLop, doiMaMoi, doiTenLop, capNhatHS, doiMK, dsBuoiHoc, taoBuoiHoc, batDau, ketThuc, thamGia, dsThamGia, doiGhe, roiBuoi } from './api.js';
+import {connectRoom, send, closeRoom} from './ws.js'
 
 const root = document.getElementById('virtual-app');
 const STORE = 'uit-virtual-classroom-demo-v1';
@@ -121,6 +122,20 @@ async function loadSessionParticipants(maBuoi){
     }
     catch (err) {
         toast(err.message);
+    }
+}
+
+async function xuLyTN(msg) {
+    if(msg.type === 'presence' || msg.type === 'participants_updated')
+        if(state.activeSessionId)
+            loadSessionParticipants(state.activeSessionId);
+    if(msg.type === 'session_ended'){
+        closeRoom();
+        stopShare();
+        state.activeSessionId = null;
+        state.sessionEnded = true;
+        toast('Buổi học đã kết thúc');
+        go('ended');
     }
 }
 
@@ -289,6 +304,13 @@ function routeChanged() {
     if (route === 'teacher') loadLop();
     if (route === 'avatar-studio') loadAvatar();
     if (['classroom', 'fpp', 'controls'].includes(route) && state.activeSessionId) loadSessionParticipants(state.activeSessionId);
+    if(roomRoutes.includes(route) && state.activeSessionId){
+        const token = getCurrentUser()?.access_token;
+        if(token)
+            connectRoom(state.activeSessionId, token, xuLyTN);
+    }
+    else 
+        closeRoom();
     render(); window.scrollTo(0, 0);
 }
 
@@ -332,6 +354,7 @@ async function action(command, element) {
             await logout();
             sessionStorage.removeItem(STORE);
             state.role = 'student';
+            closeRoom();
             go('login'); break;
         case 'change-password':
             dialog('Đổi mật khẩu', field('Mật khẩu cũ', 'mkCu', '', 'password', 'required') +
@@ -537,6 +560,8 @@ async function action(command, element) {
             dialog('Kết thúc buổi học', '<p>Bạn có chắc muốn kết thúc buổi học ?</p>', async () => {
                 try {
                     await ketThuc(maBuoi);
+                    send({type: 'session_ended'});
+                    closeRoom();
                     toast('Đã kết thúc buổi học');
                     if (state.activeSessionId === maBuoi) state.activeSessionId = null;
                     if (route === 'class-detail') await loadChiTiet();
@@ -607,6 +632,7 @@ async function action(command, element) {
                     const a = form.get('so_ghe') === "" ? null : Number(form.get('so_ghe'));
                     try {
                         await doiGhe(state.activeSessionId, a);
+                        send({type: 'participants_updated'});
                         state.selectedSeat = a;
                         await loadSessionParticipants(state.activeSessionId);
                         toast('Đã đổi ghế');
@@ -750,6 +776,7 @@ async function action(command, element) {
                     }
                 }
                 stopShare();
+                closeRoom();
                 state.inGroup = false;
                 go(teacher() ? 'teacher' : 'student');
             }); break;
