@@ -2,7 +2,6 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import text
 
 from api.dependencies import (
     CurrentUser,
@@ -13,6 +12,7 @@ from api.dependencies import (
 )
 from models.buoihoc import BuoiHocTrucTuyen, ThamGiaBuoi
 from models.lop import Lop, ThanhVienLop
+from models.phongnhom import PhongNhom
 from schemas.buoihoc import (
     BuoiHocCreate,
     BuoiHocResponse,
@@ -186,14 +186,11 @@ def ket_thuc_buoi(ma_buoi: str, db: DbSession, user: CurrentUser):
         ThamGiaBuoi.ma_buoi == ma_buoi,
         ThamGiaBuoi.roi_luc.is_(None),
     ).update({"roi_luc": now}, synchronize_session=False)
-    # chưa có models/phongnhom.py nên tạm chạy sql thuần đóng phòng nhóm đang mở
-    db.execute(
-        text(
-            "UPDATE PHONG_NHOM SET trang_thai = 'DONG', dong_luc = :now "
-            "WHERE ma_buoi = :buoi AND trang_thai = 'MO'"
-        ),
-        {"now": now, "buoi": ma_buoi},
-    )
+    # đóng luôn mấy phòng nhóm đang mở của bủi này
+    db.query(PhongNhom).filter(
+        PhongNhom.ma_buoi == ma_buoi,
+        PhongNhom.trang_thai == "MO",
+    ).update({"trang_thai": "DONG", "dong_luc": now}, synchronize_session=False)
     commit_changes(db)
     db.refresh(buoi)
     return buoi
