@@ -1,3 +1,9 @@
+## Luồng xử lý WebSocket đang được chia như sau: 
+# Kiểm tra token hợp lệ
+# Kiểm tra những thành viên đang có trong phòng => xử lý thời gian thực cho những luồng nhẹ
+# Gói video/ âm thanh sẽ được nén bằng chuẩn OPUS (âm thanh) và VP8/H.264 (video) và bọc bằng RTP/SRTP sau đó gửi bằng giao thức UDP
+# Xử lý bắt tay giữa các peers bằng cách gửi các gói JSON thông qua giao thức TCP ở tầng vận chuyển: offer -> answer -> ice (gói JSON gửi IP + Port)
+
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from api.dependencies import DbSession, user_from_token
 from models.buoihoc import BuoiHocTrucTuyen
@@ -59,7 +65,7 @@ async def ws_buoi_hoc(websocket: WebSocket, ma_buoi: str, db: DbSession, token: 
 
     if user.vai_tro == "SINH_VIEN":
         sv = db.query(SinhVien).filter_by(ma_nguoi_dung=user.ma_nguoi_dung).first()
-        if sv is None or lop is None or db.get(ThanhVienLop, (buoi.ma_lop, sv.ma_sinh_vien)):
+        if sv is None or lop is None or db.get(ThanhVienLop, (buoi.ma_lop, sv.ma_sinh_vien)) is None:
             await websocket.close(code=4003)
             return
 
@@ -69,9 +75,11 @@ async def ws_buoi_hoc(websocket: WebSocket, ma_buoi: str, db: DbSession, token: 
         while True:
             data = await websocket.receive_json()
             msg_type = data.get("type")
+            ## Xử lý bắt tay
             if msg_type in ("webrtc_offer", "webrtc_answer", "webrtc_ice") and data.get("to"):
                 data["from"] = user.ma_nguoi_dung
                 await manager.send_to(ma_buoi, data["to"])
+            ## Xử lý broadcast, luồng nhẹ
             if msg_type in ("participants_updated", "hand_raise", "mic_state", "session_ended"):
                 if msg_type == "session_ended" and user.vai_tro != "GIAO_VIEN":
                     continue

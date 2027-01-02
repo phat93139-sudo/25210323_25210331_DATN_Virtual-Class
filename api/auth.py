@@ -92,7 +92,7 @@ def logout(_user: CurrentUser, credentials: BearerCredentials):
 @router.put("/doi-mat-khau")
 def change_password(payload: PasswordChange, user: CurrentUser, db: DbSession):
     if not verify_password(payload.mat_khau_cu, user.mat_khau_ma_hoa):
-        raise HTTPException(401, "Mật khẩu cũ không chính xác.")
+        raise HTTPException(400, "Mật khẩu cũ không chính xác.")
     protect_demo_account(db, user)
     user.mat_khau_ma_hoa = hash_password(payload.mat_khau_moi)
     commit_changes(db)
